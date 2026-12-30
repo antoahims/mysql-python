@@ -2290,8 +2290,50 @@
     });
   }
 
+  let renderedTabs = { overview: false, days: false, maint: false, topics: false, errors: false };
+
+  function ensureTabRendered(tabId) {
+    if (tabId === "overview") {
+      if (!renderedTabs.overview) {
+        renderQuickStart();
+        renderSprintChart();
+        renderedTabs.overview = true;
+      }
+    } else if (tabId.startsWith("day-")) {
+      if (!renderedTabs.days) {
+        renderDayPanels();
+        renderedTabs.days = true;
+      }
+    } else if (tabId === "maint") {
+      if (!renderedTabs.maint) {
+        renderMaintenance();
+        renderedTabs.maint = true;
+      }
+    } else if (tabId === "topics") {
+      if (!renderedTabs.topics) {
+        renderTagPills();
+        renderTopicsList();
+        renderedTabs.topics = true;
+      }
+    } else if (tabId === "errors") {
+      if (!renderedTabs.errors) {
+        renderErrors();
+        renderedTabs.errors = true;
+      }
+    }
+  }
+
+  function warmInactiveTabs() {
+    ensureTabRendered("overview");
+    ensureTabRendered("day-1");
+    ensureTabRendered("maint");
+    ensureTabRendered("topics");
+    ensureTabRendered("errors");
+  }
+
   function switchTab(tabId) {
     if (!TAB_DEFS.some(t => t.id === tabId)) tabId = "overview";
+    ensureTabRendered(tabId);
     state.activeTab = tabId;
     document.querySelectorAll(".tab-btn").forEach(b => {
       const isActive = b.dataset.tab === tabId;
@@ -2909,18 +2951,18 @@
   }
 
   function renderAll() {
+    renderedTabs = { overview: false, days: false, maint: false, topics: false, errors: false };
     applyTheme();
     updateTimerUI();
     renderTabs();
-    renderQuickStart();
-    renderDayPanels();
-    renderMaintenance();
-    renderTagPills();
-    renderTopicsList();
-    renderErrors();
-    renderSprintChart();
+    ensureTabRendered(state.activeTab);
     updateKPIs();
     switchTab(state.activeTab);
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => setTimeout(warmInactiveTabs, 0));
+    } else {
+      warmInactiveTabs();
+    }
   }
 
   renderAll();

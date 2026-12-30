@@ -4,648 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>02_day7_practice.py — MySQL &amp; Python Prep</title>
-<style>
-:root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --transition: 0.18s ease;
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #000000;
-  --bg-card: #15120E;
-  --bg-elev: #252019;
-  --bg-input: #100E0B;
-  --border: #3A3024;
-  --border-strong: #59452B;
-  --text: #E8DDC8;
-  --text-muted: #A69B89;
-  --text-faint: #82796B;
-  --accent: #C9A66B;
-  --accent-hover: #DEC18D;
-  --accent-soft: rgba(201, 166, 107, 0.12);
-  --accent-border: rgba(201, 166, 107, 0.36);
-  --accent-ink: #100E0B;
-  --selection-bg: #59452B;
-  --header-bg: rgba(0, 0, 0, 0.90);
-  --python: #9CA986;
-  --python-soft: rgba(156, 169, 134, 0.12);
-  --python-border: rgba(156, 169, 134, 0.34);
-  --amber: #D1A054;
-  --tok-kw: #C9A66B;
-  --tok-str: #9CA986;
-  --tok-bi: #DEC18D;
-  --tok-num: #D1A054;
-  --tok-id: #E8DDC8;
-  --tok-cm: #82796B;
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #F6F1E7;
-  --bg-card: #FCF9F2;
-  --bg-elev: #EFE8D9;
-  --bg-input: #F3ECE0;
-  --border: #D9CEBA;
-  --border-strong: #C2B094;
-  --text: #1B1611;
-  --text-muted: #5C5246;
-  --text-faint: #786B5B;
-  --accent: #8E6A30;
-  --accent-hover: #735422;
-  --accent-soft: rgba(142, 106, 48, 0.10);
-  --accent-border: rgba(142, 106, 48, 0.30);
-  --accent-ink: #FCF9F2;
-  --selection-bg: rgba(142, 106, 48, 0.24);
-  --header-bg: rgba(246, 241, 231, 0.92);
-  --python: #536243;
-  --python-soft: rgba(83, 98, 67, 0.10);
-  --python-border: rgba(83, 98, 67, 0.30);
-  --amber: #9E6822;
-  --tok-kw: #8E6A30;
-  --tok-str: #536243;
-  --tok-bi: #735422;
-  --tok-num: #9E6822;
-  --tok-id: #1B1611;
-  --tok-cm: #786B5B;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-::selection { background: var(--selection-bg); color: var(--text); }
-
-html {
-  scroll-behavior: smooth;
-  scrollbar-color: var(--border-strong) var(--bg);
-}
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 15.5px;
-  line-height: 1.68;
-  -webkit-font-smoothing: antialiased;
-}
-
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; border: 2px solid var(--bg); }
-::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
-
-a { color: var(--accent); text-decoration: none; transition: color var(--transition); }
-a:hover { color: var(--accent-hover); text-decoration: underline; }
-a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Sticky Top Bar */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: var(--header-bg);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-}
-.topbar-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 10px 20px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.nav-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text-muted);
-  font-size: 12.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  text-decoration: none;
-  transition: background var(--transition), color var(--transition), border-color var(--transition);
-}
-.nav-pill:hover {
-  background: var(--bg-elev);
-  color: var(--text);
-  border-color: var(--border-strong);
-  text-decoration: none;
-}
-.nav-pill.home {
-  color: var(--accent);
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-}
-.nav-pill.home:hover {
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.nav-pill.active {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
-  font-weight: 600;
-}
-.nav-pill.py.active {
-  background: var(--python);
-  color: var(--accent-ink);
-  border-color: var(--python);
-}
-.day-strip {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  flex: 1;
-  min-width: 180px;
-}
-.day-strip::-webkit-scrollbar { display: none; }
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-.icon-btn {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--accent);
-  cursor: pointer;
-  transition: background var(--transition), border-color var(--transition);
-}
-.icon-btn:hover { background: var(--bg-elev); border-color: var(--accent-border); }
-
-/* Main Layout */
-.layout {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 26px 20px 64px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 248px;
-  gap: 28px;
-  align-items: start;
-}
-.layout.no-toc {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 960px;
-}
-
-.article-shell {
-  min-width: 0;
-}
-.meta-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-  font-size: 12.5px;
-  color: var(--text-muted);
-}
-.crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.crumbs .sep { color: var(--text-faint); }
-.file-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-}
-
-/* Folder File Strip */
-.folder-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 22px;
-  padding: 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-.folder-file {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-input);
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-decoration: none;
-  transition: background var(--transition), border-color var(--transition), color var(--transition);
-}
-.folder-file:hover {
-  background: var(--bg-elev);
-  border-color: var(--border-strong);
-  color: var(--text);
-  text-decoration: none;
-}
-.folder-file.current {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* Typography inside rendered article */
-.doc h1 {
-  font-size: clamp(1.55rem, 2.8vw, 2rem);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  margin: 0 0 14px;
-}
-.doc h2 {
-  font-size: 1.28rem;
-  font-weight: 600;
-  color: var(--text);
-  margin: 30px 0 12px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-  scroll-margin-top: 76px;
-}
-.doc h3 {
-  font-size: 1.08rem;
-  font-weight: 600;
-  color: var(--accent);
-  margin: 22px 0 8px;
-  scroll-margin-top: 76px;
-}
-.doc h4, .doc h5, .doc h6 {
-  font-size: 0.96rem;
-  font-weight: 600;
-  color: var(--text);
-  margin: 16px 0 6px;
-  scroll-margin-top: 76px;
-}
-.doc p { margin: 0 0 12px; color: var(--text); }
-.doc strong { color: var(--text); font-weight: 600; }
-.doc em { color: var(--text-muted); }
-.doc hr {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 26px 0;
-}
-.anchor {
-  opacity: 0;
-  color: var(--text-faint);
-  font-weight: 400;
-  font-size: 0.85em;
-  text-decoration: none;
-  margin-left: 4px;
-  transition: opacity var(--transition);
-}
-h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
-
-.inline-code {
-  font-family: var(--font-mono);
-  font-size: 0.87em;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  color: var(--accent-hover);
-}
-
-/* Lists & interactive task checkboxes */
-.doc ul, .doc ol { margin: 0 0 14px; padding-left: 22px; }
-.doc li { margin-bottom: 6px; color: var(--text); }
-.doc li::marker { color: var(--accent); }
-.doc ul.task-list { list-style: none; padding-left: 4px; }
-.task-item label {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  cursor: pointer;
-  transition: background var(--transition), border-color var(--transition);
-}
-.task-item label:hover { background: var(--bg-elev); border-color: var(--border-strong); }
-.task-item input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
-  flex-shrink: 0;
-  width: 17px;
-  height: 17px;
-  margin-top: 3px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--bg-input);
-  cursor: pointer;
-  position: relative;
-  transition: background var(--transition), border-color var(--transition);
-}
-.task-item input[type="checkbox"]:checked {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.task-item input[type="checkbox"]:checked::after {
-  content: "";
-  position: absolute;
-  left: 4.5px;
-  top: 1.5px;
-  width: 5px;
-  height: 9px;
-  border: solid var(--accent-ink);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-.task-item input[type="checkbox"]:checked + span {
-  color: var(--text-faint);
-  text-decoration: line-through;
-}
-
-/* Callouts */
-.callout {
-  margin: 14px 0 18px;
-  padding: 12px 16px;
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--bg-card);
-  border-top: 1px solid var(--border);
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  color: var(--text-muted);
-}
-.callout p:last-child { margin-bottom: 0; }
-
-/* Tables */
-.table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  margin: 14px 0 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.8px;
-}
-thead th {
-  background: var(--bg-elev);
-  color: var(--accent);
-  font-weight: 600;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-tbody td {
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text);
-  vertical-align: top;
-}
-tbody tr:last-child td { border-bottom: none; }
-tbody tr:hover td { background: rgba(201, 166, 107, 0.04); }
-
-/* Code Cards */
-.code-card {
-  margin: 14px 0 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-input);
-  overflow: hidden;
-}
-.code-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 7px 12px;
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border);
-}
-.code-lang {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-.copy-btn {
-  padding: 3px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg-elev);
-  color: var(--text-muted);
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  cursor: pointer;
-  transition: background var(--transition), color var(--transition), border-color var(--transition);
-}
-.copy-btn:hover {
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-.copy-btn.copied {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
-}
-.code-pre {
-  margin: 0;
-  padding: 14px 16px;
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.58;
-  color: var(--text);
-  tab-size: 4;
-}
-.mermaid-note {
-  margin: 0;
-  padding: 9px 14px;
-  border-top: 1px solid var(--border);
-  background: var(--bg-card);
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.tok-kw { color: var(--tok-kw); font-weight: 500; }
-.tok-str { color: var(--tok-str); }
-.tok-bi { color: var(--tok-bi); }
-.tok-num { color: var(--tok-num); }
-.tok-id { color: var(--tok-id); }
-.tok-cm { color: var(--tok-cm); font-style: italic; }
-
-/* Collapsible Show Answer Cards */
-details.answer-card {
-  margin: 12px 0 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-  overflow: hidden;
-  transition: border-color var(--transition);
-}
-details.answer-card[open] {
-  border-color: var(--accent-border);
-}
-details.answer-card > summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 16px;
-  background: var(--bg-elev);
-  color: var(--accent);
-  font-weight: 500;
-  font-size: 14px;
-  cursor: pointer;
-  user-select: none;
-  transition: background var(--transition), color var(--transition);
-}
-details.answer-card > summary::-webkit-details-marker { display: none; }
-details.answer-card > summary:hover { color: var(--accent-hover); }
-details.answer-card > summary::after {
-  content: "+";
-  font-family: var(--font-mono);
-  font-size: 16px;
-  color: var(--accent);
-  line-height: 1;
-}
-details.answer-card[open] > summary::after { content: "\2212"; }
-details.answer-card[open] > summary {
-  border-bottom: 1px solid var(--border);
-}
-.answer-body {
-  padding: 14px 16px 6px;
-}
-
-/* Raw Code Viewer Header */
-.raw-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.btn-accent {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background var(--transition);
-}
-.btn-accent:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-  color: var(--accent-ink);
-  text-decoration: none;
-}
-
-/* Prev / Next Footer */
-.pager {
-  margin-top: 36px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.pager-card {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text);
-  text-decoration: none;
-  transition: background var(--transition), border-color var(--transition);
-}
-.pager-card:hover {
-  background: var(--bg-elev);
-  border-color: var(--accent-border);
-  text-decoration: none;
-}
-.pager-card.next { text-align: right; }
-.pager-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
-.pager-title { font-size: 13.5px; font-weight: 500; color: var(--accent); word-break: break-word; }
-
-/* TOC Sidebar */
-.toc {
-  position: sticky;
-  top: 74px;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  max-height: calc(100vh - 96px);
-  overflow-y: auto;
-}
-.toc-title {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-faint);
-  margin: 0 0 10px;
-}
-.toc ul { list-style: none; margin: 0; padding: 0; }
-.toc li { margin-bottom: 5px; line-height: 1.35; }
-.toc li.lvl-3 { padding-left: 12px; }
-.toc a {
-  font-size: 12.5px;
-  color: var(--text-muted);
-  text-decoration: none;
-}
-.toc a:hover { color: var(--accent); text-decoration: none; }
-
-@media (max-width: 960px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-  .toc { position: static; max-height: none; order: -1; }
-}
-@media (max-width: 600px) {
-  .layout { padding: 18px 14px 48px; }
-  .topbar-inner { padding: 8px 12px; }
-  .pager { grid-template-columns: minmax(0, 1fr); }
-  .pager-card.next { text-align: left; }
-}
-</style>
+<style>:root{--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;--font-mono:"JetBrains Mono","Fira Code",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--transition:0.18s ease}[data-theme="dark"]{color-scheme:dark;--bg:#000000;--bg-card:#15120E;--bg-elev:#252019;--bg-input:#100E0B;--border:#3A3024;--border-strong:#59452B;--text:#E8DDC8;--text-muted:#A69B89;--text-faint:#82796B;--accent:#C9A66B;--accent-hover:#DEC18D;--accent-soft:rgba(201,166,107,0.12);--accent-border:rgba(201,166,107,0.36);--accent-ink:#100E0B;--selection-bg:#59452B;--header-bg:rgba(0,0,0,0.90);--python:#9CA986;--python-soft:rgba(156,169,134,0.12);--python-border:rgba(156,169,134,0.34);--amber:#D1A054;--tok-kw:#C9A66B;--tok-str:#9CA986;--tok-bi:#DEC18D;--tok-num:#D1A054;--tok-id:#E8DDC8;--tok-cm:#82796B}[data-theme="light"]{color-scheme:light;--bg:#F6F1E7;--bg-card:#FCF9F2;--bg-elev:#EFE8D9;--bg-input:#F3ECE0;--border:#D9CEBA;--border-strong:#C2B094;--text:#1B1611;--text-muted:#5C5246;--text-faint:#786B5B;--accent:#8E6A30;--accent-hover:#735422;--accent-soft:rgba(142,106,48,0.10);--accent-border:rgba(142,106,48,0.30);--accent-ink:#FCF9F2;--selection-bg:rgba(142,106,48,0.24);--header-bg:rgba(246,241,231,0.92);--python:#536243;--python-soft:rgba(83,98,67,0.10);--python-border:rgba(83,98,67,0.30);--amber:#9E6822;--tok-kw:#8E6A30;--tok-str:#536243;--tok-bi:#735422;--tok-num:#9E6822;--tok-id:#1B1611;--tok-cm:#786B5B}*,*::before,*::after{box-sizing:border-box}::selection{background:var(--selection-bg);color:var(--text)}html{scroll-behavior:smooth;scrollbar-color:var(--border-strong) var(--bg)}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:15.5px;line-height:1.68;-webkit-font-smoothing:antialiased}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;border:2px solid var(--bg)}::-webkit-scrollbar-thumb:hover{background:var(--border-strong)}a{color:var(--accent);text-decoration:none;transition:color var(--transition)}a:hover{color:var(--accent-hover);text-decoration:underline}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.topbar{position:sticky;top:0;z-index:40;background:var(--header-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}.topbar-inner{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nav-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-muted);font-size:12.5px;font-weight:500;white-space:nowrap;text-decoration:none;transition:background var(--transition),color var(--transition),border-color var(--transition)}.nav-pill:hover{background:var(--bg-elev);color:var(--text);border-color:var(--border-strong);text-decoration:none}.nav-pill.home{color:var(--accent);border-color:var(--accent-border);background:var(--accent-soft)}.nav-pill.home:hover{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}.nav-pill.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}.nav-pill.py.active{background:var(--python);color:var(--accent-ink);border-color:var(--python)}.day-strip{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:180px}.day-strip::-webkit-scrollbar{display:none}.topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto}.icon-btn{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);color:var(--accent);cursor:pointer;transition:background var(--transition),border-color var(--transition)}.icon-btn:hover{background:var(--bg-elev);border-color:var(--accent-border)}.layout{max-width:1180px;margin:0 auto;padding:26px 20px 64px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:28px;align-items:start}.layout.no-toc{grid-template-columns:minmax(0,1fr);max-width:960px}.article-shell{min-width:0}.meta-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--text-muted)}.crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.crumbs .sep{color:var(--text-faint)}.file-badge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;background:var(--bg-elev);border:1px solid var(--border);color:var(--text-muted);font-family:var(--font-mono);font-size:11.5px}.folder-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md)}.folder-file{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-input);color:var(--text-muted);font-family:var(--font-mono);font-size:12px;text-decoration:none;transition:background var(--transition),border-color var(--transition),color var(--transition)}.folder-file:hover{background:var(--bg-elev);border-color:var(--border-strong);color:var(--text);text-decoration:none}.folder-file.current{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent);font-weight:600}.doc h1{font-size:clamp(1.55rem,2.8vw,2rem);font-weight:600;line-height:1.25;letter-spacing:-0.02em;color:var(--text);margin:0 0 14px}.doc h2{font-size:1.28rem;font-weight:600;color:var(--text);margin:30px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border);scroll-margin-top:76px}.doc h3{font-size:1.08rem;font-weight:600;color:var(--accent);margin:22px 0 8px;scroll-margin-top:76px}.doc h4,.doc h5,.doc h6{font-size:0.96rem;font-weight:600;color:var(--text);margin:16px 0 6px;scroll-margin-top:76px}.doc p{margin:0 0 12px;color:var(--text)}.doc strong{color:var(--text);font-weight:600}.doc em{color:var(--text-muted)}.doc hr{border:none;border-top:1px solid var(--border);margin:26px 0}.anchor{opacity:0;color:var(--text-faint);font-weight:400;font-size:0.85em;text-decoration:none;margin-left:4px;transition:opacity var(--transition)}h1:hover .anchor,h2:hover .anchor,h3:hover .anchor,h4:hover .anchor{opacity:1}.inline-code{font-family:var(--font-mono);font-size:0.87em;padding:2px 6px;border-radius:5px;background:var(--bg-elev);border:1px solid var(--border);color:var(--accent-hover)}.doc ul,.doc ol{margin:0 0 14px;padding-left:22px}.doc li{margin-bottom:6px;color:var(--text)}.doc li::marker{color:var(--accent)}.doc ul.task-list{list-style:none;padding-left:4px}.task-item label{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);cursor:pointer;transition:background var(--transition),border-color var(--transition)}.task-item label:hover{background:var(--bg-elev);border-color:var(--border-strong)}.task-item input[type="checkbox"]{appearance:none;-webkit-appearance:none;flex-shrink:0;width:17px;height:17px;margin-top:3px;border:1.5px solid var(--border-strong);border-radius:4px;background:var(--bg-input);cursor:pointer;position:relative;transition:background var(--transition),border-color var(--transition)}.task-item input[type="checkbox"]:checked{background:var(--accent);border-color:var(--accent)}.task-item input[type="checkbox"]:checked::after{content:"";position:absolute;left:4.5px;top:1.5px;width:5px;height:9px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg)}.task-item input[type="checkbox"]:checked + span{color:var(--text-faint);text-decoration:line-through}.callout{margin:14px 0 18px;padding:12px 16px;border-left:3px solid var(--accent);border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:var(--bg-card);border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);color:var(--text-muted)}.callout p:last-child{margin-bottom:0}.table-wrap{width:100%;overflow-x:auto;margin:14px 0 20px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card)}table{width:100%;border-collapse:collapse;font-size:13.8px}thead th{background:var(--bg-elev);color:var(--accent);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}tbody td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top}tbody tr:last-child td{border-bottom:none}tbody tr:hover td{background:rgba(201,166,107,0.04)}.code-card{margin:14px 0 18px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-input);overflow:hidden}.code-head{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--bg-card);border-bottom:1px solid var(--border)}.code-lang{font-family:var(--font-mono);font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-faint)}.copy-btn{padding:3px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-elev);color:var(--text-muted);font-family:var(--font-sans);font-size:11.5px;cursor:pointer;transition:background var(--transition),color var(--transition),border-color var(--transition)}.copy-btn:hover{border-color:var(--accent-border);color:var(--accent)}.copy-btn.copied{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.code-pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.58;color:var(--text);tab-size:4}.mermaid-note{margin:0;padding:9px 14px;border-top:1px solid var(--border);background:var(--bg-card);font-size:12px;color:var(--text-muted)}.code-pre .k{color:var(--tok-kw);font-weight:500}.code-pre .s{color:var(--tok-str)}.code-pre .b{color:var(--tok-bi)}.code-pre .n{color:var(--tok-num)}.code-pre .i{color:var(--tok-id)}.code-pre .c{color:var(--tok-cm);font-style:italic}.doc>details.answer-card,.doc>.table-wrap{content-visibility:auto;contain-intrinsic-size:auto 120px}details.answer-card{margin:12px 0 18px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);overflow:hidden;transition:border-color var(--transition)}details.answer-card[open]{border-color:var(--accent-border)}details.answer-card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;background:var(--bg-elev);color:var(--accent);font-weight:500;font-size:14px;cursor:pointer;user-select:none;transition:background var(--transition),color var(--transition)}details.answer-card>summary::-webkit-details-marker{display:none}details.answer-card>summary:hover{color:var(--accent-hover)}details.answer-card>summary::after{content:"+";font-family:var(--font-mono);font-size:16px;color:var(--accent);line-height:1}details.answer-card[open]>summary::after{content:"\2212"}details.answer-card[open]>summary{border-bottom:1px solid var(--border)}.answer-body{padding:14px 16px 6px}.raw-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.btn-accent{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;transition:background var(--transition)}.btn-accent:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink);text-decoration:none}.pager{margin-top:36px;padding-top:20px;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pager-card{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg-card);color:var(--text);text-decoration:none;transition:background var(--transition),border-color var(--transition)}.pager-card:hover{background:var(--bg-elev);border-color:var(--accent-border);text-decoration:none}.pager-card.next{text-align:right}.pager-label{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint)}.pager-title{font-size:13.5px;font-weight:500;color:var(--accent);word-break:break-word}.toc{position:sticky;top:74px;padding:14px 16px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg-card);max-height:calc(100vh - 96px);overflow-y:auto}.toc-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-faint);margin:0 0 10px}.toc ul{list-style:none;margin:0;padding:0}.toc li{margin-bottom:5px;line-height:1.35}.toc li.lvl-3{padding-left:12px}.toc a{font-size:12.5px;color:var(--text-muted);text-decoration:none}.toc a:hover{color:var(--accent);text-decoration:none}@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none;order:-1}}@media (max-width:600px){.layout{padding:18px 14px 48px}.topbar-inner{padding:8px 12px}.pager{grid-template-columns:minmax(0,1fr)}.pager-card.next{text-align:left}}</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-inner"><a class="nav-pill home" href="../study_tracker.html">&#8592; Tracker</a><a class="nav-pill" href="../README_START_HERE.html">Start Guide</a><nav class="day-strip" aria-label="Day switcher"><a class="nav-pill" href="../Day%201/START_HERE_TODAY.html">Day 1</a><a class="nav-pill" href="../Day%202/START_HERE_TODAY.html">Day 2</a><a class="nav-pill" href="../Day%203/START_HERE_TODAY.html">Day 3</a><a class="nav-pill" href="../Day%204/START_HERE_TODAY.html">Day 4</a><a class="nav-pill" href="../Day%205/START_HERE_TODAY.html">Day 5</a><a class="nav-pill py" href="../Day%206/START_HERE_TODAY.html">Day 6</a><a class="nav-pill py active" href="./START_HERE_TODAY.html">Day 7</a></nav><div class="topbar-right"><a class="nav-pill" href="./02_day7_practice.py" target="_blank" rel="noopener">Raw File</a><button type="button" class="icon-btn" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle dark/light theme"><svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div></div></header>
@@ -657,7 +16,7 @@ details.answer-card[open] > summary {
     </div>
     <div class="folder-strip" aria-label="Day 7 files"><a class="folder-file" href="./START_HERE_TODAY.html">START_HERE_TODAY.md</a><a class="folder-file" href="./01_day7_programs_guide.html">01_day7_programs_guide.md</a><a class="folder-file current" href="./02_day7_practice.py.html">02_day7_practice.py</a><a class="folder-file" href="./03_final_mock_exam_90min.html">03_final_mock_exam_90min.md</a></div>
     <article class="doc">
-      <h1>02_day7_practice.py</h1><p>Runnable Python 3 script. Download or run <code>python3 "Day 7/02_day7_practice.py"</code> in your terminal.</p><div class="raw-actions" style="margin-bottom:14px;"><a class="btn-accent" href="./02_day7_practice.py" download>Download 02_day7_practice.py</a><span class="file-badge">567 lines · PYTHON</span></div><div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-str">&quot;&quot;&quot;
+      <h1>02_day7_practice.py</h1><p>Runnable Python 3 script. Download or run <code>python3 "Day 7/02_day7_practice.py"</code> in your terminal.</p><div class="raw-actions" style="margin-bottom:14px;"><a class="btn-accent" href="./02_day7_practice.py" download>Download 02_day7_practice.py</a><span class="file-badge">567 lines · PYTHON</span></div><div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="s">&quot;&quot;&quot;
 Day 7 Standalone Practice Script — Python Programs P24-P44
 ===========================================================
 Covers:
@@ -669,561 +28,561 @@ Run directly:
     python3 &quot;02_day7_practice.py&quot;
 &quot;&quot;&quot;</span>
 
-<span class="tok-kw">from</span> collections <span class="tok-kw">import</span> Counter
-<span class="tok-kw">from</span> functools <span class="tok-kw">import</span> lru_cache
-<span class="tok-kw">import</span> math
-<span class="tok-kw">from</span> typing <span class="tok-kw">import</span> Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
+<span class="k">from</span> collections <span class="k">import</span> Counter
+<span class="k">from</span> functools <span class="k">import</span> lru_cache
+<span class="k">import</span> math
+<span class="k">from</span> typing <span class="k">import</span> Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
-Number = Union[<span class="tok-bi">int</span>, <span class="tok-bi">float</span>]
-
-
-<span class="tok-cm"># =============================================================================</span>
-<span class="tok-cm"># MODULE 5 — LISTS (P24-P36)</span>
-<span class="tok-cm"># =============================================================================</span>
-
-<span class="tok-kw">def</span> p24_list_length_manual(items: Sequence[Any]) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P24 [B3 #7] Length of a list without len().&quot;&quot;&quot;</span>
-    count = <span class="tok-num">0</span>
-    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> items:
-        count += <span class="tok-num">1</span>
-    <span class="tok-kw">return</span> count
+Number = Union[<span class="b">int</span>, <span class="b">float</span>]
 
 
-<span class="tok-kw">def</span> p24_list_length_pythonic(items: Sequence[Any]) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P24 [B3 #7] Pythonic len() shortcut.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> <span class="tok-bi">len</span>(items)
+<span class="c"># =============================================================================</span>
+<span class="c"># MODULE 5 — LISTS (P24-P36)</span>
+<span class="c"># =============================================================================</span>
+
+<span class="k">def</span> p24_list_length_manual(items: Sequence[Any]) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P24 [B3 #7] Length of a list without len().&quot;&quot;&quot;</span>
+    count = <span class="n">0</span>
+    <span class="k">for</span> _ <span class="k">in</span> items:
+        count += <span class="n">1</span>
+    <span class="k">return</span> count
 
 
-<span class="tok-kw">def</span> p25_sum_and_product_manual(nums: Sequence[Number]) -&gt; Tuple[Number, Number]:
-    <span class="tok-str">&quot;&quot;&quot;P25 [Priority, B3 #5, B3 #11] Sum without sum() and multiply all (empty -&gt; (0, 1)).&quot;&quot;&quot;</span>
-    total_sum: Number = <span class="tok-num">0</span>
-    total_prod: Number = <span class="tok-num">1</span>
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
+<span class="k">def</span> p24_list_length_pythonic(items: Sequence[Any]) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P24 [B3 #7] Pythonic len() shortcut.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="b">len</span>(items)
+
+
+<span class="k">def</span> p25_sum_and_product_manual(nums: Sequence[Number]) -&gt; Tuple[Number, Number]:
+    <span class="s">&quot;&quot;&quot;P25 [Priority, B3 #5, B3 #11] Sum without sum() and multiply all (empty -&gt; (0, 1)).&quot;&quot;&quot;</span>
+    total_sum: Number = <span class="n">0</span>
+    total_prod: Number = <span class="n">1</span>
+    <span class="k">for</span> x <span class="k">in</span> nums:
         total_sum += x
         total_prod *= x
-    <span class="tok-kw">return</span> total_sum, total_prod
+    <span class="k">return</span> total_sum, total_prod
 
 
-<span class="tok-kw">def</span> p25_sum_and_product_pythonic(nums: Sequence[Number]) -&gt; Tuple[Number, Number]:
-    <span class="tok-str">&quot;&quot;&quot;P25 [Priority, B3 #5, B3 #11] Pythonic sum() and math.prod() shortcuts.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(nums), math.prod(nums)
+<span class="k">def</span> p25_sum_and_product_pythonic(nums: Sequence[Number]) -&gt; Tuple[Number, Number]:
+    <span class="s">&quot;&quot;&quot;P25 [Priority, B3 #5, B3 #11] Pythonic sum() and math.prod() shortcuts.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="b">sum</span>(nums), math.prod(nums)
 
 
-<span class="tok-kw">def</span> p26_average_manual(nums: Sequence[Number]) -&gt; Optional[<span class="tok-bi">float</span>]:
-    <span class="tok-str">&quot;&quot;&quot;P26 [B1 #18] Average without sum() or len() (returns None for empty list).&quot;&quot;&quot;</span>
-    total: Number = <span class="tok-num">0</span>
-    count = <span class="tok-num">0</span>
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
+<span class="k">def</span> p26_average_manual(nums: Sequence[Number]) -&gt; Optional[<span class="b">float</span>]:
+    <span class="s">&quot;&quot;&quot;P26 [B1 #18] Average without sum() or len() (returns None for empty list).&quot;&quot;&quot;</span>
+    total: Number = <span class="n">0</span>
+    count = <span class="n">0</span>
+    <span class="k">for</span> x <span class="k">in</span> nums:
         total += x
-        count += <span class="tok-num">1</span>
-    <span class="tok-kw">if</span> count == <span class="tok-num">0</span>:
-        <span class="tok-kw">return</span> <span class="tok-kw">None</span>
-    <span class="tok-kw">return</span> total / count
+        count += <span class="n">1</span>
+    <span class="k">if</span> count == <span class="n">0</span>:
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">return</span> total / count
 
 
-<span class="tok-kw">def</span> p26_average_pythonic(nums: Sequence[Number]) -&gt; Optional[<span class="tok-bi">float</span>]:
-    <span class="tok-str">&quot;&quot;&quot;P26 [B1 #18] Pythonic sum(nums) / len(nums) shortcut.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> (<span class="tok-bi">sum</span>(nums) / <span class="tok-bi">len</span>(nums)) <span class="tok-kw">if</span> nums <span class="tok-kw">else</span> <span class="tok-kw">None</span>
+<span class="k">def</span> p26_average_pythonic(nums: Sequence[Number]) -&gt; Optional[<span class="b">float</span>]:
+    <span class="s">&quot;&quot;&quot;P26 [B1 #18] Pythonic sum(nums) / len(nums) shortcut.&quot;&quot;&quot;</span>
+    <span class="k">return</span> (<span class="b">sum</span>(nums) / <span class="b">len</span>(nums)) <span class="k">if</span> nums <span class="k">else</span> <span class="k">None</span>
 
 
-<span class="tok-kw">def</span> p27_min_and_max_manual(nums: Sequence[Number]) -&gt; Optional[Tuple[Number, Number]]:
-    <span class="tok-str">&quot;&quot;&quot;P27 [B1 #17, B2 List #6, B3 #6, B3 #12] Single-pass min &amp; max without min()/max().&quot;&quot;&quot;</span>
-    <span class="tok-kw">if</span> p24_list_length_manual(nums) == <span class="tok-num">0</span>:
-        <span class="tok-kw">return</span> <span class="tok-kw">None</span>
-    lo = nums[<span class="tok-num">0</span>]
-    hi = nums[<span class="tok-num">0</span>]
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
-        <span class="tok-kw">if</span> x &lt; lo:
+<span class="k">def</span> p27_min_and_max_manual(nums: Sequence[Number]) -&gt; Optional[Tuple[Number, Number]]:
+    <span class="s">&quot;&quot;&quot;P27 [B1 #17, B2 List #6, B3 #6, B3 #12] Single-pass min &amp; max without min()/max().&quot;&quot;&quot;</span>
+    <span class="k">if</span> p24_list_length_manual(nums) == <span class="n">0</span>:
+        <span class="k">return</span> <span class="k">None</span>
+    lo = nums[<span class="n">0</span>]
+    hi = nums[<span class="n">0</span>]
+    <span class="k">for</span> x <span class="k">in</span> nums:
+        <span class="k">if</span> x &lt; lo:
             lo = x
-        <span class="tok-kw">if</span> x &gt; hi:
+        <span class="k">if</span> x &gt; hi:
             hi = x
-    <span class="tok-kw">return</span> lo, hi
+    <span class="k">return</span> lo, hi
 
 
-<span class="tok-kw">def</span> p27_min_and_max_pythonic(nums: Sequence[Number]) -&gt; Optional[Tuple[Number, Number]]:
-    <span class="tok-str">&quot;&quot;&quot;P27 [B1 #17, B2 List #6, B3 #6, B3 #12] Pythonic min()/max() shortcuts.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> (<span class="tok-bi">min</span>(nums), <span class="tok-bi">max</span>(nums)) <span class="tok-kw">if</span> nums <span class="tok-kw">else</span> <span class="tok-kw">None</span>
+<span class="k">def</span> p27_min_and_max_pythonic(nums: Sequence[Number]) -&gt; Optional[Tuple[Number, Number]]:
+    <span class="s">&quot;&quot;&quot;P27 [B1 #17, B2 List #6, B3 #6, B3 #12] Pythonic min()/max() shortcuts.&quot;&quot;&quot;</span>
+    <span class="k">return</span> (<span class="b">min</span>(nums), <span class="b">max</span>(nums)) <span class="k">if</span> nums <span class="k">else</span> <span class="k">None</span>
 
 
-<span class="tok-kw">def</span> p28_second_largest_manual(nums: Sequence[Number]) -&gt; Optional[Number]:
-    <span class="tok-str">&quot;&quot;&quot;P28 [B1 #17] Distinct second largest element in one O(n) pass.&quot;&quot;&quot;</span>
-    largest: Optional[Number] = <span class="tok-kw">None</span>
-    second: Optional[Number] = <span class="tok-kw">None</span>
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
-        <span class="tok-kw">if</span> largest <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">or</span> x &gt; largest:
-            <span class="tok-kw">if</span> largest <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span> <span class="tok-kw">and</span> x != largest:
+<span class="k">def</span> p28_second_largest_manual(nums: Sequence[Number]) -&gt; Optional[Number]:
+    <span class="s">&quot;&quot;&quot;P28 [B1 #17] Distinct second largest element in one O(n) pass.&quot;&quot;&quot;</span>
+    largest: Optional[Number] = <span class="k">None</span>
+    second: Optional[Number] = <span class="k">None</span>
+    <span class="k">for</span> x <span class="k">in</span> nums:
+        <span class="k">if</span> largest <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> x &gt; largest:
+            <span class="k">if</span> largest <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">and</span> x != largest:
                 second = largest
             largest = x
-        <span class="tok-kw">elif</span> x != largest <span class="tok-kw">and</span> (second <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">or</span> x &gt; second):
+        <span class="k">elif</span> x != largest <span class="k">and</span> (second <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> x &gt; second):
             second = x
-    <span class="tok-kw">return</span> second
+    <span class="k">return</span> second
 
 
-<span class="tok-kw">def</span> p28_second_largest_pythonic(nums: Sequence[Number]) -&gt; Optional[Number]:
-    <span class="tok-str">&quot;&quot;&quot;P28 [B1 #17] Pythonic sorted(set(nums)) shortcut.&quot;&quot;&quot;</span>
-    unique_sorted = <span class="tok-bi">sorted</span>(<span class="tok-bi">set</span>(nums), reverse=<span class="tok-kw">True</span>)
-    <span class="tok-kw">return</span> unique_sorted[<span class="tok-num">1</span>] <span class="tok-kw">if</span> <span class="tok-bi">len</span>(unique_sorted) &gt;= <span class="tok-num">2</span> <span class="tok-kw">else</span> <span class="tok-kw">None</span>
+<span class="k">def</span> p28_second_largest_pythonic(nums: Sequence[Number]) -&gt; Optional[Number]:
+    <span class="s">&quot;&quot;&quot;P28 [B1 #17] Pythonic sorted(set(nums)) shortcut.&quot;&quot;&quot;</span>
+    unique_sorted = <span class="b">sorted</span>(<span class="b">set</span>(nums), reverse=<span class="k">True</span>)
+    <span class="k">return</span> unique_sorted[<span class="n">1</span>] <span class="k">if</span> <span class="b">len</span>(unique_sorted) &gt;= <span class="n">2</span> <span class="k">else</span> <span class="k">None</span>
 
 
-<span class="tok-kw">def</span> p29_swap_first_last_manual(items: Sequence[Any]) -&gt; List[Any]:
-    <span class="tok-str">&quot;&quot;&quot;P29 [B3 #8] Swap first and last elements (non-mutating copy).&quot;&quot;&quot;</span>
+<span class="k">def</span> p29_swap_first_last_manual(items: Sequence[Any]) -&gt; List[Any]:
+    <span class="s">&quot;&quot;&quot;P29 [B3 #8] Swap first and last elements (non-mutating copy).&quot;&quot;&quot;</span>
     out: List[Any] = []
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> items:
+    <span class="k">for</span> x <span class="k">in</span> items:
         out.append(x)
     n = p24_list_length_manual(out)
-    <span class="tok-kw">if</span> n &gt;= <span class="tok-num">2</span>:
-        temp = out[<span class="tok-num">0</span>]
-        out[<span class="tok-num">0</span>] = out[n - <span class="tok-num">1</span>]
-        out[n - <span class="tok-num">1</span>] = temp
-    <span class="tok-kw">return</span> out
+    <span class="k">if</span> n &gt;= <span class="n">2</span>:
+        temp = out[<span class="n">0</span>]
+        out[<span class="n">0</span>] = out[n - <span class="n">1</span>]
+        out[n - <span class="n">1</span>] = temp
+    <span class="k">return</span> out
 
 
-<span class="tok-kw">def</span> p29_swap_first_last_pythonic(items: Sequence[Any]) -&gt; List[Any]:
-    <span class="tok-str">&quot;&quot;&quot;P29 [B3 #8] Pythonic tuple-unpacking swap on a copy.&quot;&quot;&quot;</span>
-    out = <span class="tok-bi">list</span>(items)
-    <span class="tok-kw">if</span> <span class="tok-bi">len</span>(out) &gt;= <span class="tok-num">2</span>:
-        out[<span class="tok-num">0</span>], out[-<span class="tok-num">1</span>] = out[-<span class="tok-num">1</span>], out[<span class="tok-num">0</span>]
-    <span class="tok-kw">return</span> out
+<span class="k">def</span> p29_swap_first_last_pythonic(items: Sequence[Any]) -&gt; List[Any]:
+    <span class="s">&quot;&quot;&quot;P29 [B3 #8] Pythonic tuple-unpacking swap on a copy.&quot;&quot;&quot;</span>
+    out = <span class="b">list</span>(items)
+    <span class="k">if</span> <span class="b">len</span>(out) &gt;= <span class="n">2</span>:
+        out[<span class="n">0</span>], out[-<span class="n">1</span>] = out[-<span class="n">1</span>], out[<span class="n">0</span>]
+    <span class="k">return</span> out
 
 
-<span class="tok-kw">def</span> p30_reverse_list_manual(items: Sequence[Any]) -&gt; List[Any]:
-    <span class="tok-str">&quot;&quot;&quot;P30 [B2 List #7, B3 #9] Reverse a list with two pointers (no [::-1] or .reverse()).&quot;&quot;&quot;</span>
+<span class="k">def</span> p30_reverse_list_manual(items: Sequence[Any]) -&gt; List[Any]:
+    <span class="s">&quot;&quot;&quot;P30 [B2 List #7, B3 #9] Reverse a list with two pointers (no [::-1] or .reverse()).&quot;&quot;&quot;</span>
     out: List[Any] = []
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> items:
+    <span class="k">for</span> x <span class="k">in</span> items:
         out.append(x)
-    left = <span class="tok-num">0</span>
-    right = p24_list_length_manual(out) - <span class="tok-num">1</span>
-    <span class="tok-kw">while</span> left &lt; right:
+    left = <span class="n">0</span>
+    right = p24_list_length_manual(out) - <span class="n">1</span>
+    <span class="k">while</span> left &lt; right:
         out[left], out[right] = out[right], out[left]
-        left += <span class="tok-num">1</span>
-        right -= <span class="tok-num">1</span>
-    <span class="tok-kw">return</span> out
+        left += <span class="n">1</span>
+        right -= <span class="n">1</span>
+    <span class="k">return</span> out
 
 
-<span class="tok-kw">def</span> p30_reverse_list_pythonic(items: Sequence[Any]) -&gt; List[Any]:
-    <span class="tok-str">&quot;&quot;&quot;P30 [B2 List #7, B3 #9] Pythonic slicing shortcut.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> <span class="tok-bi">list</span>(items)[::-<span class="tok-num">1</span>]
+<span class="k">def</span> p30_reverse_list_pythonic(items: Sequence[Any]) -&gt; List[Any]:
+    <span class="s">&quot;&quot;&quot;P30 [B2 List #7, B3 #9] Pythonic slicing shortcut.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="b">list</span>(items)[::-<span class="n">1</span>]
 
 
-<span class="tok-kw">def</span> p31_sort_asc_desc_manual(nums: Sequence[Number]) -&gt; Tuple[List[Number], List[Number]]:
-    <span class="tok-str">&quot;&quot;&quot;P31 [Priority, B2 List #1] Bubble sort (with early exit) returning (asc, desc).&quot;&quot;&quot;</span>
+<span class="k">def</span> p31_sort_asc_desc_manual(nums: Sequence[Number]) -&gt; Tuple[List[Number], List[Number]]:
+    <span class="s">&quot;&quot;&quot;P31 [Priority, B2 List #1] Bubble sort (with early exit) returning (asc, desc).&quot;&quot;&quot;</span>
     asc: List[Number] = []
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
+    <span class="k">for</span> x <span class="k">in</span> nums:
         asc.append(x)
     n = p24_list_length_manual(asc)
-    <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n):
-        swapped = <span class="tok-kw">False</span>
-        <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">0</span>, n - i - <span class="tok-num">1</span>):
-            <span class="tok-kw">if</span> asc[j] &gt; asc[j + <span class="tok-num">1</span>]:
-                asc[j], asc[j + <span class="tok-num">1</span>] = asc[j + <span class="tok-num">1</span>], asc[j]
-                swapped = <span class="tok-kw">True</span>
-        <span class="tok-kw">if</span> <span class="tok-kw">not</span> swapped:
-            <span class="tok-kw">break</span>
+    <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(n):
+        swapped = <span class="k">False</span>
+        <span class="k">for</span> j <span class="k">in</span> <span class="b">range</span>(<span class="n">0</span>, n - i - <span class="n">1</span>):
+            <span class="k">if</span> asc[j] &gt; asc[j + <span class="n">1</span>]:
+                asc[j], asc[j + <span class="n">1</span>] = asc[j + <span class="n">1</span>], asc[j]
+                swapped = <span class="k">True</span>
+        <span class="k">if</span> <span class="k">not</span> swapped:
+            <span class="k">break</span>
     desc = p30_reverse_list_manual(asc)
-    <span class="tok-kw">return</span> asc, desc
+    <span class="k">return</span> asc, desc
 
 
-<span class="tok-kw">def</span> p31_sort_asc_desc_pythonic(nums: Sequence[Number]) -&gt; Tuple[List[Number], List[Number]]:
-    <span class="tok-str">&quot;&quot;&quot;P31 [Priority, B2 List #1] Pythonic sorted() shortcut.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> <span class="tok-bi">sorted</span>(nums), <span class="tok-bi">sorted</span>(nums, reverse=<span class="tok-kw">True</span>)
+<span class="k">def</span> p31_sort_asc_desc_pythonic(nums: Sequence[Number]) -&gt; Tuple[List[Number], List[Number]]:
+    <span class="s">&quot;&quot;&quot;P31 [Priority, B2 List #1] Pythonic sorted() shortcut.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="b">sorted</span>(nums), <span class="b">sorted</span>(nums, reverse=<span class="k">True</span>)
 
 
-<span class="tok-kw">def</span> p32_merge_two_lists_manual(list_a: Sequence[Any], list_b: Sequence[Any]) -&gt; List[Any]:
-    <span class="tok-str">&quot;&quot;&quot;P32 [B2 List #2] Merge two lists manually without + or .extend().&quot;&quot;&quot;</span>
+<span class="k">def</span> p32_merge_two_lists_manual(list_a: Sequence[Any], list_b: Sequence[Any]) -&gt; List[Any]:
+    <span class="s">&quot;&quot;&quot;P32 [B2 List #2] Merge two lists manually without + or .extend().&quot;&quot;&quot;</span>
     merged: List[Any] = []
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> list_a:
+    <span class="k">for</span> x <span class="k">in</span> list_a:
         merged.append(x)
-    <span class="tok-kw">for</span> y <span class="tok-kw">in</span> list_b:
+    <span class="k">for</span> y <span class="k">in</span> list_b:
         merged.append(y)
-    <span class="tok-kw">return</span> merged
+    <span class="k">return</span> merged
 
 
-<span class="tok-kw">def</span> p32_merge_two_lists_pythonic(list_a: Sequence[Any], list_b: Sequence[Any]) -&gt; List[Any]:
-    <span class="tok-str">&quot;&quot;&quot;P32 [B2 List #2] Pythonic list unpacking.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> [*list_a, *list_b]
+<span class="k">def</span> p32_merge_two_lists_pythonic(list_a: Sequence[Any], list_b: Sequence[Any]) -&gt; List[Any]:
+    <span class="s">&quot;&quot;&quot;P32 [B2 List #2] Pythonic list unpacking.&quot;&quot;&quot;</span>
+    <span class="k">return</span> [*list_a, *list_b]
 
 
-<span class="tok-kw">def</span> p33_count_even_odd_manual(nums: Sequence[<span class="tok-bi">int</span>]) -&gt; Tuple[<span class="tok-bi">int</span>, <span class="tok-bi">int</span>]:
-    <span class="tok-str">&quot;&quot;&quot;P33 [B2 List #5] Count (even, odd) integers (handles 0 and negatives).&quot;&quot;&quot;</span>
-    even = <span class="tok-num">0</span>
-    odd = <span class="tok-num">0</span>
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
-        <span class="tok-kw">if</span> x % <span class="tok-num">2</span> == <span class="tok-num">0</span>:
-            even += <span class="tok-num">1</span>
-        <span class="tok-kw">else</span>:
-            odd += <span class="tok-num">1</span>
-    <span class="tok-kw">return</span> even, odd
+<span class="k">def</span> p33_count_even_odd_manual(nums: Sequence[<span class="b">int</span>]) -&gt; Tuple[<span class="b">int</span>, <span class="b">int</span>]:
+    <span class="s">&quot;&quot;&quot;P33 [B2 List #5] Count (even, odd) integers (handles 0 and negatives).&quot;&quot;&quot;</span>
+    even = <span class="n">0</span>
+    odd = <span class="n">0</span>
+    <span class="k">for</span> x <span class="k">in</span> nums:
+        <span class="k">if</span> x % <span class="n">2</span> == <span class="n">0</span>:
+            even += <span class="n">1</span>
+        <span class="k">else</span>:
+            odd += <span class="n">1</span>
+    <span class="k">return</span> even, odd
 
 
-<span class="tok-kw">def</span> p33_count_even_odd_pythonic(nums: Sequence[<span class="tok-bi">int</span>]) -&gt; Tuple[<span class="tok-bi">int</span>, <span class="tok-bi">int</span>]:
-    <span class="tok-str">&quot;&quot;&quot;P33 [B2 List #5] Pythonic generator count.&quot;&quot;&quot;</span>
-    even = <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums <span class="tok-kw">if</span> x % <span class="tok-num">2</span> == <span class="tok-num">0</span>)
-    <span class="tok-kw">return</span> even, <span class="tok-bi">len</span>(nums) - even
+<span class="k">def</span> p33_count_even_odd_pythonic(nums: Sequence[<span class="b">int</span>]) -&gt; Tuple[<span class="b">int</span>, <span class="b">int</span>]:
+    <span class="s">&quot;&quot;&quot;P33 [B2 List #5] Pythonic generator count.&quot;&quot;&quot;</span>
+    even = <span class="b">sum</span>(<span class="n">1</span> <span class="k">for</span> x <span class="k">in</span> nums <span class="k">if</span> x % <span class="n">2</span> == <span class="n">0</span>)
+    <span class="k">return</span> even, <span class="b">len</span>(nums) - even
 
 
-<span class="tok-kw">def</span> p34_count_occurrences_manual(items: Sequence[Any], target: Any) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P34 [B3 #10] Count occurrences of `target` in list without .count().&quot;&quot;&quot;</span>
-    count = <span class="tok-num">0</span>
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> items:
-        <span class="tok-kw">if</span> x == target:
-            count += <span class="tok-num">1</span>
-    <span class="tok-kw">return</span> count
+<span class="k">def</span> p34_count_occurrences_manual(items: Sequence[Any], target: Any) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P34 [B3 #10] Count occurrences of `target` in list without .count().&quot;&quot;&quot;</span>
+    count = <span class="n">0</span>
+    <span class="k">for</span> x <span class="k">in</span> items:
+        <span class="k">if</span> x == target:
+            count += <span class="n">1</span>
+    <span class="k">return</span> count
 
 
-<span class="tok-kw">def</span> p34_count_occurrences_pythonic(items: Sequence[Any], target: Any) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P34 [B3 #10] Pythonic list.count() shortcut.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> <span class="tok-bi">list</span>(items).count(target)
+<span class="k">def</span> p34_count_occurrences_pythonic(items: Sequence[Any], target: Any) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P34 [B3 #10] Pythonic list.count() shortcut.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="b">list</span>(items).count(target)
 
 
-<span class="tok-kw">def</span> p35_missing_number_manual(nums: Sequence[<span class="tok-bi">int</span>], n: Optional[<span class="tok-bi">int</span>] = <span class="tok-kw">None</span>) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P35 [B2 List #4] Find single missing number in 1..n using Gauss sum formula.&quot;&quot;&quot;</span>
+<span class="k">def</span> p35_missing_number_manual(nums: Sequence[<span class="b">int</span>], n: Optional[<span class="b">int</span>] = <span class="k">None</span>) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P35 [B2 List #4] Find single missing number in 1..n using Gauss sum formula.&quot;&quot;&quot;</span>
     count = p24_list_length_manual(nums)
-    expected_n = (count + <span class="tok-num">1</span>) <span class="tok-kw">if</span> n <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">else</span> n
-    expected_sum = expected_n * (expected_n + <span class="tok-num">1</span>) // <span class="tok-num">2</span>
-    actual_sum = <span class="tok-num">0</span>
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
+    expected_n = (count + <span class="n">1</span>) <span class="k">if</span> n <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> n
+    expected_sum = expected_n * (expected_n + <span class="n">1</span>) // <span class="n">2</span>
+    actual_sum = <span class="n">0</span>
+    <span class="k">for</span> x <span class="k">in</span> nums:
         actual_sum += x
-    <span class="tok-kw">return</span> expected_sum - actual_sum
+    <span class="k">return</span> expected_sum - actual_sum
 
 
-<span class="tok-kw">def</span> p35_missing_number_pythonic(nums: Sequence[<span class="tok-bi">int</span>], n: Optional[<span class="tok-bi">int</span>] = <span class="tok-kw">None</span>) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P35 [B2 List #4] Pythonic Gauss sum shortcut.&quot;&quot;&quot;</span>
-    expected_n = (<span class="tok-bi">len</span>(nums) + <span class="tok-num">1</span>) <span class="tok-kw">if</span> n <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">else</span> n
-    <span class="tok-kw">return</span> expected_n * (expected_n + <span class="tok-num">1</span>) // <span class="tok-num">2</span> - <span class="tok-bi">sum</span>(nums)
+<span class="k">def</span> p35_missing_number_pythonic(nums: Sequence[<span class="b">int</span>], n: Optional[<span class="b">int</span>] = <span class="k">None</span>) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P35 [B2 List #4] Pythonic Gauss sum shortcut.&quot;&quot;&quot;</span>
+    expected_n = (<span class="b">len</span>(nums) + <span class="n">1</span>) <span class="k">if</span> n <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> n
+    <span class="k">return</span> expected_n * (expected_n + <span class="n">1</span>) // <span class="n">2</span> - <span class="b">sum</span>(nums)
 
 
-<span class="tok-kw">def</span> p36_remove_duplicates_manual(items: Sequence[Any]) -&gt; List[Any]:
-    <span class="tok-str">&quot;&quot;&quot;P36 [B1 #10] Remove duplicates preserving first-seen order.&quot;&quot;&quot;</span>
-    seen: Dict[Any, <span class="tok-bi">bool</span>] = {}
+<span class="k">def</span> p36_remove_duplicates_manual(items: Sequence[Any]) -&gt; List[Any]:
+    <span class="s">&quot;&quot;&quot;P36 [B1 #10] Remove duplicates preserving first-seen order.&quot;&quot;&quot;</span>
+    seen: Dict[Any, <span class="b">bool</span>] = {}
     unique: List[Any] = []
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> items:
-        <span class="tok-kw">if</span> x <span class="tok-kw">not</span> <span class="tok-kw">in</span> seen:
-            seen[x] = <span class="tok-kw">True</span>
+    <span class="k">for</span> x <span class="k">in</span> items:
+        <span class="k">if</span> x <span class="k">not</span> <span class="k">in</span> seen:
+            seen[x] = <span class="k">True</span>
             unique.append(x)
-    <span class="tok-kw">return</span> unique
+    <span class="k">return</span> unique
 
 
-<span class="tok-kw">def</span> p36_remove_duplicates_pythonic(items: Sequence[Any]) -&gt; List[Any]:
-    <span class="tok-str">&quot;&quot;&quot;P36 [B1 #10] Pythonic dict.fromkeys() order-preserving deduplication.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> <span class="tok-bi">list</span>(<span class="tok-bi">dict</span>.fromkeys(items))
+<span class="k">def</span> p36_remove_duplicates_pythonic(items: Sequence[Any]) -&gt; List[Any]:
+    <span class="s">&quot;&quot;&quot;P36 [B1 #10] Pythonic dict.fromkeys() order-preserving deduplication.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="b">list</span>(<span class="b">dict</span>.fromkeys(items))
 
 
-<span class="tok-cm"># =============================================================================</span>
-<span class="tok-cm"># MODULE 6 — DICTS &amp; SETS (P37-P39)</span>
-<span class="tok-cm"># =============================================================================</span>
+<span class="c"># =============================================================================</span>
+<span class="c"># MODULE 6 — DICTS &amp; SETS (P37-P39)</span>
+<span class="c"># =============================================================================</span>
 
-<span class="tok-kw">def</span> p37_char_frequency_manual(s: <span class="tok-bi">str</span>) -&gt; Dict[<span class="tok-bi">str</span>, Any]:
-    <span class="tok-str">&quot;&quot;&quot;P37 [B1 #12, B2 Str #5] Char frequency, repeated, and non-repeated chars.&quot;&quot;&quot;</span>
-    freq: Dict[<span class="tok-bi">str</span>, <span class="tok-bi">int</span>] = {}
-    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> s:
-        <span class="tok-kw">if</span> ch <span class="tok-kw">in</span> freq:
-            freq[ch] += <span class="tok-num">1</span>
-        <span class="tok-kw">else</span>:
-            freq[ch] = <span class="tok-num">1</span>
-    repeated: List[<span class="tok-bi">str</span>] = []
-    non_repeated: List[<span class="tok-bi">str</span>] = []
-    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> freq:
-        <span class="tok-kw">if</span> freq[ch] &gt; <span class="tok-num">1</span>:
+<span class="k">def</span> p37_char_frequency_manual(s: <span class="b">str</span>) -&gt; Dict[<span class="b">str</span>, Any]:
+    <span class="s">&quot;&quot;&quot;P37 [B1 #12, B2 Str #5] Char frequency, repeated, and non-repeated chars.&quot;&quot;&quot;</span>
+    freq: Dict[<span class="b">str</span>, <span class="b">int</span>] = {}
+    <span class="k">for</span> ch <span class="k">in</span> s:
+        <span class="k">if</span> ch <span class="k">in</span> freq:
+            freq[ch] += <span class="n">1</span>
+        <span class="k">else</span>:
+            freq[ch] = <span class="n">1</span>
+    repeated: List[<span class="b">str</span>] = []
+    non_repeated: List[<span class="b">str</span>] = []
+    <span class="k">for</span> ch <span class="k">in</span> freq:
+        <span class="k">if</span> freq[ch] &gt; <span class="n">1</span>:
             repeated.append(ch)
-        <span class="tok-kw">else</span>:
+        <span class="k">else</span>:
             non_repeated.append(ch)
-    <span class="tok-kw">return</span> {
-        <span class="tok-str">&quot;freq&quot;</span>: freq,
-        <span class="tok-str">&quot;repeated&quot;</span>: repeated,
-        <span class="tok-str">&quot;non_repeated&quot;</span>: non_repeated,
-        <span class="tok-str">&quot;first_repeated&quot;</span>: repeated[<span class="tok-num">0</span>] <span class="tok-kw">if</span> p24_list_length_manual(repeated) &gt; <span class="tok-num">0</span> <span class="tok-kw">else</span> <span class="tok-kw">None</span>,
-        <span class="tok-str">&quot;first_non_repeated&quot;</span>: non_repeated[<span class="tok-num">0</span>] <span class="tok-kw">if</span> p24_list_length_manual(non_repeated) &gt; <span class="tok-num">0</span> <span class="tok-kw">else</span> <span class="tok-kw">None</span>,
+    <span class="k">return</span> {
+        <span class="s">&quot;freq&quot;</span>: freq,
+        <span class="s">&quot;repeated&quot;</span>: repeated,
+        <span class="s">&quot;non_repeated&quot;</span>: non_repeated,
+        <span class="s">&quot;first_repeated&quot;</span>: repeated[<span class="n">0</span>] <span class="k">if</span> p24_list_length_manual(repeated) &gt; <span class="n">0</span> <span class="k">else</span> <span class="k">None</span>,
+        <span class="s">&quot;first_non_repeated&quot;</span>: non_repeated[<span class="n">0</span>] <span class="k">if</span> p24_list_length_manual(non_repeated) &gt; <span class="n">0</span> <span class="k">else</span> <span class="k">None</span>,
     }
 
 
-<span class="tok-kw">def</span> p37_char_frequency_pythonic(s: <span class="tok-bi">str</span>) -&gt; Dict[<span class="tok-bi">str</span>, Any]:
-    <span class="tok-str">&quot;&quot;&quot;P37 [B1 #12, B2 Str #5] Pythonic collections.Counter shortcut.&quot;&quot;&quot;</span>
-    freq = <span class="tok-bi">dict</span>(Counter(s))
-    repeated = [ch <span class="tok-kw">for</span> ch, c <span class="tok-kw">in</span> freq.items() <span class="tok-kw">if</span> c &gt; <span class="tok-num">1</span>]
-    non_repeated = [ch <span class="tok-kw">for</span> ch, c <span class="tok-kw">in</span> freq.items() <span class="tok-kw">if</span> c == <span class="tok-num">1</span>]
-    <span class="tok-kw">return</span> {
-        <span class="tok-str">&quot;freq&quot;</span>: freq,
-        <span class="tok-str">&quot;repeated&quot;</span>: repeated,
-        <span class="tok-str">&quot;non_repeated&quot;</span>: non_repeated,
-        <span class="tok-str">&quot;first_repeated&quot;</span>: next(iter(repeated), <span class="tok-kw">None</span>),
-        <span class="tok-str">&quot;first_non_repeated&quot;</span>: next(iter(non_repeated), <span class="tok-kw">None</span>),
+<span class="k">def</span> p37_char_frequency_pythonic(s: <span class="b">str</span>) -&gt; Dict[<span class="b">str</span>, Any]:
+    <span class="s">&quot;&quot;&quot;P37 [B1 #12, B2 Str #5] Pythonic collections.Counter shortcut.&quot;&quot;&quot;</span>
+    freq = <span class="b">dict</span>(Counter(s))
+    repeated = [ch <span class="k">for</span> ch, c <span class="k">in</span> freq.items() <span class="k">if</span> c &gt; <span class="n">1</span>]
+    non_repeated = [ch <span class="k">for</span> ch, c <span class="k">in</span> freq.items() <span class="k">if</span> c == <span class="n">1</span>]
+    <span class="k">return</span> {
+        <span class="s">&quot;freq&quot;</span>: freq,
+        <span class="s">&quot;repeated&quot;</span>: repeated,
+        <span class="s">&quot;non_repeated&quot;</span>: non_repeated,
+        <span class="s">&quot;first_repeated&quot;</span>: next(iter(repeated), <span class="k">None</span>),
+        <span class="s">&quot;first_non_repeated&quot;</span>: next(iter(non_repeated), <span class="k">None</span>),
     }
 
 
-<span class="tok-kw">def</span> p38_is_anagram_manual(a: <span class="tok-bi">str</span>, b: <span class="tok-bi">str</span>, ignore_spaces: <span class="tok-bi">bool</span> = <span class="tok-kw">True</span>, ignore_case: <span class="tok-bi">bool</span> = <span class="tok-kw">True</span>) -&gt; <span class="tok-bi">bool</span>:
-    <span class="tok-str">&quot;&quot;&quot;P38 [B1 #11] Check whether two strings are anagrams using a frequency dict.&quot;&quot;&quot;</span>
-    counts: Dict[<span class="tok-bi">str</span>, <span class="tok-bi">int</span>] = {}
-    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> a:
-        <span class="tok-kw">if</span> ignore_spaces <span class="tok-kw">and</span> ch == <span class="tok-str">&quot; &quot;</span>:
-            <span class="tok-kw">continue</span>
-        <span class="tok-kw">if</span> ignore_case <span class="tok-kw">and</span> <span class="tok-str">&quot;A&quot;</span> &lt;= ch &lt;= <span class="tok-str">&quot;Z&quot;</span>:
-            ch = <span class="tok-bi">chr</span>(<span class="tok-bi">ord</span>(ch) + <span class="tok-num">32</span>)
-        counts[ch] = counts.get(ch, <span class="tok-num">0</span>) + <span class="tok-num">1</span>
-    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> b:
-        <span class="tok-kw">if</span> ignore_spaces <span class="tok-kw">and</span> ch == <span class="tok-str">&quot; &quot;</span>:
-            <span class="tok-kw">continue</span>
-        <span class="tok-kw">if</span> ignore_case <span class="tok-kw">and</span> <span class="tok-str">&quot;A&quot;</span> &lt;= ch &lt;= <span class="tok-str">&quot;Z&quot;</span>:
-            ch = <span class="tok-bi">chr</span>(<span class="tok-bi">ord</span>(ch) + <span class="tok-num">32</span>)
-        <span class="tok-kw">if</span> ch <span class="tok-kw">not</span> <span class="tok-kw">in</span> counts:
-            <span class="tok-kw">return</span> <span class="tok-kw">False</span>
-        counts[ch] -= <span class="tok-num">1</span>
-    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> counts:
-        <span class="tok-kw">if</span> counts[ch] != <span class="tok-num">0</span>:
-            <span class="tok-kw">return</span> <span class="tok-kw">False</span>
-    <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+<span class="k">def</span> p38_is_anagram_manual(a: <span class="b">str</span>, b: <span class="b">str</span>, ignore_spaces: <span class="b">bool</span> = <span class="k">True</span>, ignore_case: <span class="b">bool</span> = <span class="k">True</span>) -&gt; <span class="b">bool</span>:
+    <span class="s">&quot;&quot;&quot;P38 [B1 #11] Check whether two strings are anagrams using a frequency dict.&quot;&quot;&quot;</span>
+    counts: Dict[<span class="b">str</span>, <span class="b">int</span>] = {}
+    <span class="k">for</span> ch <span class="k">in</span> a:
+        <span class="k">if</span> ignore_spaces <span class="k">and</span> ch == <span class="s">&quot; &quot;</span>:
+            <span class="k">continue</span>
+        <span class="k">if</span> ignore_case <span class="k">and</span> <span class="s">&quot;A&quot;</span> &lt;= ch &lt;= <span class="s">&quot;Z&quot;</span>:
+            ch = <span class="b">chr</span>(<span class="b">ord</span>(ch) + <span class="n">32</span>)
+        counts[ch] = counts.get(ch, <span class="n">0</span>) + <span class="n">1</span>
+    <span class="k">for</span> ch <span class="k">in</span> b:
+        <span class="k">if</span> ignore_spaces <span class="k">and</span> ch == <span class="s">&quot; &quot;</span>:
+            <span class="k">continue</span>
+        <span class="k">if</span> ignore_case <span class="k">and</span> <span class="s">&quot;A&quot;</span> &lt;= ch &lt;= <span class="s">&quot;Z&quot;</span>:
+            ch = <span class="b">chr</span>(<span class="b">ord</span>(ch) + <span class="n">32</span>)
+        <span class="k">if</span> ch <span class="k">not</span> <span class="k">in</span> counts:
+            <span class="k">return</span> <span class="k">False</span>
+        counts[ch] -= <span class="n">1</span>
+    <span class="k">for</span> ch <span class="k">in</span> counts:
+        <span class="k">if</span> counts[ch] != <span class="n">0</span>:
+            <span class="k">return</span> <span class="k">False</span>
+    <span class="k">return</span> <span class="k">True</span>
 
 
-<span class="tok-kw">def</span> p38_is_anagram_pythonic(a: <span class="tok-bi">str</span>, b: <span class="tok-bi">str</span>, ignore_spaces: <span class="tok-bi">bool</span> = <span class="tok-kw">True</span>, ignore_case: <span class="tok-bi">bool</span> = <span class="tok-kw">True</span>) -&gt; <span class="tok-bi">bool</span>:
-    <span class="tok-str">&quot;&quot;&quot;P38 [B1 #11] Pythonic Counter comparison.&quot;&quot;&quot;</span>
-    ca = a.replace(<span class="tok-str">&quot; &quot;</span>, <span class="tok-str">&quot;&quot;</span>) <span class="tok-kw">if</span> ignore_spaces <span class="tok-kw">else</span> a
-    cb = b.replace(<span class="tok-str">&quot; &quot;</span>, <span class="tok-str">&quot;&quot;</span>) <span class="tok-kw">if</span> ignore_spaces <span class="tok-kw">else</span> b
-    <span class="tok-kw">if</span> ignore_case:
+<span class="k">def</span> p38_is_anagram_pythonic(a: <span class="b">str</span>, b: <span class="b">str</span>, ignore_spaces: <span class="b">bool</span> = <span class="k">True</span>, ignore_case: <span class="b">bool</span> = <span class="k">True</span>) -&gt; <span class="b">bool</span>:
+    <span class="s">&quot;&quot;&quot;P38 [B1 #11] Pythonic Counter comparison.&quot;&quot;&quot;</span>
+    ca = a.replace(<span class="s">&quot; &quot;</span>, <span class="s">&quot;&quot;</span>) <span class="k">if</span> ignore_spaces <span class="k">else</span> a
+    cb = b.replace(<span class="s">&quot; &quot;</span>, <span class="s">&quot;&quot;</span>) <span class="k">if</span> ignore_spaces <span class="k">else</span> b
+    <span class="k">if</span> ignore_case:
         ca, cb = ca.lower(), cb.lower()
-    <span class="tok-kw">return</span> Counter(ca) == Counter(cb)
+    <span class="k">return</span> Counter(ca) == Counter(cb)
 
 
-<span class="tok-kw">def</span> p39_common_elements_manual(a: Iterable[Any], b: Iterable[Any]) -&gt; List[Any]:
-    <span class="tok-str">&quot;&quot;&quot;P39 [B2 List #3] Common unique elements between lists or strings (order of `a`).&quot;&quot;&quot;</span>
-    b_map: Dict[Any, <span class="tok-bi">bool</span>] = {}
-    <span class="tok-kw">for</span> item <span class="tok-kw">in</span> b:
-        b_map[item] = <span class="tok-kw">True</span>
-    seen: Dict[Any, <span class="tok-bi">bool</span>] = {}
+<span class="k">def</span> p39_common_elements_manual(a: Iterable[Any], b: Iterable[Any]) -&gt; List[Any]:
+    <span class="s">&quot;&quot;&quot;P39 [B2 List #3] Common unique elements between lists or strings (order of `a`).&quot;&quot;&quot;</span>
+    b_map: Dict[Any, <span class="b">bool</span>] = {}
+    <span class="k">for</span> item <span class="k">in</span> b:
+        b_map[item] = <span class="k">True</span>
+    seen: Dict[Any, <span class="b">bool</span>] = {}
     common: List[Any] = []
-    <span class="tok-kw">for</span> item <span class="tok-kw">in</span> a:
-        <span class="tok-kw">if</span> item <span class="tok-kw">in</span> b_map <span class="tok-kw">and</span> item <span class="tok-kw">not</span> <span class="tok-kw">in</span> seen:
-            seen[item] = <span class="tok-kw">True</span>
+    <span class="k">for</span> item <span class="k">in</span> a:
+        <span class="k">if</span> item <span class="k">in</span> b_map <span class="k">and</span> item <span class="k">not</span> <span class="k">in</span> seen:
+            seen[item] = <span class="k">True</span>
             common.append(item)
-    <span class="tok-kw">return</span> common
+    <span class="k">return</span> common
 
 
-<span class="tok-kw">def</span> p39_common_elements_pythonic(a: Iterable[Any], b: Iterable[Any]) -&gt; List[Any]:
-    <span class="tok-str">&quot;&quot;&quot;P39 [B2 List #3] Pythonic set lookup preserving order.&quot;&quot;&quot;</span>
-    b_set = <span class="tok-bi">set</span>(b)
-    <span class="tok-kw">return</span> <span class="tok-bi">list</span>(<span class="tok-bi">dict</span>.fromkeys(item <span class="tok-kw">for</span> item <span class="tok-kw">in</span> a <span class="tok-kw">if</span> item <span class="tok-kw">in</span> b_set))
+<span class="k">def</span> p39_common_elements_pythonic(a: Iterable[Any], b: Iterable[Any]) -&gt; List[Any]:
+    <span class="s">&quot;&quot;&quot;P39 [B2 List #3] Pythonic set lookup preserving order.&quot;&quot;&quot;</span>
+    b_set = <span class="b">set</span>(b)
+    <span class="k">return</span> <span class="b">list</span>(<span class="b">dict</span>.fromkeys(item <span class="k">for</span> item <span class="k">in</span> a <span class="k">if</span> item <span class="k">in</span> b_set))
 
 
-<span class="tok-cm"># =============================================================================</span>
-<span class="tok-cm"># MODULE 7 — FUNCTIONS &amp; RECURSION (P40-P44)</span>
-<span class="tok-cm"># =============================================================================</span>
+<span class="c"># =============================================================================</span>
+<span class="c"># MODULE 7 — FUNCTIONS &amp; RECURSION (P40-P44)</span>
+<span class="c"># =============================================================================</span>
 
-<span class="tok-kw">def</span> p40_square_manual(n: Number) -&gt; Number:
-    <span class="tok-str">&quot;&quot;&quot;P40 [B2 Fn #1] Return square of a number using multiplication.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> n * n
-
-
-<span class="tok-kw">def</span> p40_square_pythonic(n: Number) -&gt; Number:
-    <span class="tok-str">&quot;&quot;&quot;P40 [B2 Fn #1] Return square using exponentiation.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> n ** <span class="tok-num">2</span>
+<span class="k">def</span> p40_square_manual(n: Number) -&gt; Number:
+    <span class="s">&quot;&quot;&quot;P40 [B2 Fn #1] Return square of a number using multiplication.&quot;&quot;&quot;</span>
+    <span class="k">return</span> n * n
 
 
-<span class="tok-kw">def</span> p41_is_prime_fn_manual(n: <span class="tok-bi">int</span>) -&gt; <span class="tok-bi">bool</span>:
-    <span class="tok-str">&quot;&quot;&quot;P41 [B2 Fn #2] Standalone O(sqrt(n)) prime-checking function.&quot;&quot;&quot;</span>
-    <span class="tok-kw">if</span> n &lt;= <span class="tok-num">1</span>:
-        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
-    <span class="tok-kw">if</span> n == <span class="tok-num">2</span>:
-        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
-    <span class="tok-kw">if</span> n % <span class="tok-num">2</span> == <span class="tok-num">0</span>:
-        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
-    divisor = <span class="tok-num">3</span>
-    <span class="tok-kw">while</span> divisor * divisor &lt;= n:
-        <span class="tok-kw">if</span> n % divisor == <span class="tok-num">0</span>:
-            <span class="tok-kw">return</span> <span class="tok-kw">False</span>
-        divisor += <span class="tok-num">2</span>
-    <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+<span class="k">def</span> p40_square_pythonic(n: Number) -&gt; Number:
+    <span class="s">&quot;&quot;&quot;P40 [B2 Fn #1] Return square using exponentiation.&quot;&quot;&quot;</span>
+    <span class="k">return</span> n ** <span class="n">2</span>
 
 
-<span class="tok-kw">def</span> p41_is_prime_fn_pythonic(n: <span class="tok-bi">int</span>) -&gt; <span class="tok-bi">bool</span>:
-    <span class="tok-str">&quot;&quot;&quot;P41 [B2 Fn #2] Pythonic prime-checking function.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> n &gt; <span class="tok-num">1</span> <span class="tok-kw">and</span> <span class="tok-bi">all</span>(n % d != <span class="tok-num">0</span> <span class="tok-kw">for</span> d <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">2</span>, <span class="tok-bi">int</span>(n ** <span class="tok-num">0.5</span>) + <span class="tok-num">1</span>))
+<span class="k">def</span> p41_is_prime_fn_manual(n: <span class="b">int</span>) -&gt; <span class="b">bool</span>:
+    <span class="s">&quot;&quot;&quot;P41 [B2 Fn #2] Standalone O(sqrt(n)) prime-checking function.&quot;&quot;&quot;</span>
+    <span class="k">if</span> n &lt;= <span class="n">1</span>:
+        <span class="k">return</span> <span class="k">False</span>
+    <span class="k">if</span> n == <span class="n">2</span>:
+        <span class="k">return</span> <span class="k">True</span>
+    <span class="k">if</span> n % <span class="n">2</span> == <span class="n">0</span>:
+        <span class="k">return</span> <span class="k">False</span>
+    divisor = <span class="n">3</span>
+    <span class="k">while</span> divisor * divisor &lt;= n:
+        <span class="k">if</span> n % divisor == <span class="n">0</span>:
+            <span class="k">return</span> <span class="k">False</span>
+        divisor += <span class="n">2</span>
+    <span class="k">return</span> <span class="k">True</span>
 
 
-<span class="tok-kw">def</span> p42_factorial_recursive_manual(n: <span class="tok-bi">int</span>) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P42 [B2 Fn #3] Recursive factorial with explicit base case and negative guard.&quot;&quot;&quot;</span>
-    <span class="tok-kw">if</span> n &lt; <span class="tok-num">0</span>:
-        <span class="tok-kw">raise</span> <span class="tok-bi">ValueError</span>(<span class="tok-str">&quot;Factorial is not defined for negative numbers.&quot;</span>)
-    <span class="tok-kw">if</span> n &lt;= <span class="tok-num">1</span>:
-        <span class="tok-kw">return</span> <span class="tok-num">1</span>
-    <span class="tok-kw">return</span> n * p42_factorial_recursive_manual(n - <span class="tok-num">1</span>)
+<span class="k">def</span> p41_is_prime_fn_pythonic(n: <span class="b">int</span>) -&gt; <span class="b">bool</span>:
+    <span class="s">&quot;&quot;&quot;P41 [B2 Fn #2] Pythonic prime-checking function.&quot;&quot;&quot;</span>
+    <span class="k">return</span> n &gt; <span class="n">1</span> <span class="k">and</span> <span class="b">all</span>(n % d != <span class="n">0</span> <span class="k">for</span> d <span class="k">in</span> <span class="b">range</span>(<span class="n">2</span>, <span class="b">int</span>(n ** <span class="n">0.5</span>) + <span class="n">1</span>))
 
 
-<span class="tok-kw">def</span> p42_factorial_recursive_pythonic(n: <span class="tok-bi">int</span>) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P42 [B2 Fn #3] Pythonic math.factorial() shortcut.&quot;&quot;&quot;</span>
-    <span class="tok-kw">if</span> n &lt; <span class="tok-num">0</span>:
-        <span class="tok-kw">raise</span> <span class="tok-bi">ValueError</span>(<span class="tok-str">&quot;Factorial is not defined for negative numbers.&quot;</span>)
-    <span class="tok-kw">return</span> math.factorial(n)
+<span class="k">def</span> p42_factorial_recursive_manual(n: <span class="b">int</span>) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P42 [B2 Fn #3] Recursive factorial with explicit base case and negative guard.&quot;&quot;&quot;</span>
+    <span class="k">if</span> n &lt; <span class="n">0</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;Factorial is not defined for negative numbers.&quot;</span>)
+    <span class="k">if</span> n &lt;= <span class="n">1</span>:
+        <span class="k">return</span> <span class="n">1</span>
+    <span class="k">return</span> n * p42_factorial_recursive_manual(n - <span class="n">1</span>)
 
 
-<span class="tok-kw">def</span> p43_fibonacci_recursive_manual(n: <span class="tok-bi">int</span>) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P43 [B2 Fn #4] Return the n-th Fibonacci number (0-indexed) via pure recursion.&quot;&quot;&quot;</span>
-    <span class="tok-kw">if</span> n &lt; <span class="tok-num">0</span>:
-        <span class="tok-kw">raise</span> <span class="tok-bi">ValueError</span>(<span class="tok-str">&quot;Index cannot be negative.&quot;</span>)
-    <span class="tok-kw">if</span> n == <span class="tok-num">0</span>:
-        <span class="tok-kw">return</span> <span class="tok-num">0</span>
-    <span class="tok-kw">if</span> n == <span class="tok-num">1</span>:
-        <span class="tok-kw">return</span> <span class="tok-num">1</span>
-    <span class="tok-kw">return</span> p43_fibonacci_recursive_manual(n - <span class="tok-num">1</span>) + p43_fibonacci_recursive_manual(n - <span class="tok-num">2</span>)
+<span class="k">def</span> p42_factorial_recursive_pythonic(n: <span class="b">int</span>) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P42 [B2 Fn #3] Pythonic math.factorial() shortcut.&quot;&quot;&quot;</span>
+    <span class="k">if</span> n &lt; <span class="n">0</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;Factorial is not defined for negative numbers.&quot;</span>)
+    <span class="k">return</span> math.factorial(n)
 
 
-@lru_cache(maxsize=<span class="tok-kw">None</span>)
-<span class="tok-kw">def</span> p43_fibonacci_recursive_pythonic(n: <span class="tok-bi">int</span>) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P43 [B2 Fn #4] Memoized recursive Fibonacci (O(n) time).&quot;&quot;&quot;</span>
-    <span class="tok-kw">if</span> n &lt; <span class="tok-num">0</span>:
-        <span class="tok-kw">raise</span> <span class="tok-bi">ValueError</span>(<span class="tok-str">&quot;Index cannot be negative.&quot;</span>)
-    <span class="tok-kw">return</span> n <span class="tok-kw">if</span> n &lt;= <span class="tok-num">1</span> <span class="tok-kw">else</span> p43_fibonacci_recursive_pythonic(n - <span class="tok-num">1</span>) + p43_fibonacci_recursive_pythonic(n - <span class="tok-num">2</span>)
+<span class="k">def</span> p43_fibonacci_recursive_manual(n: <span class="b">int</span>) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P43 [B2 Fn #4] Return the n-th Fibonacci number (0-indexed) via pure recursion.&quot;&quot;&quot;</span>
+    <span class="k">if</span> n &lt; <span class="n">0</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;Index cannot be negative.&quot;</span>)
+    <span class="k">if</span> n == <span class="n">0</span>:
+        <span class="k">return</span> <span class="n">0</span>
+    <span class="k">if</span> n == <span class="n">1</span>:
+        <span class="k">return</span> <span class="n">1</span>
+    <span class="k">return</span> p43_fibonacci_recursive_manual(n - <span class="n">1</span>) + p43_fibonacci_recursive_manual(n - <span class="n">2</span>)
 
 
-<span class="tok-kw">def</span> p43_fibonacci_series_recursive(terms: <span class="tok-bi">int</span>) -&gt; List[<span class="tok-bi">int</span>]:
-    <span class="tok-str">&quot;&quot;&quot;P43 [B2 Fn #4] Helper returning the first `terms` Fibonacci numbers.&quot;&quot;&quot;</span>
-    <span class="tok-kw">if</span> terms &lt; <span class="tok-num">0</span>:
-        <span class="tok-kw">raise</span> <span class="tok-bi">ValueError</span>(<span class="tok-str">&quot;Number of terms cannot be negative.&quot;</span>)
-    <span class="tok-kw">return</span> [p43_fibonacci_recursive_pythonic(i) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(terms)]
+@lru_cache(maxsize=<span class="k">None</span>)
+<span class="k">def</span> p43_fibonacci_recursive_pythonic(n: <span class="b">int</span>) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P43 [B2 Fn #4] Memoized recursive Fibonacci (O(n) time).&quot;&quot;&quot;</span>
+    <span class="k">if</span> n &lt; <span class="n">0</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;Index cannot be negative.&quot;</span>)
+    <span class="k">return</span> n <span class="k">if</span> n &lt;= <span class="n">1</span> <span class="k">else</span> p43_fibonacci_recursive_pythonic(n - <span class="n">1</span>) + p43_fibonacci_recursive_pythonic(n - <span class="n">2</span>)
 
 
-<span class="tok-kw">def</span> p44_count_vowels_fn_manual(s: <span class="tok-bi">str</span>) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P44 [B2 Fn #5] Standalone reusable count-vowels function (manual loop).&quot;&quot;&quot;</span>
-    vowels = <span class="tok-str">&quot;aeiouAEIOU&quot;</span>
-    count = <span class="tok-num">0</span>
-    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> s:
-        <span class="tok-kw">for</span> v <span class="tok-kw">in</span> vowels:
-            <span class="tok-kw">if</span> ch == v:
-                count += <span class="tok-num">1</span>
-                <span class="tok-kw">break</span>
-    <span class="tok-kw">return</span> count
+<span class="k">def</span> p43_fibonacci_series_recursive(terms: <span class="b">int</span>) -&gt; List[<span class="b">int</span>]:
+    <span class="s">&quot;&quot;&quot;P43 [B2 Fn #4] Helper returning the first `terms` Fibonacci numbers.&quot;&quot;&quot;</span>
+    <span class="k">if</span> terms &lt; <span class="n">0</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;Number of terms cannot be negative.&quot;</span>)
+    <span class="k">return</span> [p43_fibonacci_recursive_pythonic(i) <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(terms)]
 
 
-<span class="tok-kw">def</span> p44_count_vowels_fn_pythonic(s: <span class="tok-bi">str</span>) -&gt; <span class="tok-bi">int</span>:
-    <span class="tok-str">&quot;&quot;&quot;P44 [B2 Fn #5] Pythonic reusable count-vowels function.&quot;&quot;&quot;</span>
-    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> s.lower() <span class="tok-kw">if</span> ch <span class="tok-kw">in</span> <span class="tok-str">&quot;aeiou&quot;</span>)
+<span class="k">def</span> p44_count_vowels_fn_manual(s: <span class="b">str</span>) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P44 [B2 Fn #5] Standalone reusable count-vowels function (manual loop).&quot;&quot;&quot;</span>
+    vowels = <span class="s">&quot;aeiouAEIOU&quot;</span>
+    count = <span class="n">0</span>
+    <span class="k">for</span> ch <span class="k">in</span> s:
+        <span class="k">for</span> v <span class="k">in</span> vowels:
+            <span class="k">if</span> ch == v:
+                count += <span class="n">1</span>
+                <span class="k">break</span>
+    <span class="k">return</span> count
 
 
-<span class="tok-cm"># =============================================================================</span>
-<span class="tok-cm"># SELF-TEST SUITE (DAY 7: P24-P44)</span>
-<span class="tok-cm"># =============================================================================</span>
+<span class="k">def</span> p44_count_vowels_fn_pythonic(s: <span class="b">str</span>) -&gt; <span class="b">int</span>:
+    <span class="s">&quot;&quot;&quot;P44 [B2 Fn #5] Pythonic reusable count-vowels function.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="b">sum</span>(<span class="n">1</span> <span class="k">for</span> ch <span class="k">in</span> s.lower() <span class="k">if</span> ch <span class="k">in</span> <span class="s">&quot;aeiou&quot;</span>)
 
-<span class="tok-kw">def</span> _expect_value_error(fn, *args, **kwargs) -&gt; <span class="tok-kw">None</span>:
-    <span class="tok-kw">try</span>:
+
+<span class="c"># =============================================================================</span>
+<span class="c"># SELF-TEST SUITE (DAY 7: P24-P44)</span>
+<span class="c"># =============================================================================</span>
+
+<span class="k">def</span> _expect_value_error(fn, *args, **kwargs) -&gt; <span class="k">None</span>:
+    <span class="k">try</span>:
         fn(*args, **kwargs)
-    <span class="tok-kw">except</span> <span class="tok-bi">ValueError</span>:
-        <span class="tok-kw">return</span>
-    <span class="tok-kw">raise</span> AssertionError(<span class="tok-str">f&quot;Expected ValueError from {fn.__name__}{args}&quot;</span>)
+    <span class="k">except</span> <span class="b">ValueError</span>:
+        <span class="k">return</span>
+    <span class="k">raise</span> AssertionError(<span class="s">f&quot;Expected ValueError from {fn.__name__}{args}&quot;</span>)
 
 
-<span class="tok-kw">def</span> run_day7_tests() -&gt; <span class="tok-bi">int</span>:
-    passed = <span class="tok-num">0</span>
+<span class="k">def</span> run_day7_tests() -&gt; <span class="b">int</span>:
+    passed = <span class="n">0</span>
 
-    <span class="tok-kw">def</span> check(label: <span class="tok-bi">str</span>, cond: <span class="tok-bi">bool</span>) -&gt; <span class="tok-kw">None</span>:
-        <span class="tok-kw">nonlocal</span> passed
-        <span class="tok-kw">assert</span> cond, <span class="tok-str">f&quot;FAILED: {label}&quot;</span>
-        passed += <span class="tok-num">1</span>
+    <span class="k">def</span> check(label: <span class="b">str</span>, cond: <span class="b">bool</span>) -&gt; <span class="k">None</span>:
+        <span class="k">nonlocal</span> passed
+        <span class="k">assert</span> cond, <span class="s">f&quot;FAILED: {label}&quot;</span>
+        passed += <span class="n">1</span>
 
-    <span class="tok-cm"># P24</span>
-    <span class="tok-kw">for</span> lst <span class="tok-kw">in</span> [[], [<span class="tok-num">1</span>], [<span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>, <span class="tok-num">40</span>]]:
-        check(<span class="tok-str">f&quot;P24 {lst}&quot;</span>, p24_list_length_manual(lst) == <span class="tok-bi">len</span>(lst) == p24_list_length_pythonic(lst))
+    <span class="c"># P24</span>
+    <span class="k">for</span> lst <span class="k">in</span> [[], [<span class="n">1</span>], [<span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>, <span class="n">40</span>]]:
+        check(<span class="s">f&quot;P24 {lst}&quot;</span>, p24_list_length_manual(lst) == <span class="b">len</span>(lst) == p24_list_length_pythonic(lst))
 
-    <span class="tok-cm"># P25</span>
-    check(<span class="tok-str">&quot;P25 empty&quot;</span>, p25_sum_and_product_manual([]) == (<span class="tok-num">0</span>, <span class="tok-num">1</span>) == p25_sum_and_product_pythonic([]))
-    check(<span class="tok-str">&quot;P25 normal&quot;</span>, p25_sum_and_product_manual([<span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>]) == (<span class="tok-num">9</span>, <span class="tok-num">24</span>) == p25_sum_and_product_pythonic([<span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>]))
-    check(<span class="tok-str">&quot;P25 neg zero&quot;</span>, p25_sum_and_product_manual([-<span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">0</span>, <span class="tok-num">5</span>]) == (<span class="tok-num">6</span>, <span class="tok-num">0</span>) == p25_sum_and_product_pythonic([-<span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">0</span>, <span class="tok-num">5</span>]))
+    <span class="c"># P25</span>
+    check(<span class="s">&quot;P25 empty&quot;</span>, p25_sum_and_product_manual([]) == (<span class="n">0</span>, <span class="n">1</span>) == p25_sum_and_product_pythonic([]))
+    check(<span class="s">&quot;P25 normal&quot;</span>, p25_sum_and_product_manual([<span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]) == (<span class="n">9</span>, <span class="n">24</span>) == p25_sum_and_product_pythonic([<span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]))
+    check(<span class="s">&quot;P25 neg zero&quot;</span>, p25_sum_and_product_manual([-<span class="n">2</span>, <span class="n">3</span>, <span class="n">0</span>, <span class="n">5</span>]) == (<span class="n">6</span>, <span class="n">0</span>) == p25_sum_and_product_pythonic([-<span class="n">2</span>, <span class="n">3</span>, <span class="n">0</span>, <span class="n">5</span>]))
 
-    <span class="tok-cm"># P26</span>
-    check(<span class="tok-str">&quot;P26 empty&quot;</span>, p26_average_manual([]) <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">and</span> p26_average_pythonic([]) <span class="tok-kw">is</span> <span class="tok-kw">None</span>)
-    check(<span class="tok-str">&quot;P26 negs&quot;</span>, p26_average_manual([-<span class="tok-num">4</span>, <span class="tok-num">0</span>, <span class="tok-num">4</span>, <span class="tok-num">8</span>]) == <span class="tok-num">2.0</span> == p26_average_pythonic([-<span class="tok-num">4</span>, <span class="tok-num">0</span>, <span class="tok-num">4</span>, <span class="tok-num">8</span>]))
+    <span class="c"># P26</span>
+    check(<span class="s">&quot;P26 empty&quot;</span>, p26_average_manual([]) <span class="k">is</span> <span class="k">None</span> <span class="k">and</span> p26_average_pythonic([]) <span class="k">is</span> <span class="k">None</span>)
+    check(<span class="s">&quot;P26 negs&quot;</span>, p26_average_manual([-<span class="n">4</span>, <span class="n">0</span>, <span class="n">4</span>, <span class="n">8</span>]) == <span class="n">2.0</span> == p26_average_pythonic([-<span class="n">4</span>, <span class="n">0</span>, <span class="n">4</span>, <span class="n">8</span>]))
 
-    <span class="tok-cm"># P27</span>
-    check(<span class="tok-str">&quot;P27 empty&quot;</span>, p27_min_and_max_manual([]) <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">and</span> p27_min_and_max_pythonic([]) <span class="tok-kw">is</span> <span class="tok-kw">None</span>)
-    check(<span class="tok-str">&quot;P27 single&quot;</span>, p27_min_and_max_manual([<span class="tok-num">42</span>]) == (<span class="tok-num">42</span>, <span class="tok-num">42</span>) == p27_min_and_max_pythonic([<span class="tok-num">42</span>]))
-    check(<span class="tok-str">&quot;P27 neg ties&quot;</span>, p27_min_and_max_manual([-<span class="tok-num">3</span>, <span class="tok-num">7</span>, -<span class="tok-num">10</span>, <span class="tok-num">7</span>, <span class="tok-num">0</span>]) == (-<span class="tok-num">10</span>, <span class="tok-num">7</span>) == p27_min_and_max_pythonic([-<span class="tok-num">3</span>, <span class="tok-num">7</span>, -<span class="tok-num">10</span>, <span class="tok-num">7</span>, <span class="tok-num">0</span>]))
+    <span class="c"># P27</span>
+    check(<span class="s">&quot;P27 empty&quot;</span>, p27_min_and_max_manual([]) <span class="k">is</span> <span class="k">None</span> <span class="k">and</span> p27_min_and_max_pythonic([]) <span class="k">is</span> <span class="k">None</span>)
+    check(<span class="s">&quot;P27 single&quot;</span>, p27_min_and_max_manual([<span class="n">42</span>]) == (<span class="n">42</span>, <span class="n">42</span>) == p27_min_and_max_pythonic([<span class="n">42</span>]))
+    check(<span class="s">&quot;P27 neg ties&quot;</span>, p27_min_and_max_manual([-<span class="n">3</span>, <span class="n">7</span>, -<span class="n">10</span>, <span class="n">7</span>, <span class="n">0</span>]) == (-<span class="n">10</span>, <span class="n">7</span>) == p27_min_and_max_pythonic([-<span class="n">3</span>, <span class="n">7</span>, -<span class="n">10</span>, <span class="n">7</span>, <span class="n">0</span>]))
 
-    <span class="tok-cm"># P28</span>
-    <span class="tok-kw">for</span> lst, exp <span class="tok-kw">in</span> [([], <span class="tok-kw">None</span>), ([<span class="tok-num">5</span>], <span class="tok-kw">None</span>), ([<span class="tok-num">5</span>, <span class="tok-num">5</span>, <span class="tok-num">5</span>], <span class="tok-kw">None</span>), ([<span class="tok-num">10</span>, <span class="tok-num">10</span>, <span class="tok-num">5</span>], <span class="tok-num">5</span>), ([<span class="tok-num">1</span>, <span class="tok-num">5</span>, <span class="tok-num">3</span>, <span class="tok-num">9</span>, <span class="tok-num">7</span>], <span class="tok-num">7</span>), ([-<span class="tok-num">10</span>, -<span class="tok-num">2</span>, -<span class="tok-num">5</span>], -<span class="tok-num">5</span>)]:
-        check(<span class="tok-str">f&quot;P28 {lst}&quot;</span>, p28_second_largest_manual(lst) == exp == p28_second_largest_pythonic(lst))
+    <span class="c"># P28</span>
+    <span class="k">for</span> lst, exp <span class="k">in</span> [([], <span class="k">None</span>), ([<span class="n">5</span>], <span class="k">None</span>), ([<span class="n">5</span>, <span class="n">5</span>, <span class="n">5</span>], <span class="k">None</span>), ([<span class="n">10</span>, <span class="n">10</span>, <span class="n">5</span>], <span class="n">5</span>), ([<span class="n">1</span>, <span class="n">5</span>, <span class="n">3</span>, <span class="n">9</span>, <span class="n">7</span>], <span class="n">7</span>), ([-<span class="n">10</span>, -<span class="n">2</span>, -<span class="n">5</span>], -<span class="n">5</span>)]:
+        check(<span class="s">f&quot;P28 {lst}&quot;</span>, p28_second_largest_manual(lst) == exp == p28_second_largest_pythonic(lst))
 
-    <span class="tok-cm"># P29</span>
-    src = [<span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>, <span class="tok-num">40</span>]
-    check(<span class="tok-str">&quot;P29 normal&quot;</span>, p29_swap_first_last_manual(src) == [<span class="tok-num">40</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>, <span class="tok-num">10</span>] == p29_swap_first_last_pythonic(src))
-    check(<span class="tok-str">&quot;P29 non-mutating&quot;</span>, src == [<span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>, <span class="tok-num">40</span>])
-    check(<span class="tok-str">&quot;P29 empty&quot;</span>, p29_swap_first_last_manual([]) == [])
-    check(<span class="tok-str">&quot;P29 single&quot;</span>, p29_swap_first_last_manual([<span class="tok-num">9</span>]) == [<span class="tok-num">9</span>])
+    <span class="c"># P29</span>
+    src = [<span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>, <span class="n">40</span>]
+    check(<span class="s">&quot;P29 normal&quot;</span>, p29_swap_first_last_manual(src) == [<span class="n">40</span>, <span class="n">20</span>, <span class="n">30</span>, <span class="n">10</span>] == p29_swap_first_last_pythonic(src))
+    check(<span class="s">&quot;P29 non-mutating&quot;</span>, src == [<span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>, <span class="n">40</span>])
+    check(<span class="s">&quot;P29 empty&quot;</span>, p29_swap_first_last_manual([]) == [])
+    check(<span class="s">&quot;P29 single&quot;</span>, p29_swap_first_last_manual([<span class="n">9</span>]) == [<span class="n">9</span>])
 
-    <span class="tok-cm"># P30</span>
-    <span class="tok-kw">for</span> lst <span class="tok-kw">in</span> [[], [<span class="tok-num">1</span>], [<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>], [-<span class="tok-num">5</span>, <span class="tok-num">0</span>, <span class="tok-num">5</span>]]:
-        check(<span class="tok-str">f&quot;P30 {lst}&quot;</span>, p30_reverse_list_manual(lst) == lst[::-<span class="tok-num">1</span>] == p30_reverse_list_pythonic(lst))
+    <span class="c"># P30</span>
+    <span class="k">for</span> lst <span class="k">in</span> [[], [<span class="n">1</span>], [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>], [-<span class="n">5</span>, <span class="n">0</span>, <span class="n">5</span>]]:
+        check(<span class="s">f&quot;P30 {lst}&quot;</span>, p30_reverse_list_manual(lst) == lst[::-<span class="n">1</span>] == p30_reverse_list_pythonic(lst))
 
-    <span class="tok-cm"># P31</span>
-    <span class="tok-kw">for</span> lst <span class="tok-kw">in</span> [[], [<span class="tok-num">7</span>], [<span class="tok-num">3</span>, -<span class="tok-num">1</span>, <span class="tok-num">4</span>, <span class="tok-num">1</span>, <span class="tok-num">5</span>, -<span class="tok-num">9</span>, <span class="tok-num">2</span>], [<span class="tok-num">5</span>, <span class="tok-num">5</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>]]:
-        check(<span class="tok-str">f&quot;P31 {lst}&quot;</span>, p31_sort_asc_desc_manual(lst) == (<span class="tok-bi">sorted</span>(lst), <span class="tok-bi">sorted</span>(lst, reverse=<span class="tok-kw">True</span>)) == p31_sort_asc_desc_pythonic(lst))
+    <span class="c"># P31</span>
+    <span class="k">for</span> lst <span class="k">in</span> [[], [<span class="n">7</span>], [<span class="n">3</span>, -<span class="n">1</span>, <span class="n">4</span>, <span class="n">1</span>, <span class="n">5</span>, -<span class="n">9</span>, <span class="n">2</span>], [<span class="n">5</span>, <span class="n">5</span>, <span class="n">2</span>, <span class="n">2</span>]]:
+        check(<span class="s">f&quot;P31 {lst}&quot;</span>, p31_sort_asc_desc_manual(lst) == (<span class="b">sorted</span>(lst), <span class="b">sorted</span>(lst, reverse=<span class="k">True</span>)) == p31_sort_asc_desc_pythonic(lst))
 
-    <span class="tok-cm"># P32</span>
-    check(<span class="tok-str">&quot;P32 normal&quot;</span>, p32_merge_two_lists_manual([<span class="tok-num">1</span>, <span class="tok-num">2</span>], [<span class="tok-num">3</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>]) == [<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>] == p32_merge_two_lists_pythonic([<span class="tok-num">1</span>, <span class="tok-num">2</span>], [<span class="tok-num">3</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>]))
-    check(<span class="tok-str">&quot;P32 empty&quot;</span>, p32_merge_two_lists_manual([], [<span class="tok-num">1</span>]) == [<span class="tok-num">1</span>] <span class="tok-kw">and</span> p32_merge_two_lists_manual([], []) == [])
+    <span class="c"># P32</span>
+    check(<span class="s">&quot;P32 normal&quot;</span>, p32_merge_two_lists_manual([<span class="n">1</span>, <span class="n">2</span>], [<span class="n">3</span>, <span class="n">4</span>, <span class="n">5</span>]) == [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>, <span class="n">5</span>] == p32_merge_two_lists_pythonic([<span class="n">1</span>, <span class="n">2</span>], [<span class="n">3</span>, <span class="n">4</span>, <span class="n">5</span>]))
+    check(<span class="s">&quot;P32 empty&quot;</span>, p32_merge_two_lists_manual([], [<span class="n">1</span>]) == [<span class="n">1</span>] <span class="k">and</span> p32_merge_two_lists_manual([], []) == [])
 
-    <span class="tok-cm"># P33</span>
-    check(<span class="tok-str">&quot;P33 empty&quot;</span>, p33_count_even_odd_manual([]) == (<span class="tok-num">0</span>, <span class="tok-num">0</span>) == p33_count_even_odd_pythonic([]))
-    check(<span class="tok-str">&quot;P33 mixed&quot;</span>, p33_count_even_odd_manual([-<span class="tok-num">4</span>, -<span class="tok-num">3</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">7</span>]) == (<span class="tok-num">3</span>, <span class="tok-num">3</span>) == p33_count_even_odd_pythonic([-<span class="tok-num">4</span>, -<span class="tok-num">3</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">7</span>]))
+    <span class="c"># P33</span>
+    check(<span class="s">&quot;P33 empty&quot;</span>, p33_count_even_odd_manual([]) == (<span class="n">0</span>, <span class="n">0</span>) == p33_count_even_odd_pythonic([]))
+    check(<span class="s">&quot;P33 mixed&quot;</span>, p33_count_even_odd_manual([-<span class="n">4</span>, -<span class="n">3</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">7</span>]) == (<span class="n">3</span>, <span class="n">3</span>) == p33_count_even_odd_pythonic([-<span class="n">4</span>, -<span class="n">3</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">7</span>]))
 
-    <span class="tok-cm"># P34</span>
-    check(<span class="tok-str">&quot;P34 normal&quot;</span>, p34_count_occurrences_manual([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>, <span class="tok-num">3</span>, <span class="tok-num">1</span>], <span class="tok-num">1</span>) == <span class="tok-num">3</span> == p34_count_occurrences_pythonic([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>, <span class="tok-num">3</span>, <span class="tok-num">1</span>], <span class="tok-num">1</span>))
-    check(<span class="tok-str">&quot;P34 missing&quot;</span>, p34_count_occurrences_manual([<span class="tok-num">1</span>, <span class="tok-num">2</span>], <span class="tok-num">9</span>) == <span class="tok-num">0</span> == p34_count_occurrences_pythonic([<span class="tok-num">1</span>, <span class="tok-num">2</span>], <span class="tok-num">9</span>))
+    <span class="c"># P34</span>
+    check(<span class="s">&quot;P34 normal&quot;</span>, p34_count_occurrences_manual([<span class="n">1</span>, <span class="n">2</span>, <span class="n">1</span>, <span class="n">3</span>, <span class="n">1</span>], <span class="n">1</span>) == <span class="n">3</span> == p34_count_occurrences_pythonic([<span class="n">1</span>, <span class="n">2</span>, <span class="n">1</span>, <span class="n">3</span>, <span class="n">1</span>], <span class="n">1</span>))
+    check(<span class="s">&quot;P34 missing&quot;</span>, p34_count_occurrences_manual([<span class="n">1</span>, <span class="n">2</span>], <span class="n">9</span>) == <span class="n">0</span> == p34_count_occurrences_pythonic([<span class="n">1</span>, <span class="n">2</span>], <span class="n">9</span>))
 
-    <span class="tok-cm"># P35</span>
-    check(<span class="tok-str">&quot;P35 mid&quot;</span>, p35_missing_number_manual([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>]) == <span class="tok-num">3</span> == p35_missing_number_pythonic([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>]))
-    check(<span class="tok-str">&quot;P35 first&quot;</span>, p35_missing_number_manual([<span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>]) == <span class="tok-num">1</span> == p35_missing_number_pythonic([<span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>]))
-    check(<span class="tok-str">&quot;P35 last&quot;</span>, p35_missing_number_manual([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>], n=<span class="tok-num">4</span>) == <span class="tok-num">4</span> == p35_missing_number_pythonic([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>], n=<span class="tok-num">4</span>))
+    <span class="c"># P35</span>
+    check(<span class="s">&quot;P35 mid&quot;</span>, p35_missing_number_manual([<span class="n">1</span>, <span class="n">2</span>, <span class="n">4</span>, <span class="n">5</span>]) == <span class="n">3</span> == p35_missing_number_pythonic([<span class="n">1</span>, <span class="n">2</span>, <span class="n">4</span>, <span class="n">5</span>]))
+    check(<span class="s">&quot;P35 first&quot;</span>, p35_missing_number_manual([<span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]) == <span class="n">1</span> == p35_missing_number_pythonic([<span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]))
+    check(<span class="s">&quot;P35 last&quot;</span>, p35_missing_number_manual([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>], n=<span class="n">4</span>) == <span class="n">4</span> == p35_missing_number_pythonic([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>], n=<span class="n">4</span>))
 
-    <span class="tok-cm"># P36</span>
-    <span class="tok-kw">for</span> lst, exp <span class="tok-kw">in</span> [([], []), ([<span class="tok-num">1</span>], [<span class="tok-num">1</span>]), ([<span class="tok-num">3</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>, <span class="tok-num">2</span>], [<span class="tok-num">3</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">4</span>])]:
-        check(<span class="tok-str">f&quot;P36 {lst}&quot;</span>, p36_remove_duplicates_manual(lst) == exp == p36_remove_duplicates_pythonic(lst))
+    <span class="c"># P36</span>
+    <span class="k">for</span> lst, exp <span class="k">in</span> [([], []), ([<span class="n">1</span>], [<span class="n">1</span>]), ([<span class="n">3</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">1</span>, <span class="n">3</span>, <span class="n">4</span>, <span class="n">2</span>], [<span class="n">3</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">4</span>])]:
+        check(<span class="s">f&quot;P36 {lst}&quot;</span>, p36_remove_duplicates_manual(lst) == exp == p36_remove_duplicates_pythonic(lst))
 
-    <span class="tok-cm"># P37</span>
-    res_m = p37_char_frequency_manual(<span class="tok-str">&quot;swiss&quot;</span>)
-    res_p = p37_char_frequency_pythonic(<span class="tok-str">&quot;swiss&quot;</span>)
-    check(<span class="tok-str">&quot;P37 swiss match&quot;</span>, res_m == res_p)
-    check(<span class="tok-str">&quot;P37 swiss details&quot;</span>, res_m[<span class="tok-str">&quot;freq&quot;</span>] == {<span class="tok-str">&quot;s&quot;</span>: <span class="tok-num">3</span>, <span class="tok-str">&quot;w&quot;</span>: <span class="tok-num">1</span>, <span class="tok-str">&quot;i&quot;</span>: <span class="tok-num">1</span>} <span class="tok-kw">and</span> res_m[<span class="tok-str">&quot;first_non_repeated&quot;</span>] == <span class="tok-str">&quot;w&quot;</span> <span class="tok-kw">and</span> res_m[<span class="tok-str">&quot;first_repeated&quot;</span>] == <span class="tok-str">&quot;s&quot;</span>)
-    check(<span class="tok-str">&quot;P37 empty&quot;</span>, p37_char_frequency_manual(<span class="tok-str">&quot;&quot;</span>)[<span class="tok-str">&quot;first_non_repeated&quot;</span>] <span class="tok-kw">is</span> <span class="tok-kw">None</span>)
+    <span class="c"># P37</span>
+    res_m = p37_char_frequency_manual(<span class="s">&quot;swiss&quot;</span>)
+    res_p = p37_char_frequency_pythonic(<span class="s">&quot;swiss&quot;</span>)
+    check(<span class="s">&quot;P37 swiss match&quot;</span>, res_m == res_p)
+    check(<span class="s">&quot;P37 swiss details&quot;</span>, res_m[<span class="s">&quot;freq&quot;</span>] == {<span class="s">&quot;s&quot;</span>: <span class="n">3</span>, <span class="s">&quot;w&quot;</span>: <span class="n">1</span>, <span class="s">&quot;i&quot;</span>: <span class="n">1</span>} <span class="k">and</span> res_m[<span class="s">&quot;first_non_repeated&quot;</span>] == <span class="s">&quot;w&quot;</span> <span class="k">and</span> res_m[<span class="s">&quot;first_repeated&quot;</span>] == <span class="s">&quot;s&quot;</span>)
+    check(<span class="s">&quot;P37 empty&quot;</span>, p37_char_frequency_manual(<span class="s">&quot;&quot;</span>)[<span class="s">&quot;first_non_repeated&quot;</span>] <span class="k">is</span> <span class="k">None</span>)
 
-    <span class="tok-cm"># P38</span>
-    check(<span class="tok-str">&quot;P38 phrase&quot;</span>, p38_is_anagram_manual(<span class="tok-str">&quot;Dormitory&quot;</span>, <span class="tok-str">&quot;Dirty room&quot;</span>) <span class="tok-kw">is</span> <span class="tok-kw">True</span> == p38_is_anagram_pythonic(<span class="tok-str">&quot;Dormitory&quot;</span>, <span class="tok-str">&quot;Dirty room&quot;</span>))
-    check(<span class="tok-str">&quot;P38 false&quot;</span>, p38_is_anagram_manual(<span class="tok-str">&quot;hello&quot;</span>, <span class="tok-str">&quot;world&quot;</span>) <span class="tok-kw">is</span> <span class="tok-kw">False</span> == p38_is_anagram_pythonic(<span class="tok-str">&quot;hello&quot;</span>, <span class="tok-str">&quot;world&quot;</span>))
-    check(<span class="tok-str">&quot;P38 len mismatch&quot;</span>, p38_is_anagram_manual(<span class="tok-str">&quot;ab&quot;</span>, <span class="tok-str">&quot;abc&quot;</span>) <span class="tok-kw">is</span> <span class="tok-kw">False</span>)
-    check(<span class="tok-str">&quot;P38 space sensitive&quot;</span>, p38_is_anagram_manual(<span class="tok-str">&quot;a b&quot;</span>, <span class="tok-str">&quot;ab&quot;</span>, ignore_spaces=<span class="tok-kw">False</span>) <span class="tok-kw">is</span> <span class="tok-kw">False</span>)
+    <span class="c"># P38</span>
+    check(<span class="s">&quot;P38 phrase&quot;</span>, p38_is_anagram_manual(<span class="s">&quot;Dormitory&quot;</span>, <span class="s">&quot;Dirty room&quot;</span>) <span class="k">is</span> <span class="k">True</span> == p38_is_anagram_pythonic(<span class="s">&quot;Dormitory&quot;</span>, <span class="s">&quot;Dirty room&quot;</span>))
+    check(<span class="s">&quot;P38 false&quot;</span>, p38_is_anagram_manual(<span class="s">&quot;hello&quot;</span>, <span class="s">&quot;world&quot;</span>) <span class="k">is</span> <span class="k">False</span> == p38_is_anagram_pythonic(<span class="s">&quot;hello&quot;</span>, <span class="s">&quot;world&quot;</span>))
+    check(<span class="s">&quot;P38 len mismatch&quot;</span>, p38_is_anagram_manual(<span class="s">&quot;ab&quot;</span>, <span class="s">&quot;abc&quot;</span>) <span class="k">is</span> <span class="k">False</span>)
+    check(<span class="s">&quot;P38 space sensitive&quot;</span>, p38_is_anagram_manual(<span class="s">&quot;a b&quot;</span>, <span class="s">&quot;ab&quot;</span>, ignore_spaces=<span class="k">False</span>) <span class="k">is</span> <span class="k">False</span>)
 
-    <span class="tok-cm"># P39</span>
-    check(<span class="tok-str">&quot;P39 lists&quot;</span>, p39_common_elements_manual([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>], [<span class="tok-num">2</span>, <span class="tok-num">4</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>]) == [<span class="tok-num">2</span>, <span class="tok-num">4</span>] == p39_common_elements_pythonic([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>], [<span class="tok-num">2</span>, <span class="tok-num">4</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>]))
-    check(<span class="tok-str">&quot;P39 strings&quot;</span>, p39_common_elements_manual(<span class="tok-str">&quot;programming&quot;</span>, <span class="tok-str">&quot;gaming&quot;</span>) == [<span class="tok-str">&quot;g&quot;</span>, <span class="tok-str">&quot;a&quot;</span>, <span class="tok-str">&quot;m&quot;</span>, <span class="tok-str">&quot;i&quot;</span>, <span class="tok-str">&quot;n&quot;</span>] == p39_common_elements_pythonic(<span class="tok-str">&quot;programming&quot;</span>, <span class="tok-str">&quot;gaming&quot;</span>))
-    check(<span class="tok-str">&quot;P39 empty&quot;</span>, p39_common_elements_manual([], [<span class="tok-num">1</span>, <span class="tok-num">2</span>]) == [])
+    <span class="c"># P39</span>
+    check(<span class="s">&quot;P39 lists&quot;</span>, p39_common_elements_manual([<span class="n">1</span>, <span class="n">2</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>], [<span class="n">2</span>, <span class="n">4</span>, <span class="n">4</span>, <span class="n">5</span>]) == [<span class="n">2</span>, <span class="n">4</span>] == p39_common_elements_pythonic([<span class="n">1</span>, <span class="n">2</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>], [<span class="n">2</span>, <span class="n">4</span>, <span class="n">4</span>, <span class="n">5</span>]))
+    check(<span class="s">&quot;P39 strings&quot;</span>, p39_common_elements_manual(<span class="s">&quot;programming&quot;</span>, <span class="s">&quot;gaming&quot;</span>) == [<span class="s">&quot;g&quot;</span>, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;m&quot;</span>, <span class="s">&quot;i&quot;</span>, <span class="s">&quot;n&quot;</span>] == p39_common_elements_pythonic(<span class="s">&quot;programming&quot;</span>, <span class="s">&quot;gaming&quot;</span>))
+    check(<span class="s">&quot;P39 empty&quot;</span>, p39_common_elements_manual([], [<span class="n">1</span>, <span class="n">2</span>]) == [])
 
-    <span class="tok-cm"># P40</span>
-    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> [<span class="tok-num">0</span>, <span class="tok-num">5</span>, -<span class="tok-num">7</span>, <span class="tok-num">2.5</span>]:
-        check(<span class="tok-str">f&quot;P40 {x}&quot;</span>, p40_square_manual(x) == x * x == p40_square_pythonic(x))
+    <span class="c"># P40</span>
+    <span class="k">for</span> x <span class="k">in</span> [<span class="n">0</span>, <span class="n">5</span>, -<span class="n">7</span>, <span class="n">2.5</span>]:
+        check(<span class="s">f&quot;P40 {x}&quot;</span>, p40_square_manual(x) == x * x == p40_square_pythonic(x))
 
-    <span class="tok-cm"># P41</span>
-    <span class="tok-kw">for</span> x, exp <span class="tok-kw">in</span> [(<span class="tok-num">1</span>, <span class="tok-kw">False</span>), (<span class="tok-num">2</span>, <span class="tok-kw">True</span>), (<span class="tok-num">17</span>, <span class="tok-kw">True</span>), (<span class="tok-num">25</span>, <span class="tok-kw">False</span>)]:
-        check(<span class="tok-str">f&quot;P41 {x}&quot;</span>, p41_is_prime_fn_manual(x) == exp == p41_is_prime_fn_pythonic(x))
+    <span class="c"># P41</span>
+    <span class="k">for</span> x, exp <span class="k">in</span> [(<span class="n">1</span>, <span class="k">False</span>), (<span class="n">2</span>, <span class="k">True</span>), (<span class="n">17</span>, <span class="k">True</span>), (<span class="n">25</span>, <span class="k">False</span>)]:
+        check(<span class="s">f&quot;P41 {x}&quot;</span>, p41_is_prime_fn_manual(x) == exp == p41_is_prime_fn_pythonic(x))
 
-    <span class="tok-cm"># P42</span>
-    <span class="tok-kw">for</span> x, exp <span class="tok-kw">in</span> [(<span class="tok-num">0</span>, <span class="tok-num">1</span>), (<span class="tok-num">1</span>, <span class="tok-num">1</span>), (<span class="tok-num">6</span>, <span class="tok-num">720</span>)]:
-        check(<span class="tok-str">f&quot;P42 {x}&quot;</span>, p42_factorial_recursive_manual(x) == exp == p42_factorial_recursive_pythonic(x))
-    _expect_value_error(p42_factorial_recursive_manual, -<span class="tok-num">2</span>)
-    passed += <span class="tok-num">1</span>
+    <span class="c"># P42</span>
+    <span class="k">for</span> x, exp <span class="k">in</span> [(<span class="n">0</span>, <span class="n">1</span>), (<span class="n">1</span>, <span class="n">1</span>), (<span class="n">6</span>, <span class="n">720</span>)]:
+        check(<span class="s">f&quot;P42 {x}&quot;</span>, p42_factorial_recursive_manual(x) == exp == p42_factorial_recursive_pythonic(x))
+    _expect_value_error(p42_factorial_recursive_manual, -<span class="n">2</span>)
+    passed += <span class="n">1</span>
 
-    <span class="tok-cm"># P43</span>
-    <span class="tok-kw">for</span> i, exp <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>([<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">5</span>, <span class="tok-num">8</span>, <span class="tok-num">13</span>]):
-        check(<span class="tok-str">f&quot;P43 idx={i}&quot;</span>, p43_fibonacci_recursive_manual(i) == exp == p43_fibonacci_recursive_pythonic(i))
-    check(<span class="tok-str">&quot;P43 series&quot;</span>, p43_fibonacci_series_recursive(<span class="tok-num">8</span>) == [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">5</span>, <span class="tok-num">8</span>, <span class="tok-num">13</span>])
-    check(<span class="tok-str">&quot;P43 large memo&quot;</span>, p43_fibonacci_recursive_pythonic(<span class="tok-num">30</span>) == <span class="tok-num">832040</span>)
-    _expect_value_error(p43_fibonacci_recursive_manual, -<span class="tok-num">1</span>)
-    passed += <span class="tok-num">1</span>
+    <span class="c"># P43</span>
+    <span class="k">for</span> i, exp <span class="k">in</span> <span class="b">enumerate</span>([<span class="n">0</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">5</span>, <span class="n">8</span>, <span class="n">13</span>]):
+        check(<span class="s">f&quot;P43 idx={i}&quot;</span>, p43_fibonacci_recursive_manual(i) == exp == p43_fibonacci_recursive_pythonic(i))
+    check(<span class="s">&quot;P43 series&quot;</span>, p43_fibonacci_series_recursive(<span class="n">8</span>) == [<span class="n">0</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">5</span>, <span class="n">8</span>, <span class="n">13</span>])
+    check(<span class="s">&quot;P43 large memo&quot;</span>, p43_fibonacci_recursive_pythonic(<span class="n">30</span>) == <span class="n">832040</span>)
+    _expect_value_error(p43_fibonacci_recursive_manual, -<span class="n">1</span>)
+    passed += <span class="n">1</span>
 
-    <span class="tok-cm"># P44</span>
-    <span class="tok-kw">for</span> s, exp <span class="tok-kw">in</span> [(<span class="tok-str">&quot;&quot;</span>, <span class="tok-num">0</span>), (<span class="tok-str">&quot;Interview Prep 2026!&quot;</span>, <span class="tok-num">5</span>), (<span class="tok-str">&quot;XYZ&quot;</span>, <span class="tok-num">0</span>)]:
-        check(<span class="tok-str">f&quot;P44 {s!r}&quot;</span>, p44_count_vowels_fn_manual(s) == exp == p44_count_vowels_fn_pythonic(s))
+    <span class="c"># P44</span>
+    <span class="k">for</span> s, exp <span class="k">in</span> [(<span class="s">&quot;&quot;</span>, <span class="n">0</span>), (<span class="s">&quot;Interview Prep 2026!&quot;</span>, <span class="n">5</span>), (<span class="s">&quot;XYZ&quot;</span>, <span class="n">0</span>)]:
+        check(<span class="s">f&quot;P44 {s!r}&quot;</span>, p44_count_vowels_fn_manual(s) == exp == p44_count_vowels_fn_pythonic(s))
 
-    <span class="tok-kw">return</span> passed
+    <span class="k">return</span> passed
 
 
-<span class="tok-kw">if</span> __name__ == <span class="tok-str">&quot;__main__&quot;</span>:
+<span class="k">if</span> __name__ == <span class="s">&quot;__main__&quot;</span>:
     total = run_day7_tests()
-    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;DAY 7 COMPLETE (P24-P44) — {total} assertions passed, 0 failures.&quot;</span>)
+    <span class="b">print</span>(<span class="s">f&quot;DAY 7 COMPLETE (P24-P44) — {total} assertions passed, 0 failures.&quot;</span>)
 </code></pre></div>
     </article>
     <nav class="pager" aria-label="Page navigation"><a class="pager-card prev" href="./01_day7_programs_guide.html"><span class="pager-label">&#8592; Previous in Day 7</span><span class="pager-title">01_day7_programs_guide.md</span></a><a class="pager-card next" href="./03_final_mock_exam_90min.html"><span class="pager-label">Next in Day 7 &#8594;</span><span class="pager-title">03_final_mock_exam_90min.md</span></a></nav>

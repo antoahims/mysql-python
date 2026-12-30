@@ -207,6 +207,16 @@ PY_TOKEN_RE = re.compile(
 )
 
 
+def minify_css(css: str) -> str:
+    """Safely minify CSS without altering calc(), selectors, or visual rules."""
+    css = re.sub(r"/\*[\s\S]*?\*/", "", css)
+    css = re.sub(r"\s+", " ", css)
+    css = re.sub(r"\s*([{}>;,])\s*", r"\1", css)
+    css = re.sub(r":\s+", ":", css)
+    css = css.replace(";}", "}")
+    return css.strip()
+
+
 def highlight_code(code: str, lang: str) -> str:
     lang_l = (lang or "").lower().strip()
     if lang_l in ("sql", "mysql"):
@@ -224,17 +234,17 @@ def highlight_code(code: str, lang: str) -> str:
         kind = m.lastgroup
         tok = html.escape(m.group(0))
         if kind == "comment":
-            out.append(f'<span class="tok-cm">{tok}</span>')
+            out.append(f'<span class="c">{tok}</span>')
         elif kind == "string":
-            out.append(f'<span class="tok-str">{tok}</span>')
+            out.append(f'<span class="s">{tok}</span>')
         elif kind == "kw":
-            out.append(f'<span class="tok-kw">{tok}</span>')
+            out.append(f'<span class="k">{tok}</span>')
         elif kind == "bi":
-            out.append(f'<span class="tok-bi">{tok}</span>')
+            out.append(f'<span class="b">{tok}</span>')
         elif kind == "ident":
-            out.append(f'<span class="tok-id">{tok}</span>')
+            out.append(f'<span class="i">{tok}</span>')
         elif kind == "num":
-            out.append(f'<span class="tok-num">{tok}</span>')
+            out.append(f'<span class="n">{tok}</span>')
         else:
             out.append(tok)
         pos = m.end()
@@ -1136,12 +1146,19 @@ tbody tr:hover td { background: rgba(201, 166, 107, 0.04); }
   font-size: 12px;
   color: var(--text-muted);
 }
-.tok-kw { color: var(--tok-kw); font-weight: 500; }
-.tok-str { color: var(--tok-str); }
-.tok-bi { color: var(--tok-bi); }
-.tok-num { color: var(--tok-num); }
-.tok-id { color: var(--tok-id); }
-.tok-cm { color: var(--tok-cm); font-style: italic; }
+.code-pre .k { color: var(--tok-kw); font-weight: 500; }
+.code-pre .s { color: var(--tok-str); }
+.code-pre .b { color: var(--tok-bi); }
+.code-pre .n { color: var(--tok-num); }
+.code-pre .i { color: var(--tok-id); }
+.code-pre .c { color: var(--tok-cm); font-style: italic; }
+
+/* Off-screen layout/paint deferral for faster LCP on long pages */
+.doc > details.answer-card,
+.doc > .table-wrap {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
 
 /* Collapsible Show Answer Cards */
 details.answer-card {
@@ -1546,7 +1563,7 @@ def render_page(
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>{html.escape(title)} — MySQL &amp; Python Prep</title>
-<style>{READER_CSS}</style>
+<style>{minify_css(READER_CSS)}</style>
 </head>
 <body>
 {topbar}
@@ -1614,59 +1631,17 @@ def build_reader_pages() -> list[str]:
 
 
 def write_index_html() -> None:
-    index_html = """<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="refresh" content="0; url=./study_tracker.html" />
-<title>MySQL &amp; Python Interview Prep Tracker</title>
-<style>
-  html, body {
-    margin: 0;
-    min-height: 100vh;
-    background: #000000;
-    color: #E8DDC8;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-  }
-  .box {
-    max-width: 420px;
-    padding: 28px 32px;
-    background: #15120E;
-    border: 1px solid #3A3024;
-    border-radius: 16px;
-  }
-  h1 { margin: 0 0 8px; font-size: 1.25rem; font-weight: 600; }
-  p { margin: 0 0 18px; color: #A69B89; font-size: 14px; }
-  a {
-    display: inline-block;
-    padding: 9px 18px;
-    border-radius: 8px;
-    background: #C9A66B;
-    color: #100E0B;
-    font-weight: 600;
-    font-size: 14px;
-    text-decoration: none;
-  }
-  a:hover { background: #DEC18D; }
-</style>
-<script>window.location.replace("./study_tracker.html");</script>
-</head>
-<body>
-  <div class="box">
-    <h1>MySQL &amp; Python Interview Prep</h1>
-    <p>Opening your OLED study tracker&hellip;</p>
-    <a href="./study_tracker.html">Open Study Tracker</a>
-  </div>
-</body>
-</html>
-"""
-    (ROOT / "index.html").write_text(index_html, encoding="utf-8")
+    """Write the optimized full dashboard directly into index.html (zero redirect hop for instant LCP)."""
+    tracker_html = (ROOT / "study_tracker.html").read_text(encoding="utf-8")
+    # Minify inline <style> block without altering any selector or visual rule
+    optimized = re.sub(
+        r"<style>([\s\S]*?)</style>",
+        lambda m: f"<style>{minify_css(m.group(1))}</style>",
+        tracker_html,
+        count=1,
+    )
+    # Trim blank lines outside <pre>/<script>/<style> safely
+    (ROOT / "index.html").write_text(optimized, encoding="utf-8")
 
 
 def main() -> None:

@@ -4,648 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Day 4 Practice — Window Functions &amp; Business Queries (Q21, Q22, Q25, Q27–Q30) — MySQL &amp; Python Prep</title>
-<style>
-:root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --transition: 0.18s ease;
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #000000;
-  --bg-card: #15120E;
-  --bg-elev: #252019;
-  --bg-input: #100E0B;
-  --border: #3A3024;
-  --border-strong: #59452B;
-  --text: #E8DDC8;
-  --text-muted: #A69B89;
-  --text-faint: #82796B;
-  --accent: #C9A66B;
-  --accent-hover: #DEC18D;
-  --accent-soft: rgba(201, 166, 107, 0.12);
-  --accent-border: rgba(201, 166, 107, 0.36);
-  --accent-ink: #100E0B;
-  --selection-bg: #59452B;
-  --header-bg: rgba(0, 0, 0, 0.90);
-  --python: #9CA986;
-  --python-soft: rgba(156, 169, 134, 0.12);
-  --python-border: rgba(156, 169, 134, 0.34);
-  --amber: #D1A054;
-  --tok-kw: #C9A66B;
-  --tok-str: #9CA986;
-  --tok-bi: #DEC18D;
-  --tok-num: #D1A054;
-  --tok-id: #E8DDC8;
-  --tok-cm: #82796B;
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #F6F1E7;
-  --bg-card: #FCF9F2;
-  --bg-elev: #EFE8D9;
-  --bg-input: #F3ECE0;
-  --border: #D9CEBA;
-  --border-strong: #C2B094;
-  --text: #1B1611;
-  --text-muted: #5C5246;
-  --text-faint: #786B5B;
-  --accent: #8E6A30;
-  --accent-hover: #735422;
-  --accent-soft: rgba(142, 106, 48, 0.10);
-  --accent-border: rgba(142, 106, 48, 0.30);
-  --accent-ink: #FCF9F2;
-  --selection-bg: rgba(142, 106, 48, 0.24);
-  --header-bg: rgba(246, 241, 231, 0.92);
-  --python: #536243;
-  --python-soft: rgba(83, 98, 67, 0.10);
-  --python-border: rgba(83, 98, 67, 0.30);
-  --amber: #9E6822;
-  --tok-kw: #8E6A30;
-  --tok-str: #536243;
-  --tok-bi: #735422;
-  --tok-num: #9E6822;
-  --tok-id: #1B1611;
-  --tok-cm: #786B5B;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-::selection { background: var(--selection-bg); color: var(--text); }
-
-html {
-  scroll-behavior: smooth;
-  scrollbar-color: var(--border-strong) var(--bg);
-}
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 15.5px;
-  line-height: 1.68;
-  -webkit-font-smoothing: antialiased;
-}
-
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; border: 2px solid var(--bg); }
-::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
-
-a { color: var(--accent); text-decoration: none; transition: color var(--transition); }
-a:hover { color: var(--accent-hover); text-decoration: underline; }
-a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Sticky Top Bar */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: var(--header-bg);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-}
-.topbar-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 10px 20px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.nav-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text-muted);
-  font-size: 12.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  text-decoration: none;
-  transition: background var(--transition), color var(--transition), border-color var(--transition);
-}
-.nav-pill:hover {
-  background: var(--bg-elev);
-  color: var(--text);
-  border-color: var(--border-strong);
-  text-decoration: none;
-}
-.nav-pill.home {
-  color: var(--accent);
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-}
-.nav-pill.home:hover {
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.nav-pill.active {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
-  font-weight: 600;
-}
-.nav-pill.py.active {
-  background: var(--python);
-  color: var(--accent-ink);
-  border-color: var(--python);
-}
-.day-strip {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  flex: 1;
-  min-width: 180px;
-}
-.day-strip::-webkit-scrollbar { display: none; }
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-.icon-btn {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--accent);
-  cursor: pointer;
-  transition: background var(--transition), border-color var(--transition);
-}
-.icon-btn:hover { background: var(--bg-elev); border-color: var(--accent-border); }
-
-/* Main Layout */
-.layout {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 26px 20px 64px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 248px;
-  gap: 28px;
-  align-items: start;
-}
-.layout.no-toc {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 960px;
-}
-
-.article-shell {
-  min-width: 0;
-}
-.meta-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-  font-size: 12.5px;
-  color: var(--text-muted);
-}
-.crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.crumbs .sep { color: var(--text-faint); }
-.file-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-}
-
-/* Folder File Strip */
-.folder-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 22px;
-  padding: 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-.folder-file {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-input);
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-decoration: none;
-  transition: background var(--transition), border-color var(--transition), color var(--transition);
-}
-.folder-file:hover {
-  background: var(--bg-elev);
-  border-color: var(--border-strong);
-  color: var(--text);
-  text-decoration: none;
-}
-.folder-file.current {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* Typography inside rendered article */
-.doc h1 {
-  font-size: clamp(1.55rem, 2.8vw, 2rem);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  margin: 0 0 14px;
-}
-.doc h2 {
-  font-size: 1.28rem;
-  font-weight: 600;
-  color: var(--text);
-  margin: 30px 0 12px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-  scroll-margin-top: 76px;
-}
-.doc h3 {
-  font-size: 1.08rem;
-  font-weight: 600;
-  color: var(--accent);
-  margin: 22px 0 8px;
-  scroll-margin-top: 76px;
-}
-.doc h4, .doc h5, .doc h6 {
-  font-size: 0.96rem;
-  font-weight: 600;
-  color: var(--text);
-  margin: 16px 0 6px;
-  scroll-margin-top: 76px;
-}
-.doc p { margin: 0 0 12px; color: var(--text); }
-.doc strong { color: var(--text); font-weight: 600; }
-.doc em { color: var(--text-muted); }
-.doc hr {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 26px 0;
-}
-.anchor {
-  opacity: 0;
-  color: var(--text-faint);
-  font-weight: 400;
-  font-size: 0.85em;
-  text-decoration: none;
-  margin-left: 4px;
-  transition: opacity var(--transition);
-}
-h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
-
-.inline-code {
-  font-family: var(--font-mono);
-  font-size: 0.87em;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  color: var(--accent-hover);
-}
-
-/* Lists & interactive task checkboxes */
-.doc ul, .doc ol { margin: 0 0 14px; padding-left: 22px; }
-.doc li { margin-bottom: 6px; color: var(--text); }
-.doc li::marker { color: var(--accent); }
-.doc ul.task-list { list-style: none; padding-left: 4px; }
-.task-item label {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  cursor: pointer;
-  transition: background var(--transition), border-color var(--transition);
-}
-.task-item label:hover { background: var(--bg-elev); border-color: var(--border-strong); }
-.task-item input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
-  flex-shrink: 0;
-  width: 17px;
-  height: 17px;
-  margin-top: 3px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--bg-input);
-  cursor: pointer;
-  position: relative;
-  transition: background var(--transition), border-color var(--transition);
-}
-.task-item input[type="checkbox"]:checked {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.task-item input[type="checkbox"]:checked::after {
-  content: "";
-  position: absolute;
-  left: 4.5px;
-  top: 1.5px;
-  width: 5px;
-  height: 9px;
-  border: solid var(--accent-ink);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-.task-item input[type="checkbox"]:checked + span {
-  color: var(--text-faint);
-  text-decoration: line-through;
-}
-
-/* Callouts */
-.callout {
-  margin: 14px 0 18px;
-  padding: 12px 16px;
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--bg-card);
-  border-top: 1px solid var(--border);
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  color: var(--text-muted);
-}
-.callout p:last-child { margin-bottom: 0; }
-
-/* Tables */
-.table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  margin: 14px 0 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.8px;
-}
-thead th {
-  background: var(--bg-elev);
-  color: var(--accent);
-  font-weight: 600;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-tbody td {
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text);
-  vertical-align: top;
-}
-tbody tr:last-child td { border-bottom: none; }
-tbody tr:hover td { background: rgba(201, 166, 107, 0.04); }
-
-/* Code Cards */
-.code-card {
-  margin: 14px 0 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-input);
-  overflow: hidden;
-}
-.code-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 7px 12px;
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border);
-}
-.code-lang {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-.copy-btn {
-  padding: 3px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg-elev);
-  color: var(--text-muted);
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  cursor: pointer;
-  transition: background var(--transition), color var(--transition), border-color var(--transition);
-}
-.copy-btn:hover {
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-.copy-btn.copied {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
-}
-.code-pre {
-  margin: 0;
-  padding: 14px 16px;
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.58;
-  color: var(--text);
-  tab-size: 4;
-}
-.mermaid-note {
-  margin: 0;
-  padding: 9px 14px;
-  border-top: 1px solid var(--border);
-  background: var(--bg-card);
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.tok-kw { color: var(--tok-kw); font-weight: 500; }
-.tok-str { color: var(--tok-str); }
-.tok-bi { color: var(--tok-bi); }
-.tok-num { color: var(--tok-num); }
-.tok-id { color: var(--tok-id); }
-.tok-cm { color: var(--tok-cm); font-style: italic; }
-
-/* Collapsible Show Answer Cards */
-details.answer-card {
-  margin: 12px 0 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-  overflow: hidden;
-  transition: border-color var(--transition);
-}
-details.answer-card[open] {
-  border-color: var(--accent-border);
-}
-details.answer-card > summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 16px;
-  background: var(--bg-elev);
-  color: var(--accent);
-  font-weight: 500;
-  font-size: 14px;
-  cursor: pointer;
-  user-select: none;
-  transition: background var(--transition), color var(--transition);
-}
-details.answer-card > summary::-webkit-details-marker { display: none; }
-details.answer-card > summary:hover { color: var(--accent-hover); }
-details.answer-card > summary::after {
-  content: "+";
-  font-family: var(--font-mono);
-  font-size: 16px;
-  color: var(--accent);
-  line-height: 1;
-}
-details.answer-card[open] > summary::after { content: "\2212"; }
-details.answer-card[open] > summary {
-  border-bottom: 1px solid var(--border);
-}
-.answer-body {
-  padding: 14px 16px 6px;
-}
-
-/* Raw Code Viewer Header */
-.raw-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.btn-accent {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background var(--transition);
-}
-.btn-accent:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-  color: var(--accent-ink);
-  text-decoration: none;
-}
-
-/* Prev / Next Footer */
-.pager {
-  margin-top: 36px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.pager-card {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text);
-  text-decoration: none;
-  transition: background var(--transition), border-color var(--transition);
-}
-.pager-card:hover {
-  background: var(--bg-elev);
-  border-color: var(--accent-border);
-  text-decoration: none;
-}
-.pager-card.next { text-align: right; }
-.pager-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
-.pager-title { font-size: 13.5px; font-weight: 500; color: var(--accent); word-break: break-word; }
-
-/* TOC Sidebar */
-.toc {
-  position: sticky;
-  top: 74px;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  max-height: calc(100vh - 96px);
-  overflow-y: auto;
-}
-.toc-title {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-faint);
-  margin: 0 0 10px;
-}
-.toc ul { list-style: none; margin: 0; padding: 0; }
-.toc li { margin-bottom: 5px; line-height: 1.35; }
-.toc li.lvl-3 { padding-left: 12px; }
-.toc a {
-  font-size: 12.5px;
-  color: var(--text-muted);
-  text-decoration: none;
-}
-.toc a:hover { color: var(--accent); text-decoration: none; }
-
-@media (max-width: 960px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-  .toc { position: static; max-height: none; order: -1; }
-}
-@media (max-width: 600px) {
-  .layout { padding: 18px 14px 48px; }
-  .topbar-inner { padding: 8px 12px; }
-  .pager { grid-template-columns: minmax(0, 1fr); }
-  .pager-card.next { text-align: left; }
-}
-</style>
+<style>:root{--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;--font-mono:"JetBrains Mono","Fira Code",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--transition:0.18s ease}[data-theme="dark"]{color-scheme:dark;--bg:#000000;--bg-card:#15120E;--bg-elev:#252019;--bg-input:#100E0B;--border:#3A3024;--border-strong:#59452B;--text:#E8DDC8;--text-muted:#A69B89;--text-faint:#82796B;--accent:#C9A66B;--accent-hover:#DEC18D;--accent-soft:rgba(201,166,107,0.12);--accent-border:rgba(201,166,107,0.36);--accent-ink:#100E0B;--selection-bg:#59452B;--header-bg:rgba(0,0,0,0.90);--python:#9CA986;--python-soft:rgba(156,169,134,0.12);--python-border:rgba(156,169,134,0.34);--amber:#D1A054;--tok-kw:#C9A66B;--tok-str:#9CA986;--tok-bi:#DEC18D;--tok-num:#D1A054;--tok-id:#E8DDC8;--tok-cm:#82796B}[data-theme="light"]{color-scheme:light;--bg:#F6F1E7;--bg-card:#FCF9F2;--bg-elev:#EFE8D9;--bg-input:#F3ECE0;--border:#D9CEBA;--border-strong:#C2B094;--text:#1B1611;--text-muted:#5C5246;--text-faint:#786B5B;--accent:#8E6A30;--accent-hover:#735422;--accent-soft:rgba(142,106,48,0.10);--accent-border:rgba(142,106,48,0.30);--accent-ink:#FCF9F2;--selection-bg:rgba(142,106,48,0.24);--header-bg:rgba(246,241,231,0.92);--python:#536243;--python-soft:rgba(83,98,67,0.10);--python-border:rgba(83,98,67,0.30);--amber:#9E6822;--tok-kw:#8E6A30;--tok-str:#536243;--tok-bi:#735422;--tok-num:#9E6822;--tok-id:#1B1611;--tok-cm:#786B5B}*,*::before,*::after{box-sizing:border-box}::selection{background:var(--selection-bg);color:var(--text)}html{scroll-behavior:smooth;scrollbar-color:var(--border-strong) var(--bg)}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:15.5px;line-height:1.68;-webkit-font-smoothing:antialiased}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;border:2px solid var(--bg)}::-webkit-scrollbar-thumb:hover{background:var(--border-strong)}a{color:var(--accent);text-decoration:none;transition:color var(--transition)}a:hover{color:var(--accent-hover);text-decoration:underline}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.topbar{position:sticky;top:0;z-index:40;background:var(--header-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}.topbar-inner{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nav-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-muted);font-size:12.5px;font-weight:500;white-space:nowrap;text-decoration:none;transition:background var(--transition),color var(--transition),border-color var(--transition)}.nav-pill:hover{background:var(--bg-elev);color:var(--text);border-color:var(--border-strong);text-decoration:none}.nav-pill.home{color:var(--accent);border-color:var(--accent-border);background:var(--accent-soft)}.nav-pill.home:hover{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}.nav-pill.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}.nav-pill.py.active{background:var(--python);color:var(--accent-ink);border-color:var(--python)}.day-strip{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:180px}.day-strip::-webkit-scrollbar{display:none}.topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto}.icon-btn{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);color:var(--accent);cursor:pointer;transition:background var(--transition),border-color var(--transition)}.icon-btn:hover{background:var(--bg-elev);border-color:var(--accent-border)}.layout{max-width:1180px;margin:0 auto;padding:26px 20px 64px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:28px;align-items:start}.layout.no-toc{grid-template-columns:minmax(0,1fr);max-width:960px}.article-shell{min-width:0}.meta-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--text-muted)}.crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.crumbs .sep{color:var(--text-faint)}.file-badge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;background:var(--bg-elev);border:1px solid var(--border);color:var(--text-muted);font-family:var(--font-mono);font-size:11.5px}.folder-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md)}.folder-file{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-input);color:var(--text-muted);font-family:var(--font-mono);font-size:12px;text-decoration:none;transition:background var(--transition),border-color var(--transition),color var(--transition)}.folder-file:hover{background:var(--bg-elev);border-color:var(--border-strong);color:var(--text);text-decoration:none}.folder-file.current{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent);font-weight:600}.doc h1{font-size:clamp(1.55rem,2.8vw,2rem);font-weight:600;line-height:1.25;letter-spacing:-0.02em;color:var(--text);margin:0 0 14px}.doc h2{font-size:1.28rem;font-weight:600;color:var(--text);margin:30px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border);scroll-margin-top:76px}.doc h3{font-size:1.08rem;font-weight:600;color:var(--accent);margin:22px 0 8px;scroll-margin-top:76px}.doc h4,.doc h5,.doc h6{font-size:0.96rem;font-weight:600;color:var(--text);margin:16px 0 6px;scroll-margin-top:76px}.doc p{margin:0 0 12px;color:var(--text)}.doc strong{color:var(--text);font-weight:600}.doc em{color:var(--text-muted)}.doc hr{border:none;border-top:1px solid var(--border);margin:26px 0}.anchor{opacity:0;color:var(--text-faint);font-weight:400;font-size:0.85em;text-decoration:none;margin-left:4px;transition:opacity var(--transition)}h1:hover .anchor,h2:hover .anchor,h3:hover .anchor,h4:hover .anchor{opacity:1}.inline-code{font-family:var(--font-mono);font-size:0.87em;padding:2px 6px;border-radius:5px;background:var(--bg-elev);border:1px solid var(--border);color:var(--accent-hover)}.doc ul,.doc ol{margin:0 0 14px;padding-left:22px}.doc li{margin-bottom:6px;color:var(--text)}.doc li::marker{color:var(--accent)}.doc ul.task-list{list-style:none;padding-left:4px}.task-item label{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);cursor:pointer;transition:background var(--transition),border-color var(--transition)}.task-item label:hover{background:var(--bg-elev);border-color:var(--border-strong)}.task-item input[type="checkbox"]{appearance:none;-webkit-appearance:none;flex-shrink:0;width:17px;height:17px;margin-top:3px;border:1.5px solid var(--border-strong);border-radius:4px;background:var(--bg-input);cursor:pointer;position:relative;transition:background var(--transition),border-color var(--transition)}.task-item input[type="checkbox"]:checked{background:var(--accent);border-color:var(--accent)}.task-item input[type="checkbox"]:checked::after{content:"";position:absolute;left:4.5px;top:1.5px;width:5px;height:9px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg)}.task-item input[type="checkbox"]:checked + span{color:var(--text-faint);text-decoration:line-through}.callout{margin:14px 0 18px;padding:12px 16px;border-left:3px solid var(--accent);border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:var(--bg-card);border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);color:var(--text-muted)}.callout p:last-child{margin-bottom:0}.table-wrap{width:100%;overflow-x:auto;margin:14px 0 20px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card)}table{width:100%;border-collapse:collapse;font-size:13.8px}thead th{background:var(--bg-elev);color:var(--accent);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}tbody td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top}tbody tr:last-child td{border-bottom:none}tbody tr:hover td{background:rgba(201,166,107,0.04)}.code-card{margin:14px 0 18px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-input);overflow:hidden}.code-head{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--bg-card);border-bottom:1px solid var(--border)}.code-lang{font-family:var(--font-mono);font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-faint)}.copy-btn{padding:3px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-elev);color:var(--text-muted);font-family:var(--font-sans);font-size:11.5px;cursor:pointer;transition:background var(--transition),color var(--transition),border-color var(--transition)}.copy-btn:hover{border-color:var(--accent-border);color:var(--accent)}.copy-btn.copied{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.code-pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.58;color:var(--text);tab-size:4}.mermaid-note{margin:0;padding:9px 14px;border-top:1px solid var(--border);background:var(--bg-card);font-size:12px;color:var(--text-muted)}.code-pre .k{color:var(--tok-kw);font-weight:500}.code-pre .s{color:var(--tok-str)}.code-pre .b{color:var(--tok-bi)}.code-pre .n{color:var(--tok-num)}.code-pre .i{color:var(--tok-id)}.code-pre .c{color:var(--tok-cm);font-style:italic}.doc>details.answer-card,.doc>.table-wrap{content-visibility:auto;contain-intrinsic-size:auto 120px}details.answer-card{margin:12px 0 18px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);overflow:hidden;transition:border-color var(--transition)}details.answer-card[open]{border-color:var(--accent-border)}details.answer-card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;background:var(--bg-elev);color:var(--accent);font-weight:500;font-size:14px;cursor:pointer;user-select:none;transition:background var(--transition),color var(--transition)}details.answer-card>summary::-webkit-details-marker{display:none}details.answer-card>summary:hover{color:var(--accent-hover)}details.answer-card>summary::after{content:"+";font-family:var(--font-mono);font-size:16px;color:var(--accent);line-height:1}details.answer-card[open]>summary::after{content:"\2212"}details.answer-card[open]>summary{border-bottom:1px solid var(--border)}.answer-body{padding:14px 16px 6px}.raw-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.btn-accent{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;transition:background var(--transition)}.btn-accent:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink);text-decoration:none}.pager{margin-top:36px;padding-top:20px;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pager-card{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg-card);color:var(--text);text-decoration:none;transition:background var(--transition),border-color var(--transition)}.pager-card:hover{background:var(--bg-elev);border-color:var(--accent-border);text-decoration:none}.pager-card.next{text-align:right}.pager-label{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint)}.pager-title{font-size:13.5px;font-weight:500;color:var(--accent);word-break:break-word}.toc{position:sticky;top:74px;padding:14px 16px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg-card);max-height:calc(100vh - 96px);overflow-y:auto}.toc-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-faint);margin:0 0 10px}.toc ul{list-style:none;margin:0;padding:0}.toc li{margin-bottom:5px;line-height:1.35}.toc li.lvl-3{padding-left:12px}.toc a{font-size:12.5px;color:var(--text-muted);text-decoration:none}.toc a:hover{color:var(--accent);text-decoration:none}@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none;order:-1}}@media (max-width:600px){.layout{padding:18px 14px 48px}.topbar-inner{padding:8px 12px}.pager{grid-template-columns:minmax(0,1fr)}.pager-card.next{text-align:left}}</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-inner"><a class="nav-pill home" href="../study_tracker.html">&#8592; Tracker</a><a class="nav-pill" href="../README_START_HERE.html">Start Guide</a><nav class="day-strip" aria-label="Day switcher"><a class="nav-pill" href="../Day%201/START_HERE_TODAY.html">Day 1</a><a class="nav-pill" href="../Day%202/START_HERE_TODAY.html">Day 2</a><a class="nav-pill" href="../Day%203/START_HERE_TODAY.html">Day 3</a><a class="nav-pill active" href="./START_HERE_TODAY.html">Day 4</a><a class="nav-pill" href="../Day%205/START_HERE_TODAY.html">Day 5</a><a class="nav-pill py" href="../Day%206/START_HERE_TODAY.html">Day 6</a><a class="nav-pill py" href="../Day%207/START_HERE_TODAY.html">Day 7</a></nav><div class="topbar-right"><a class="nav-pill" href="./02_day4_queries_practice.md" target="_blank" rel="noopener">Raw File</a><button type="button" class="icon-btn" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle dark/light theme"><svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div></div></header>
@@ -664,161 +23,161 @@ details.answer-card[open] > summary {
 <h2 id="q21-most-returned-products-refunds-returns-refunds"><code class="inline-code">Q21</code> — Most-Returned Products &amp; Refunds (<code class="inline-code">RETURNS</code>, <code class="inline-code">REFUNDS</code>) <a class="anchor" href="#q21-most-returned-products-refunds-returns-refunds" aria-label="Link to section">#</a></h2>
 <p><strong>Prompt:</strong> List returned products showing distinct return events, total units returned, and total amount refunded, sorted from most units returned to least.</p>
 <ul><li><strong>Watch out for:</strong> A return might not have a refund yet (<code class="inline-code">LEFT JOIN REFUNDS</code>), and use <code class="inline-code">COUNT(DISTINCT r.return_id)</code> if a return ever splits across multiple partial refunds.</li></ul>
-<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q21</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q21</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="k">SELECT</span>
     p.product_id,
     p.product_name,
-    <span class="tok-kw">COUNT</span>(<span class="tok-kw">DISTINCT</span> r.return_id) <span class="tok-kw">AS</span> return_events,
-    <span class="tok-kw">SUM</span>(r.quantity) <span class="tok-kw">AS</span> total_units_returned,
-    <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(rf.refund_amount), <span class="tok-num">0.00</span>) <span class="tok-kw">AS</span> total_refunded
-<span class="tok-kw">FROM</span> <span class="tok-kw">RETURNS</span> r
-<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.product_id = r.product_id
-<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> REFUNDS rf <span class="tok-kw">ON</span> rf.return_id = r.return_id
-<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> p.product_id, p.product_name
-<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> total_units_returned <span class="tok-kw">DESC</span>, total_refunded <span class="tok-kw">DESC</span>;</code></pre></div>
+    <span class="k">COUNT</span>(<span class="k">DISTINCT</span> r.return_id) <span class="k">AS</span> return_events,
+    <span class="k">SUM</span>(r.quantity) <span class="k">AS</span> total_units_returned,
+    <span class="k">COALESCE</span>(<span class="k">SUM</span>(rf.refund_amount), <span class="n">0.00</span>) <span class="k">AS</span> total_refunded
+<span class="k">FROM</span> <span class="k">RETURNS</span> r
+<span class="k">INNER</span> <span class="k">JOIN</span> PRODUCTS p <span class="k">ON</span> p.product_id = r.product_id
+<span class="k">LEFT</span> <span class="k">JOIN</span> REFUNDS rf <span class="k">ON</span> rf.return_id = r.return_id
+<span class="k">GROUP</span> <span class="k">BY</span> p.product_id, p.product_name
+<span class="k">ORDER</span> <span class="k">BY</span> total_units_returned <span class="k">DESC</span>, total_refunded <span class="k">DESC</span>;</code></pre></div>
 <ul><li><strong>Verified result:</strong> <code class="inline-code">Noise-Cancel Headphones</code> (<code class="inline-code">2</code> units, <code class="inline-code">9000.00</code>), <code class="inline-code">4K Webcam</code> (<code class="inline-code">1</code> unit, <code class="inline-code">5000.00</code>), <code class="inline-code">Cork Yoga Mat</code> (<code class="inline-code">1</code> unit, <code class="inline-code">1200.00</code>).</li><li><strong>Say Out Loud:</strong> <em>"Why did I use <code class="inline-code">LEFT JOIN REFUNDS</code> instead of <code class="inline-code">INNER JOIN</code>, and why <code class="inline-code">COUNT(DISTINCT r.return_id)</code> instead of <code class="inline-code">COUNT(*)</code>?"</em></li></ul></div></details>
 <hr />
 <h2 id="q22-suppliers-generating-over-50000-revenue-suppliers"><code class="inline-code">Q22</code> — Suppliers Generating Over 50,000 Revenue (<code class="inline-code">SUPPLIERS</code>) <a class="anchor" href="#q22-suppliers-generating-over-50000-revenue-suppliers" aria-label="Link to section">#</a></h2>
 <p><strong>Prompt:</strong> Find all suppliers whose valid (non-cancelled, non-returned) product sales exceed <strong><code class="inline-code">50,000</code></strong>. Show units sold and total supplier revenue.</p>
-<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q22</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q22</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="k">SELECT</span>
     sp.supplier_id,
     sp.supplier_name,
-    <span class="tok-kw">SUM</span>(od.quantity) <span class="tok-kw">AS</span> units_sold,
-    <span class="tok-kw">SUM</span>(od.line_total) <span class="tok-kw">AS</span> supplier_revenue
-<span class="tok-kw">FROM</span> SUPPLIERS sp
-<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.supplier_id = sp.supplier_id
-<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.product_id = p.product_id
-<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERS o
-    <span class="tok-kw">ON</span> o.order_id = od.order_id
-   <span class="tok-kw">AND</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
-<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> sp.supplier_id, sp.supplier_name
-<span class="tok-kw">HAVING</span> <span class="tok-kw">SUM</span>(od.line_total) &gt; <span class="tok-num">50000</span>
-<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> supplier_revenue <span class="tok-kw">DESC</span>;</code></pre></div>
+    <span class="k">SUM</span>(od.quantity) <span class="k">AS</span> units_sold,
+    <span class="k">SUM</span>(od.line_total) <span class="k">AS</span> supplier_revenue
+<span class="k">FROM</span> SUPPLIERS sp
+<span class="k">INNER</span> <span class="k">JOIN</span> PRODUCTS p <span class="k">ON</span> p.supplier_id = sp.supplier_id
+<span class="k">INNER</span> <span class="k">JOIN</span> ORDERDETAILS od <span class="k">ON</span> od.product_id = p.product_id
+<span class="k">INNER</span> <span class="k">JOIN</span> ORDERS o
+    <span class="k">ON</span> o.order_id = od.order_id
+   <span class="k">AND</span> o.order_status <span class="k">NOT</span> <span class="k">IN</span> (<span class="s">&#x27;Cancelled&#x27;</span>, <span class="s">&#x27;Returned&#x27;</span>)
+<span class="k">GROUP</span> <span class="k">BY</span> sp.supplier_id, sp.supplier_name
+<span class="k">HAVING</span> <span class="k">SUM</span>(od.line_total) &gt; <span class="n">50000</span>
+<span class="k">ORDER</span> <span class="k">BY</span> supplier_revenue <span class="k">DESC</span>;</code></pre></div>
 <ul><li><strong>Verified result:</strong> <code class="inline-code">TechNova Distributors</code> (<strong><code class="inline-code">107200.00</code></strong>).</li><li><strong>Say Out Loud:</strong> <em>"Why is <code class="inline-code">&gt; 50000</code> in <code class="inline-code">HAVING</code> while <code class="inline-code">order_status NOT IN (...)</code> is in the join/WHERE filter?"</em></li></ul></div></details>
 <hr />
 <h2 id="q25-top-3-products-per-category-window"><code class="inline-code">Q25</code> — Top 3 Products per Category <em>(Window)</em> <a class="anchor" href="#q25-top-3-products-per-category-window" aria-label="Link to section">#</a></h2>
 <p><strong>Prompt:</strong> For every category, return the <strong>top 3 products by valid revenue</strong> (include zero-revenue products safely so categories with fewer sales aren't dropped).</p>
 <ul><li><strong>Hint:</strong> Compute revenue per product in CTE 1 (<code class="inline-code">GROUP BY</code>), rank inside CTE 2 (<code class="inline-code">PARTITION BY category_name</code>), then filter <code class="inline-code">&lt;= 3</code> in the outer <code class="inline-code">SELECT</code>.</li></ul>
-<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q25</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> product_revenue <span class="tok-kw">AS</span> (
-    <span class="tok-kw">SELECT</span>
+<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q25</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="k">WITH</span> product_revenue <span class="k">AS</span> (
+    <span class="k">SELECT</span>
         cat.category_name,
         p.product_name,
-        <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> o.order_id <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">THEN</span> od.line_total <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>), <span class="tok-num">0.00</span>) <span class="tok-kw">AS</span> revenue
-    <span class="tok-kw">FROM</span> CATEGORIES cat
-    <span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.category_id = cat.category_id
-    <span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.product_id = p.product_id
-    <span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERS o
-        <span class="tok-kw">ON</span> o.order_id = od.order_id
-       <span class="tok-kw">AND</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
-    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> cat.category_id, cat.category_name, p.product_id, p.product_name
+        <span class="k">COALESCE</span>(<span class="k">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> o.order_id <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">THEN</span> od.line_total <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>), <span class="n">0.00</span>) <span class="k">AS</span> revenue
+    <span class="k">FROM</span> CATEGORIES cat
+    <span class="k">INNER</span> <span class="k">JOIN</span> PRODUCTS p <span class="k">ON</span> p.category_id = cat.category_id
+    <span class="k">LEFT</span> <span class="k">JOIN</span> ORDERDETAILS od <span class="k">ON</span> od.product_id = p.product_id
+    <span class="k">LEFT</span> <span class="k">JOIN</span> ORDERS o
+        <span class="k">ON</span> o.order_id = od.order_id
+       <span class="k">AND</span> o.order_status <span class="k">NOT</span> <span class="k">IN</span> (<span class="s">&#x27;Cancelled&#x27;</span>, <span class="s">&#x27;Returned&#x27;</span>)
+    <span class="k">GROUP</span> <span class="k">BY</span> cat.category_id, cat.category_name, p.product_id, p.product_name
 ),
-ranked_products <span class="tok-kw">AS</span> (
-    <span class="tok-kw">SELECT</span>
+ranked_products <span class="k">AS</span> (
+    <span class="k">SELECT</span>
         category_name,
         product_name,
         revenue,
-        <span class="tok-kw">DENSE_RANK</span>() <span class="tok-kw">OVER</span> (<span class="tok-kw">PARTITION</span> <span class="tok-kw">BY</span> category_name <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> revenue <span class="tok-kw">DESC</span>) <span class="tok-kw">AS</span> rank_in_category
-    <span class="tok-kw">FROM</span> product_revenue
+        <span class="k">DENSE_RANK</span>() <span class="k">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> category_name <span class="k">ORDER</span> <span class="k">BY</span> revenue <span class="k">DESC</span>) <span class="k">AS</span> rank_in_category
+    <span class="k">FROM</span> product_revenue
 )
-<span class="tok-kw">SELECT</span> category_name, rank_in_category, product_name, revenue
-<span class="tok-kw">FROM</span> ranked_products
-<span class="tok-kw">WHERE</span> rank_in_category &lt;= <span class="tok-num">3</span>
-<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> category_name, rank_in_category, product_name;</code></pre></div>
+<span class="k">SELECT</span> category_name, rank_in_category, product_name, revenue
+<span class="k">FROM</span> ranked_products
+<span class="k">WHERE</span> rank_in_category &lt;= <span class="n">3</span>
+<span class="k">ORDER</span> <span class="k">BY</span> category_name, rank_in_category, product_name;</code></pre></div>
 <ul><li><strong>Interview note:</strong> Contrast <code class="inline-code">DENSE_RANK()</code> (keeps ties within top 3) vs <code class="inline-code">ROW_NUMBER()</code> (strictly 3 rows per category).</li><li><strong>Say Out Loud:</strong> <em>"What is the grain of CTE 1, why can't <code class="inline-code">DENSE_RANK()</code> go straight inside <code class="inline-code">WHERE</code>, and what breaks if I forget <code class="inline-code">CASE WHEN o.order_id IS NOT NULL</code>?"</em></li></ul></div></details>
 <hr />
 <h2 id="q27-running-cumulative-monthly-revenue-window-frame"><code class="inline-code">Q27</code> — Running Cumulative Monthly Revenue <em>(Window Frame)</em> <a class="anchor" href="#q27-running-cumulative-monthly-revenue-window-frame" aria-label="Link to section">#</a></h2>
 <p><strong>Prompt:</strong> Show each month's valid revenue (<code class="inline-code">YYYY-MM</code>) alongside the <strong>running cumulative total</strong> from the first month onward.</p>
-<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q27</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> monthly_revenue <span class="tok-kw">AS</span> (
-    <span class="tok-kw">SELECT</span>
-        <span class="tok-kw">DATE_FORMAT</span>(order_date, <span class="tok-str">&#x27;%Y-%m&#x27;</span>) <span class="tok-kw">AS</span> order_month,
-        <span class="tok-kw">SUM</span>(total_amount) <span class="tok-kw">AS</span> monthly_rev
-    <span class="tok-kw">FROM</span> ORDERS
-    <span class="tok-kw">WHERE</span> order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
-    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> <span class="tok-kw">DATE_FORMAT</span>(order_date, <span class="tok-str">&#x27;%Y-%m&#x27;</span>)
+<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q27</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="k">WITH</span> monthly_revenue <span class="k">AS</span> (
+    <span class="k">SELECT</span>
+        <span class="k">DATE_FORMAT</span>(order_date, <span class="s">&#x27;%Y-%m&#x27;</span>) <span class="k">AS</span> order_month,
+        <span class="k">SUM</span>(total_amount) <span class="k">AS</span> monthly_rev
+    <span class="k">FROM</span> ORDERS
+    <span class="k">WHERE</span> order_status <span class="k">NOT</span> <span class="k">IN</span> (<span class="s">&#x27;Cancelled&#x27;</span>, <span class="s">&#x27;Returned&#x27;</span>)
+    <span class="k">GROUP</span> <span class="k">BY</span> <span class="k">DATE_FORMAT</span>(order_date, <span class="s">&#x27;%Y-%m&#x27;</span>)
 )
-<span class="tok-kw">SELECT</span>
+<span class="k">SELECT</span>
     order_month,
     monthly_rev,
-    <span class="tok-kw">SUM</span>(monthly_rev) <span class="tok-kw">OVER</span> (
-        <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> order_month
-        <span class="tok-kw">ROWS</span> <span class="tok-kw">BETWEEN</span> <span class="tok-kw">UNBOUNDED</span> <span class="tok-kw">PRECEDING</span> <span class="tok-kw">AND</span> <span class="tok-kw">CURRENT</span> <span class="tok-kw">ROW</span>
-    ) <span class="tok-kw">AS</span> cumulative_revenue
-<span class="tok-kw">FROM</span> monthly_revenue
-<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> order_month;</code></pre></div>
+    <span class="k">SUM</span>(monthly_rev) <span class="k">OVER</span> (
+        <span class="k">ORDER</span> <span class="k">BY</span> order_month
+        <span class="k">ROWS</span> <span class="k">BETWEEN</span> <span class="k">UNBOUNDED</span> <span class="k">PRECEDING</span> <span class="k">AND</span> <span class="k">CURRENT</span> <span class="k">ROW</span>
+    ) <span class="k">AS</span> cumulative_revenue
+<span class="k">FROM</span> monthly_revenue
+<span class="k">ORDER</span> <span class="k">BY</span> order_month;</code></pre></div>
 <ul><li><strong>Verified result:</strong> Starts <code class="inline-code">2025-08</code> (<code class="inline-code">45950.00</code> → <code class="inline-code">45950.00</code>), ends <code class="inline-code">2026-06</code> (<code class="inline-code">4900.00</code> → <strong><code class="inline-code">166470.00</code></strong>).</li><li><strong>Say Out Loud:</strong> <em>"Why do I explicitly write <code class="inline-code">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> instead of relying on the default <code class="inline-code">RANGE</code> frame?"</em></li></ul></div></details>
 <hr />
 <h2 id="q28-month-over-month-mom-revenue-growth-with-lag-window"><code class="inline-code">Q28</code> — Month-over-Month (MoM) Revenue Growth with <code class="inline-code">LAG()</code> <em>(Window)</em> <a class="anchor" href="#q28-month-over-month-mom-revenue-growth-with-lag-window" aria-label="Link to section">#</a></h2>
 <p><strong>Prompt:</strong> Calculate each month's valid revenue, the previous month's revenue, and the <strong>MoM % growth</strong> rounded to 2 decimals. Protect against divide-by-zero!</p>
-<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q28</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> monthly_revenue <span class="tok-kw">AS</span> (
-    <span class="tok-kw">SELECT</span>
-        <span class="tok-kw">DATE_FORMAT</span>(order_date, <span class="tok-str">&#x27;%Y-%m&#x27;</span>) <span class="tok-kw">AS</span> order_month,
-        <span class="tok-kw">SUM</span>(total_amount) <span class="tok-kw">AS</span> monthly_rev
-    <span class="tok-kw">FROM</span> ORDERS
-    <span class="tok-kw">WHERE</span> order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
-    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> <span class="tok-kw">DATE_FORMAT</span>(order_date, <span class="tok-str">&#x27;%Y-%m&#x27;</span>)
+<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q28</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="k">WITH</span> monthly_revenue <span class="k">AS</span> (
+    <span class="k">SELECT</span>
+        <span class="k">DATE_FORMAT</span>(order_date, <span class="s">&#x27;%Y-%m&#x27;</span>) <span class="k">AS</span> order_month,
+        <span class="k">SUM</span>(total_amount) <span class="k">AS</span> monthly_rev
+    <span class="k">FROM</span> ORDERS
+    <span class="k">WHERE</span> order_status <span class="k">NOT</span> <span class="k">IN</span> (<span class="s">&#x27;Cancelled&#x27;</span>, <span class="s">&#x27;Returned&#x27;</span>)
+    <span class="k">GROUP</span> <span class="k">BY</span> <span class="k">DATE_FORMAT</span>(order_date, <span class="s">&#x27;%Y-%m&#x27;</span>)
 ),
-mom_calc <span class="tok-kw">AS</span> (
-    <span class="tok-kw">SELECT</span>
+mom_calc <span class="k">AS</span> (
+    <span class="k">SELECT</span>
         order_month,
         monthly_rev,
-        <span class="tok-kw">LAG</span>(monthly_rev) <span class="tok-kw">OVER</span> (<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> order_month) <span class="tok-kw">AS</span> prev_month_rev
-    <span class="tok-kw">FROM</span> monthly_revenue
+        <span class="k">LAG</span>(monthly_rev) <span class="k">OVER</span> (<span class="k">ORDER</span> <span class="k">BY</span> order_month) <span class="k">AS</span> prev_month_rev
+    <span class="k">FROM</span> monthly_revenue
 )
-<span class="tok-kw">SELECT</span>
+<span class="k">SELECT</span>
     order_month,
     monthly_rev,
     prev_month_rev,
-    <span class="tok-kw">ROUND</span>(
-        <span class="tok-num">100.0</span> * (monthly_rev - prev_month_rev) / <span class="tok-kw">NULLIF</span>(prev_month_rev, <span class="tok-num">0</span>),
-        <span class="tok-num">2</span>
-    ) <span class="tok-kw">AS</span> mom_growth_pct
-<span class="tok-kw">FROM</span> mom_calc
-<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> order_month;</code></pre></div>
+    <span class="k">ROUND</span>(
+        <span class="n">100.0</span> * (monthly_rev - prev_month_rev) / <span class="k">NULLIF</span>(prev_month_rev, <span class="n">0</span>),
+        <span class="n">2</span>
+    ) <span class="k">AS</span> mom_growth_pct
+<span class="k">FROM</span> mom_calc
+<span class="k">ORDER</span> <span class="k">BY</span> order_month;</code></pre></div>
 <ul><li><strong>Edge case:</strong> First month (<code class="inline-code">2025-08</code>) returns <code class="inline-code">NULL</code> for <code class="inline-code">prev_month_rev</code> and <code class="inline-code">mom_growth_pct</code>. Wrapping <code class="inline-code">prev_month_rev</code> in <code class="inline-code">NULLIF(..., 0)</code> shields against division-by-zero.</li><li><strong>Say Out Loud:</strong> <em>"What happens if a calendar month has zero orders — does <code class="inline-code">LAG()</code> compare to the literal previous month or the previous row with orders?"</em> <em>(Great bonus insight: it compares to the previous existing row unless you join a calendar spine!)</em></li></ul></div></details>
 <hr />
 <h2 id="q29-second-most-recent-order-per-customer-window"><code class="inline-code">Q29</code> — Second Most Recent Order per Customer <em>(Window)</em> <a class="anchor" href="#q29-second-most-recent-order-per-customer-window" aria-label="Link to section">#</a></h2>
 <p><strong>Prompt:</strong> Return each customer's <strong>2nd most recent order</strong> (exclude customers who have only 1 order).</p>
-<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q29</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> ranked_orders <span class="tok-kw">AS</span> (
-    <span class="tok-kw">SELECT</span>
+<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q29</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="k">WITH</span> ranked_orders <span class="k">AS</span> (
+    <span class="k">SELECT</span>
         o.customer_id,
-        <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+        <span class="k">CONCAT</span>(c.first_name, <span class="s">&#x27; &#x27;</span>, c.last_name) <span class="k">AS</span> customer_name,
         o.order_id,
         o.order_date,
         o.total_amount,
-        <span class="tok-kw">ROW_NUMBER</span>() <span class="tok-kw">OVER</span> (
-            <span class="tok-kw">PARTITION</span> <span class="tok-kw">BY</span> o.customer_id
-            <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> o.order_date <span class="tok-kw">DESC</span>, o.order_id <span class="tok-kw">DESC</span>
-        ) <span class="tok-kw">AS</span> recency_rank
-    <span class="tok-kw">FROM</span> ORDERS o
-    <span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> CUSTOMERS c <span class="tok-kw">ON</span> c.customer_id = o.customer_id
+        <span class="k">ROW_NUMBER</span>() <span class="k">OVER</span> (
+            <span class="k">PARTITION</span> <span class="k">BY</span> o.customer_id
+            <span class="k">ORDER</span> <span class="k">BY</span> o.order_date <span class="k">DESC</span>, o.order_id <span class="k">DESC</span>
+        ) <span class="k">AS</span> recency_rank
+    <span class="k">FROM</span> ORDERS o
+    <span class="k">INNER</span> <span class="k">JOIN</span> CUSTOMERS c <span class="k">ON</span> c.customer_id = o.customer_id
 )
-<span class="tok-kw">SELECT</span> customer_id, customer_name, order_id, order_date, total_amount
-<span class="tok-kw">FROM</span> ranked_orders
-<span class="tok-kw">WHERE</span> recency_rank = <span class="tok-num">2</span>
-<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> customer_id;</code></pre></div>
+<span class="k">SELECT</span> customer_id, customer_name, order_id, order_date, total_amount
+<span class="k">FROM</span> ranked_orders
+<span class="k">WHERE</span> recency_rank = <span class="n">2</span>
+<span class="k">ORDER</span> <span class="k">BY</span> customer_id;</code></pre></div>
 <ul><li><strong>Verified result (6 rows):</strong> Single-order customers (<code class="inline-code">4, 7, 12</code>) are naturally excluded.</li><li><strong>Say Out Loud:</strong> <em>"Why did I pick <code class="inline-code">ROW_NUMBER()</code> with <code class="inline-code">o.order_id DESC</code> instead of <code class="inline-code">RANK()</code>?"</em></li></ul></div></details>
 <hr />
 <h2 id="q30-days-gap-between-consecutive-orders-per-customer-window-date"><code class="inline-code">Q30</code> — Days Gap Between Consecutive Orders per Customer <em>(Window + Date)</em> <a class="anchor" href="#q30-days-gap-between-consecutive-orders-per-customer-window-date" aria-label="Link to section">#</a></h2>
 <p><strong>Prompt:</strong> For every order belonging to a known customer (<code class="inline-code">customer_id IS NOT NULL</code>), display the previous order date and the <strong>number of days</strong> since that previous order.</p>
-<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q30</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> order_gaps <span class="tok-kw">AS</span> (
-    <span class="tok-kw">SELECT</span>
+<details class="answer-card"><summary>Show Answer (<code class="inline-code">Q30</code>)</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="k">WITH</span> order_gaps <span class="k">AS</span> (
+    <span class="k">SELECT</span>
         customer_id,
         order_id,
-        <span class="tok-kw">DATE</span>(order_date) <span class="tok-kw">AS</span> order_date,
-        <span class="tok-kw">LAG</span>(<span class="tok-kw">DATE</span>(order_date)) <span class="tok-kw">OVER</span> (
-            <span class="tok-kw">PARTITION</span> <span class="tok-kw">BY</span> customer_id
-            <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> order_date <span class="tok-kw">ASC</span>, order_id <span class="tok-kw">ASC</span>
-        ) <span class="tok-kw">AS</span> prev_order_date
-    <span class="tok-kw">FROM</span> ORDERS
-    <span class="tok-kw">WHERE</span> customer_id <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>
+        <span class="k">DATE</span>(order_date) <span class="k">AS</span> order_date,
+        <span class="k">LAG</span>(<span class="k">DATE</span>(order_date)) <span class="k">OVER</span> (
+            <span class="k">PARTITION</span> <span class="k">BY</span> customer_id
+            <span class="k">ORDER</span> <span class="k">BY</span> order_date <span class="k">ASC</span>, order_id <span class="k">ASC</span>
+        ) <span class="k">AS</span> prev_order_date
+    <span class="k">FROM</span> ORDERS
+    <span class="k">WHERE</span> customer_id <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
 )
-<span class="tok-kw">SELECT</span>
+<span class="k">SELECT</span>
     customer_id,
     order_id,
     prev_order_date,
     order_date,
-    <span class="tok-kw">DATEDIFF</span>(order_date, prev_order_date) <span class="tok-kw">AS</span> days_since_prev_order
-<span class="tok-kw">FROM</span> order_gaps
-<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> customer_id, order_date, order_id;</code></pre></div>
+    <span class="k">DATEDIFF</span>(order_date, prev_order_date) <span class="k">AS</span> days_since_prev_order
+<span class="k">FROM</span> order_gaps
+<span class="k">ORDER</span> <span class="k">BY</span> customer_id, order_date, order_id;</code></pre></div>
 <ul><li><strong>Verified example:</strong> <code class="inline-code">Ankit</code>'s gap between <code class="inline-code">2025-08-15</code> and <code class="inline-code">2025-12-22</code> = <strong><code class="inline-code">129</code> days</strong>. Each customer's first order returns <code class="inline-code">NULL</code>.</li><li><strong>Say Out Loud:</strong> <em>"In MySQL, what order do arguments go in <code class="inline-code">DATEDIFF(?, ?)</code> — later first or earlier first? And why do I filter <code class="inline-code">customer_id IS NOT NULL</code>?"</em></li></ul></div></details>
 <hr />
 <h2 id="end-of-day-closed-book-check-30m">End-of-Day Closed-Book Check (<code class="inline-code">30m</code>) <a class="anchor" href="#end-of-day-closed-book-check-30m" aria-label="Link to section">#</a></h2>
