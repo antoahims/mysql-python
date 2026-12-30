@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Day 1 — SQL Basics Refresher, Execution Order &amp; Joins Practice — MySQL &amp; Python Prep</title>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition: 0.18s ease;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-card: #15120E;
+  --bg-elev: #252019;
+  --bg-input: #100E0B;
+  --border: #3A3024;
+  --border-strong: #59452B;
+  --text: #E8DDC8;
+  --text-muted: #A69B89;
+  --text-faint: #82796B;
+  --accent: #C9A66B;
+  --accent-hover: #DEC18D;
+  --accent-soft: rgba(201, 166, 107, 0.12);
+  --accent-border: rgba(201, 166, 107, 0.36);
+  --accent-ink: #100E0B;
+  --selection-bg: #59452B;
+  --header-bg: rgba(0, 0, 0, 0.90);
+  --python: #9CA986;
+  --python-soft: rgba(156, 169, 134, 0.12);
+  --python-border: rgba(156, 169, 134, 0.34);
+  --amber: #D1A054;
+  --tok-kw: #C9A66B;
+  --tok-str: #9CA986;
+  --tok-bi: #DEC18D;
+  --tok-num: #D1A054;
+  --tok-id: #E8DDC8;
+  --tok-cm: #82796B;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F1E7;
+  --bg-card: #FCF9F2;
+  --bg-elev: #EFE8D9;
+  --bg-input: #F3ECE0;
+  --border: #D9CEBA;
+  --border-strong: #C2B094;
+  --text: #1B1611;
+  --text-muted: #5C5246;
+  --text-faint: #786B5B;
+  --accent: #8E6A30;
+  --accent-hover: #735422;
+  --accent-soft: rgba(142, 106, 48, 0.10);
+  --accent-border: rgba(142, 106, 48, 0.30);
+  --accent-ink: #FCF9F2;
+  --selection-bg: rgba(142, 106, 48, 0.24);
+  --header-bg: rgba(246, 241, 231, 0.92);
+  --python: #536243;
+  --python-soft: rgba(83, 98, 67, 0.10);
+  --python-border: rgba(83, 98, 67, 0.30);
+  --amber: #9E6822;
+  --tok-kw: #8E6A30;
+  --tok-str: #536243;
+  --tok-bi: #735422;
+  --tok-num: #9E6822;
+  --tok-id: #1B1611;
+  --tok-cm: #786B5B;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+::selection { background: var(--selection-bg); color: var(--text); }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--border-strong) var(--bg);
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+a { color: var(--accent); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sticky Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.nav-pill:hover {
+  background: var(--bg-elev);
+  color: var(--text);
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+.nav-pill.home {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.nav-pill.home:hover {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.nav-pill.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.nav-pill.py.active {
+  background: var(--python);
+  color: var(--accent-ink);
+  border-color: var(--python);
+}
+.day-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 180px;
+}
+.day-strip::-webkit-scrollbar { display: none; }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.icon-btn:hover { background: var(--bg-elev); border-color: var(--accent-border); }
+
+/* Main Layout */
+.layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 20px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 28px;
+  align-items: start;
+}
+.layout.no-toc {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 960px;
+}
+
+.article-shell {
+  min-width: 0;
+}
+.meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.crumbs .sep { color: var(--text-faint); }
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+/* Folder File Strip */
+.folder-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.folder-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.folder-file:hover {
+  background: var(--bg-elev);
+  border-color: var(--border-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+.folder-file.current {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Typography inside rendered article */
+.doc h1 {
+  font-size: clamp(1.55rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 14px;
+}
+.doc h2 {
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 30px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 76px;
+}
+.doc h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 22px 0 8px;
+  scroll-margin-top: 76px;
+}
+.doc h4, .doc h5, .doc h6 {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 16px 0 6px;
+  scroll-margin-top: 76px;
+}
+.doc p { margin: 0 0 12px; color: var(--text); }
+.doc strong { color: var(--text); font-weight: 600; }
+.doc em { color: var(--text-muted); }
+.doc hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 26px 0;
+}
+.anchor {
+  opacity: 0;
+  color: var(--text-faint);
+  font-weight: 400;
+  font-size: 0.85em;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: opacity var(--transition);
+}
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
+
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--accent-hover);
+}
+
+/* Lists & interactive task checkboxes */
+.doc ul, .doc ol { margin: 0 0 14px; padding-left: 22px; }
+.doc li { margin-bottom: 6px; color: var(--text); }
+.doc li::marker { color: var(--accent); }
+.doc ul.task-list { list-style: none; padding-left: 4px; }
+.task-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item label:hover { background: var(--bg-elev); border-color: var(--border-strong); }
+.task-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-input);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.task-item input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 1.5px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.task-item input[type="checkbox"]:checked + span {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+/* Callouts */
+.callout {
+  margin: 14px 0 18px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.callout p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.8px;
+}
+thead th {
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(201, 166, 107, 0.04); }
+
+/* Code Cards */
+.code-card {
+  margin: 14px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.copy-btn {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.copy-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.copy-btn.copied {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.code-pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--text);
+  tab-size: 4;
+}
+.mermaid-note {
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tok-kw { color: var(--tok-kw); font-weight: 500; }
+.tok-str { color: var(--tok-str); }
+.tok-bi { color: var(--tok-bi); }
+.tok-num { color: var(--tok-num); }
+.tok-id { color: var(--tok-id); }
+.tok-cm { color: var(--tok-cm); font-style: italic; }
+
+/* Collapsible Show Answer Cards */
+details.answer-card {
+  margin: 12px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  overflow: hidden;
+  transition: border-color var(--transition);
+}
+details.answer-card[open] {
+  border-color: var(--accent-border);
+}
+details.answer-card > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition), color var(--transition);
+}
+details.answer-card > summary::-webkit-details-marker { display: none; }
+details.answer-card > summary:hover { color: var(--accent-hover); }
+details.answer-card > summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--accent);
+  line-height: 1;
+}
+details.answer-card[open] > summary::after { content: "\2212"; }
+details.answer-card[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.answer-body {
+  padding: 14px 16px 6px;
+}
+
+/* Raw Code Viewer Header */
+.raw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.btn-accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+/* Prev / Next Footer */
+.pager {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pager-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition);
+}
+.pager-card:hover {
+  background: var(--bg-elev);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.pager-card.next { text-align: right; }
+.pager-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
+.pager-title { font-size: 13.5px; font-weight: 500; color: var(--accent); word-break: break-word; }
+
+/* TOC Sidebar */
+.toc {
+  position: sticky;
+  top: 74px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+.toc-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin: 0 0 10px;
+}
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { margin-bottom: 5px; line-height: 1.35; }
+.toc li.lvl-3 { padding-left: 12px; }
+.toc a {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--accent); text-decoration: none; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; max-height: none; order: -1; }
+}
+@media (max-width: 600px) {
+  .layout { padding: 18px 14px 48px; }
+  .topbar-inner { padding: 8px 12px; }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager-card.next { text-align: left; }
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="nav-pill home" href="../study_tracker.html">&#8592; Tracker</a><a class="nav-pill" href="../README_START_HERE.html">Start Guide</a><nav class="day-strip" aria-label="Day switcher"><a class="nav-pill active" href="./START_HERE_TODAY.html">Day 1</a><a class="nav-pill" href="../Day%202/START_HERE_TODAY.html">Day 2</a><a class="nav-pill" href="../Day%203/START_HERE_TODAY.html">Day 3</a><a class="nav-pill" href="../Day%204/START_HERE_TODAY.html">Day 4</a><a class="nav-pill" href="../Day%205/START_HERE_TODAY.html">Day 5</a><a class="nav-pill py" href="../Day%206/START_HERE_TODAY.html">Day 6</a><a class="nav-pill py" href="../Day%207/START_HERE_TODAY.html">Day 7</a></nav><div class="topbar-right"><a class="nav-pill" href="./03_day1_joins_practice.md" target="_blank" rel="noopener">Raw File</a><button type="button" class="icon-btn" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle dark/light theme"><svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div></div></header>
+<div class="layout">
+  <main class="article-shell">
+    <div class="meta-bar">
+      <div class="crumbs"><a href="../study_tracker.html">Tracker</a><span class="sep">/</span><a href="./START_HERE_TODAY.html">Day 1</a><span class="sep">/</span><span>03_day1_joins_practice.md</span></div>
+      <span class="file-badge">Day 1/03_day1_joins_practice.md</span>
+    </div>
+    <div class="folder-strip" aria-label="Day 1 files"><a class="folder-file" href="./START_HERE_TODAY.html">START_HERE_TODAY.md</a><a class="folder-file" href="./01_schema_25tables.sql.html">01_schema_25tables.sql</a><a class="folder-file" href="./02_schema_map_and_er.html">02_schema_map_and_er.md</a><a class="folder-file current" href="./03_day1_joins_practice.html">03_day1_joins_practice.md</a></div>
+    <article class="doc">
+      <h1 id="day-1-sql-basics-refresher-execution-order-joins-practice">Day 1 — SQL Basics Refresher, Execution Order &amp; Joins Practice <a class="anchor" href="#day-1-sql-basics-refresher-execution-order-joins-practice" aria-label="Link to section">#</a></h1>
+<blockquote class="callout"><p><strong>Rule:</strong> Read the prompt → <strong>collapse/hide the answer</strong> → write SQL yourself → click <strong>Show Answer</strong> to check.</p></blockquote>
+<hr />
+<h2 id="part-1-fast-basics-refresher-15-min">Part 1 — Fast Basics Refresher (15 min) <a class="anchor" href="#part-1-fast-basics-refresher-15-min" aria-label="Link to section">#</a></h2>
+<p>Keep these syntax basics crisp before jumping into joins:</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-cm">-- Distinct values + filtering + NULL check + sorting + pagination</span>
+<span class="tok-kw">SELECT</span> <span class="tok-kw">DISTINCT</span> city, state
+<span class="tok-kw">FROM</span> ADDRESSES
+<span class="tok-kw">WHERE</span> country = <span class="tok-str">&#x27;India&#x27;</span>
+  <span class="tok-kw">AND</span> postal_code <span class="tok-kw">LIKE</span> <span class="tok-str">&#x27;4%&#x27;</span>
+  <span class="tok-kw">AND</span> street_line1 <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> city <span class="tok-kw">ASC</span>
+<span class="tok-kw">LIMIT</span> <span class="tok-num">5</span> <span class="tok-kw">OFFSET</span> <span class="tok-num">0</span>;</code></pre></div>
+<ul><li>Always use <strong><code class="inline-code">IS NULL</code> / <code class="inline-code">IS NOT NULL</code></strong> (never <code class="inline-code">= NULL</code> or <code class="inline-code">!= NULL</code>).</li><li><code class="inline-code">BETWEEN a AND b</code> is <strong>inclusive</strong> on both ends (<code class="inline-code">a &lt;= x &lt;= b</code>).</li><li><code class="inline-code">LIKE &#x27;A%&#x27;</code> starts with <code class="inline-code">A</code>; <code class="inline-code">LIKE &#x27;%kit%&#x27;</code> contains <code class="inline-code">kit</code>; <code class="inline-code">_</code> matches 1 single char.</li></ul>
+<hr />
+<h2 id="part-2-sql-logical-execution-order-memorize">Part 2 — SQL Logical Execution Order (Memorize!) <a class="anchor" href="#part-2-sql-logical-execution-order-memorize" aria-label="Link to section">#</a></h2>
+<p>Written order ≠ Execution order!</p>
+<ol><li><strong><code class="inline-code">FROM</code> / <code class="inline-code">JOIN</code></strong> — build working rows &amp; apply <code class="inline-code">ON</code></li><li><strong><code class="inline-code">WHERE</code></strong> — filter individual rows <em>(cannot use <code class="inline-code">SELECT</code> aliases or aggregates!)</em></li><li><strong><code class="inline-code">GROUP BY</code></strong> — group rows</li><li><strong><code class="inline-code">HAVING</code></strong> — filter groups</li><li><strong>Window functions</strong> (<code class="inline-code">OVER (...)</code>)</li><li><strong><code class="inline-code">SELECT</code></strong> — compute expressions &amp; assign aliases</li><li><strong><code class="inline-code">DISTINCT</code></strong> — remove duplicate output rows</li><li><strong><code class="inline-code">ORDER BY</code></strong> — sort <em>(can use <code class="inline-code">SELECT</code> aliases!)</em></li><li><strong><code class="inline-code">LIMIT</code> / <code class="inline-code">OFFSET</code></strong> — trim output</li></ol>
+<blockquote class="callout"><p><strong>Classic <code class="inline-code">LEFT JOIN</code> + <code class="inline-code">WHERE</code> Trap:</strong> Filtering the right table inside <code class="inline-code">WHERE</code> (like <code class="inline-code">WHERE o.order_status = &#x27;Delivered&#x27;</code>) drops unmatched <code class="inline-code">NULL</code> rows and silently turns your <code class="inline-code">LEFT JOIN</code> into an <code class="inline-code">INNER JOIN</code>! Put right-table conditions inside the <strong><code class="inline-code">ON</code></strong> clause (or handle <code class="inline-code">NULL</code> carefully in <code class="inline-code">CASE WHEN</code>).</p></blockquote>
+<hr />
+<h2 id="part-3-join-types-primer">Part 3 — Join Types Primer <a class="anchor" href="#part-3-join-types-primer" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Join</th><th style="text-align:left">Returns</th></tr></thead><tbody><tr><td style="text-align:left"><code class="inline-code">INNER JOIN</code></td><td style="text-align:left">Only matching rows from both tables</td></tr><tr><td style="text-align:left"><code class="inline-code">LEFT JOIN</code></td><td style="text-align:left">All left rows + matching right rows (<code class="inline-code">NULL</code> if no match)</td></tr><tr><td style="text-align:left"><code class="inline-code">RIGHT JOIN</code></td><td style="text-align:left">All right rows + matching left rows (<code class="inline-code">NULL</code> if no match)</td></tr><tr><td style="text-align:left"><code class="inline-code">CROSS JOIN</code></td><td style="text-align:left">Every combination (Cartesian product — <code class="inline-code">m × n</code> rows)</td></tr><tr><td style="text-align:left"><strong>Self-Join</strong></td><td style="text-align:left">Table joined to itself using two aliases (e.g. <code class="inline-code">EMPLOYEES e</code> + <code class="inline-code">EMPLOYEES m</code>)</td></tr><tr><td style="text-align:left"><strong>Anti-Join</strong></td><td style="text-align:left"><code class="inline-code">LEFT JOIN ... WHERE right.pk IS NULL</code> (finds rows with <strong>no match</strong>)</td></tr><tr><td style="text-align:left"><strong><code class="inline-code">FULL OUTER JOIN</code></strong></td><td style="text-align:left">Not native in MySQL — emulate with <code class="inline-code">LEFT JOIN ... UNION SELECT ... RIGHT JOIN</code></td></tr></tbody></table></div>
+<hr />
+<h2 id="part-4-day-1-practice-queries-q05-q07-q08-q10-q11-q12-q20">Part 4 — Day 1 Practice Queries (<code class="inline-code">Q05</code>, <code class="inline-code">Q07</code>, <code class="inline-code">Q08</code>, <code class="inline-code">Q10</code>, <code class="inline-code">Q11</code>, <code class="inline-code">Q12</code>, <code class="inline-code">Q20</code>) <a class="anchor" href="#part-4-day-1-practice-queries-q05-q07-q08-q10-q11-q12-q20" aria-label="Link to section">#</a></h2>
+<h3 id="q05-customers-who-never-ordered-customers-orders"><code class="inline-code">Q05</code> — Customers Who Never Ordered (<code class="inline-code">CUSTOMERS</code>, <code class="inline-code">ORDERS</code>) <a class="anchor" href="#q05-customers-who-never-ordered-customers-orders" aria-label="Link to section">#</a></h3>
+<p><strong>Prompt:</strong> List all customers who have placed <strong>zero</strong> orders (<code class="inline-code">customer_id</code>, <code class="inline-code">first_name</code>, <code class="inline-code">last_name</code>, <code class="inline-code">email</code>). Solve using <strong><code class="inline-code">LEFT JOIN ... IS NULL</code></strong>. <em>(Day 3 covers <code class="inline-code">NOT EXISTS</code> and the <code class="inline-code">NOT IN</code> NULL trap too!)</em></p>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span> c.customer_id, c.first_name, c.last_name, c.email
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERS o <span class="tok-kw">ON</span> o.customer_id = c.customer_id
+<span class="tok-kw">WHERE</span> o.order_id <span class="tok-kw">IS</span> <span class="tok-kw">NULL</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> c.customer_id;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Neha Kapoor</code> (<code class="inline-code">id = 6</code>), <code class="inline-code">Meera Pillai</code> (<code class="inline-code">10</code>), <code class="inline-code">Vikram Singh</code> (<code class="inline-code">11</code>).</li><li><strong>Tip:</strong> Check <code class="inline-code">o.order_id IS NULL</code> (the right table's <strong>primary key</strong>), not a nullable column.</li></ul></div></details>
+<hr />
+<h3 id="q08-unordered-products-products-categories-orderdetails"><code class="inline-code">Q08</code> — Unordered Products (<code class="inline-code">PRODUCTS</code>, <code class="inline-code">CATEGORIES</code>, <code class="inline-code">ORDERDETAILS</code>) <a class="anchor" href="#q08-unordered-products-products-categories-orderdetails" aria-label="Link to section">#</a></h3>
+<p><strong>Prompt:</strong> Find all products that have <strong>never</strong> appeared in any order. Show <code class="inline-code">product_id</code>, <code class="inline-code">sku</code>, <code class="inline-code">product_name</code>, <code class="inline-code">category_name</code>, <code class="inline-code">unit_price</code>.</p>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span> p.product_id, p.sku, p.product_name, cat.category_name, p.unit_price
+<span class="tok-kw">FROM</span> PRODUCTS p
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> CATEGORIES cat <span class="tok-kw">ON</span> cat.category_id = p.category_id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.product_id = p.product_id
+<span class="tok-kw">WHERE</span> od.order_detail_id <span class="tok-kw">IS</span> <span class="tok-kw">NULL</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> p.product_id;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Winter Trench Coat</code> (<code class="inline-code">10</code>), <code class="inline-code">Smart Rowing Machine</code> (<code class="inline-code">16</code>).</li><li><strong>Tip:</strong> Same anti-join pattern as <code class="inline-code">Q05</code>!</li></ul></div></details>
+<hr />
+<h3 id="q12-payment-status-summary-payments"><code class="inline-code">Q12</code> — Payment Status Summary (<code class="inline-code">PAYMENTS</code>) <a class="anchor" href="#q12-payment-status-summary-payments" aria-label="Link to section">#</a></h3>
+<p><strong>Prompt:</strong> Show each <code class="inline-code">payment_status</code> with its transaction count, total amount, and average amount, ordered by total amount descending.</p>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    payment_status,
+    <span class="tok-kw">COUNT</span>(*) <span class="tok-kw">AS</span> transaction_count,
+    <span class="tok-kw">SUM</span>(amount) <span class="tok-kw">AS</span> total_amount,
+    <span class="tok-kw">ROUND</span>(<span class="tok-kw">AVG</span>(amount), <span class="tok-num">2</span>) <span class="tok-kw">AS</span> avg_amount
+<span class="tok-kw">FROM</span> PAYMENTS
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> payment_status
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> total_amount <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Completed</code> (<code class="inline-code">18</code>, <code class="inline-code">160070.00</code>), <code class="inline-code">Refunded</code> (<code class="inline-code">1</code>, <code class="inline-code">4500.00</code>), <code class="inline-code">Failed</code> (<code class="inline-code">1</code>, <code class="inline-code">4000.00</code>), <code class="inline-code">Pending</code> (<code class="inline-code">1</code>, <code class="inline-code">4000.00</code>).</li></ul></div></details>
+<hr />
+<h3 id="q07-category-revenue-4-table-join"><code class="inline-code">Q07</code> — Category Revenue (4-Table Join) <a class="anchor" href="#q07-category-revenue-4-table-join" aria-label="Link to section">#</a></h3>
+<p><strong>Prompt:</strong> List <strong>every</strong> category with total valid <code class="inline-code">units_sold</code> and <code class="inline-code">gross_revenue</code> (excluding <code class="inline-code">&#x27;Cancelled&#x27;</code> and <code class="inline-code">&#x27;Returned&#x27;</code> orders). Keep categories even if they have 0 sales.</p>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    cat.category_id,
+    cat.category_name,
+    <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> o.order_id <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">THEN</span> od.quantity <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>), <span class="tok-num">0</span>) <span class="tok-kw">AS</span> units_sold,
+    <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> o.order_id <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">THEN</span> od.line_total <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>), <span class="tok-num">0.00</span>) <span class="tok-kw">AS</span> gross_revenue
+<span class="tok-kw">FROM</span> CATEGORIES cat
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.category_id = cat.category_id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.product_id = p.product_id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERS o
+    <span class="tok-kw">ON</span> o.order_id = od.order_id
+   <span class="tok-kw">AND</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> cat.category_id, cat.category_name
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> gross_revenue <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Electronics</code> (<code class="inline-code">107200.00</code>), <code class="inline-code">Home &amp; Kitchen</code> (<code class="inline-code">31500.00</code>), <code class="inline-code">Fitness</code> (<code class="inline-code">15200.00</code>), <code class="inline-code">Apparel</code> (<code class="inline-code">12900.00</code>), <code class="inline-code">Books</code> (<code class="inline-code">5350.00</code>). Total = <code class="inline-code">172150.00</code>.</li><li><strong>Gotcha:</strong> Putting the status filter only in <code class="inline-code">LEFT JOIN ... ON</code> still leaves <code class="inline-code">od.line_total</code> for returned order <code class="inline-code">#9</code> (<code class="inline-code">4500.00</code>)! Checking <code class="inline-code">CASE WHEN o.order_id IS NOT NULL</code> prevents that bug.</li></ul></div></details>
+<hr />
+<h3 id="q10-city-average-order-value-orders-addresses"><code class="inline-code">Q10</code> — City Average Order Value (<code class="inline-code">ORDERS</code>, <code class="inline-code">ADDRESSES</code>) <a class="anchor" href="#q10-city-average-order-value-orders-addresses" aria-label="Link to section">#</a></h3>
+<p><strong>Prompt:</strong> Calculate <code class="inline-code">order_count</code>, <code class="inline-code">avg_order_value</code> (AOV), and <code class="inline-code">city_revenue</code> per shipping city (exclude <code class="inline-code">&#x27;Cancelled&#x27;</code> and <code class="inline-code">&#x27;Returned&#x27;</code> orders).</p>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    a.city,
+    <span class="tok-kw">COUNT</span>(<span class="tok-kw">DISTINCT</span> o.order_id) <span class="tok-kw">AS</span> order_count,
+    <span class="tok-kw">ROUND</span>(<span class="tok-kw">AVG</span>(o.total_amount), <span class="tok-num">2</span>) <span class="tok-kw">AS</span> avg_order_value,
+    <span class="tok-kw">SUM</span>(o.total_amount) <span class="tok-kw">AS</span> city_revenue
+<span class="tok-kw">FROM</span> ORDERS o
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ADDRESSES a <span class="tok-kw">ON</span> a.address_id = o.shipping_address_id
+<span class="tok-kw">WHERE</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> a.city
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> avg_order_value <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Bengaluru</code> (<code class="inline-code">14217.50</code>), <code class="inline-code">Kolkata</code> (<code class="inline-code">12700.00</code>), <code class="inline-code">Mumbai</code> (<code class="inline-code">10983.33</code>), <code class="inline-code">Pune</code> (<code class="inline-code">7000.00</code>), <code class="inline-code">Chennai</code> (<code class="inline-code">4700.00</code>), <code class="inline-code">Hyderabad</code> (<code class="inline-code">4200.00</code>), <code class="inline-code">Delhi</code> (<code class="inline-code">2400.00</code>).</li><li><strong>Fan-out warning:</strong> Join <code class="inline-code">ADDRESSES</code> on <strong><code class="inline-code">o.shipping_address_id</code></strong>, NOT <code class="inline-code">o.customer_id</code> — customers with both <code class="inline-code">Home</code> and <code class="inline-code">Work</code> addresses would duplicate orders!</li></ul></div></details>
+<hr />
+<h3 id="q11-employees-earning-more-than-their-manager-self-join"><code class="inline-code">Q11</code> — Employees Earning More Than Their Manager (Self-Join) <a class="anchor" href="#q11-employees-earning-more-than-their-manager-self-join" aria-label="Link to section">#</a></h3>
+<p><strong>Prompt:</strong> Return employees whose salary is strictly higher than their manager's salary, along with manager name, both salaries, and the difference.</p>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    <span class="tok-kw">CONCAT</span>(e.first_name, <span class="tok-str">&#x27; &#x27;</span>, e.last_name) <span class="tok-kw">AS</span> employee_name,
+    e.salary <span class="tok-kw">AS</span> employee_salary,
+    <span class="tok-kw">CONCAT</span>(m.first_name, <span class="tok-str">&#x27; &#x27;</span>, m.last_name) <span class="tok-kw">AS</span> manager_name,
+    m.salary <span class="tok-kw">AS</span> manager_salary,
+    e.salary - m.salary <span class="tok-kw">AS</span> diff_amount
+<span class="tok-kw">FROM</span> EMPLOYEES e
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> EMPLOYEES m <span class="tok-kw">ON</span> e.manager_id = m.employee_id
+<span class="tok-kw">WHERE</span> e.salary &gt; m.salary
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> diff_amount <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Rohan Kapoor</code> (<code class="inline-code">140000</code>) &gt; <code class="inline-code">Priya Nair</code> (<code class="inline-code">130000</code>); <code class="inline-code">Meera Joshi</code> (<code class="inline-code">118000</code>) &gt; <code class="inline-code">Dev Patel</code> (<code class="inline-code">110000</code>).</li><li><strong>Tip:</strong> <code class="inline-code">INNER JOIN</code> automatically excludes the CEO (<code class="inline-code">manager_id IS NULL</code>).</li></ul></div></details>
+<hr />
+<h3 id="q20-5-table-order-invoice-customers-orders-orderdetails-products-payments"><code class="inline-code">Q20</code> — 5-Table Order Invoice (<code class="inline-code">CUSTOMERS</code>, <code class="inline-code">ORDERS</code>, <code class="inline-code">ORDERDETAILS</code>, <code class="inline-code">PRODUCTS</code>, <code class="inline-code">PAYMENTS</code>) <a class="anchor" href="#q20-5-table-order-invoice-customers-orders-orderdetails-products-payments" aria-label="Link to section">#</a></h3>
+<p><strong>Prompt:</strong> Build an invoice view for <code class="inline-code">order_id = 1</code> showing customer name, line items (<code class="inline-code">product_name</code>, <code class="inline-code">quantity</code>, <code class="inline-code">unit_price</code>, <code class="inline-code">line_total</code>), <code class="inline-code">invoice_total</code>, payment methods, and total completed <code class="inline-code">amount_paid</code> — <strong>without multiplying line items</strong> if an order has 2+ payment rows.</p>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> payment_summary <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        order_id,
+        <span class="tok-kw">MAX</span>(payment_status) <span class="tok-kw">AS</span> latest_status,
+        GROUP_CONCAT(<span class="tok-kw">DISTINCT</span> payment_method <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> payment_method SEPARATOR <span class="tok-str">&#x27;, &#x27;</span>) <span class="tok-kw">AS</span> payment_methods,
+        <span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> payment_status = <span class="tok-str">&#x27;Completed&#x27;</span> <span class="tok-kw">THEN</span> amount <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>) <span class="tok-kw">AS</span> amount_paid
+    <span class="tok-kw">FROM</span> PAYMENTS
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> order_id
+)
+<span class="tok-kw">SELECT</span>
+    o.order_id,
+    <span class="tok-kw">DATE</span>(o.order_date) <span class="tok-kw">AS</span> order_date,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    p.product_name,
+    od.quantity,
+    od.unit_price,
+    od.line_total,
+    o.total_amount <span class="tok-kw">AS</span> invoice_total,
+    ps.payment_methods,
+    ps.amount_paid
+<span class="tok-kw">FROM</span> ORDERS o
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> CUSTOMERS c <span class="tok-kw">ON</span> c.customer_id = o.customer_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.order_id = o.order_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.product_id = od.product_id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> payment_summary ps <span class="tok-kw">ON</span> ps.order_id = o.order_id
+<span class="tok-kw">WHERE</span> o.order_id = <span class="tok-num">1</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> p.product_name;</code></pre></div>
+<ul><li><strong>Why the CTE?</strong> Order <code class="inline-code">#19</code> has 2 payment rows (<code class="inline-code">Failed</code> + <code class="inline-code">Pending</code>). Pre-aggregating <code class="inline-code">PAYMENTS</code> per <code class="inline-code">order_id</code> prevents row fan-out!</li><li><strong>Tip:</strong> <code class="inline-code">LEFT JOIN CUSTOMERS</code> also keeps guest order <code class="inline-code">#20</code> (<code class="inline-code">customer_id IS NULL</code>) visible if you remove <code class="inline-code">WHERE o.order_id = 1</code>.</li></ul></div></details>
+<hr />
+<h2 id="block-16-closed-book-recall">Block 1.6 — Closed-Book Recall <a class="anchor" href="#block-16-closed-book-recall" aria-label="Link to section">#</a></h2>
+<p>Hide this page and rewrite <strong><code class="inline-code">Q05</code></strong>, <strong><code class="inline-code">Q08</code></strong>, <strong><code class="inline-code">Q11</code></strong>, and <strong><code class="inline-code">Q20</code></strong> from a blank editor. Log any mistake you catch into <code class="inline-code">study_tracker.html</code> → <strong>Error Notebook</strong>!</p>
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-card prev" href="./02_schema_map_and_er.html"><span class="pager-label">&#8592; Previous in Day 1</span><span class="pager-title">02_schema_map_and_er.md</span></a><a class="pager-card next" href="../Day%202/START_HERE_TODAY.html"><span class="pager-label">Start Day 2 &#8594;</span><span class="pager-title">START_HERE_TODAY.md</span></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="lvl-2"><a href="#part-1-fast-basics-refresher-15-min">Part 1 — Fast Basics Refresher (15 min)</a></li><li class="lvl-2"><a href="#part-2-sql-logical-execution-order-memorize">Part 2 — SQL Logical Execution Order (Memorize!)</a></li><li class="lvl-2"><a href="#part-3-join-types-primer">Part 3 — Join Types Primer</a></li><li class="lvl-2"><a href="#part-4-day-1-practice-queries-q05-q07-q08-q10-q11-q12-q20">Part 4 — Day 1 Practice Queries (Q05, Q07, Q08, Q10, Q11, Q12, Q20)</a></li><li class="lvl-3"><a href="#q05-customers-who-never-ordered-customers-orders">Q05 — Customers Who Never Ordered (CUSTOMERS, ORDERS)</a></li><li class="lvl-3"><a href="#q08-unordered-products-products-categories-orderdetails">Q08 — Unordered Products (PRODUCTS, CATEGORIES, ORDERDETAILS)</a></li><li class="lvl-3"><a href="#q12-payment-status-summary-payments">Q12 — Payment Status Summary (PAYMENTS)</a></li><li class="lvl-3"><a href="#q07-category-revenue-4-table-join">Q07 — Category Revenue (4-Table Join)</a></li><li class="lvl-3"><a href="#q10-city-average-order-value-orders-addresses">Q10 — City Average Order Value (ORDERS, ADDRESSES)</a></li><li class="lvl-3"><a href="#q11-employees-earning-more-than-their-manager-self-join">Q11 — Employees Earning More Than Their Manager (Self-Join)</a></li><li class="lvl-3"><a href="#q20-5-table-order-invoice-customers-orders-orderdetails-products-payments">Q20 — 5-Table Order Invoice (CUSTOMERS, ORDERS, ORDERDETAILS, PRODUCTS, PAYMENTS)</a></li><li class="lvl-2"><a href="#block-16-closed-book-recall">Block 1.6 — Closed-Book Recall</a></li></ul></aside>
+</div>
+<script>
+(() => {
+  const TRACKER_KEY = "mysql_python_sprint_tracker_v1";
+  const DOC_CHECK_KEY = "mysql_python_doc_checks_v1";
+
+  function readTheme() {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.theme === "light" || parsed.theme === "dark")) return parsed.theme;
+      }
+    } catch (_) {}
+    return "dark";
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    const sun = document.getElementById("themeIconSun");
+    const moon = document.getElementById("themeIconMoon");
+    if (sun && moon) {
+      sun.style.display = t === "dark" ? "none" : "block";
+      moon.style.display = t === "dark" ? "block" : "none";
+    }
+  }
+
+  function saveTheme(t) {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.theme = t;
+      localStorage.setItem(TRACKER_KEY, JSON.stringify(parsed));
+    } catch (_) {}
+  }
+
+  applyTheme(readTheme());
+
+  const toggleBtn = document.getElementById("themeToggle");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      saveTheme(next);
+    });
+  }
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".code-card");
+      const codeEl = card ? card.querySelector("pre code") : null;
+      if (!codeEl) return;
+      const text = codeEl.textContent || "";
+      const done = () => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove("copied");
+        }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  // Interactive doc checklist persistence
+  let checks = {};
+  try {
+    const raw = localStorage.getItem(DOC_CHECK_KEY);
+    checks = raw ? JSON.parse(raw) : {};
+  } catch (_) {}
+
+  document.querySelectorAll(".doc-check").forEach((inp) => {
+    const id = inp.getAttribute("data-check-id");
+    if (id && Object.prototype.hasOwnProperty.call(checks, id)) {
+      inp.checked = !!checks[id];
+    }
+    inp.addEventListener("change", () => {
+      if (!id) return;
+      checks[id] = inp.checked;
+      try { localStorage.setItem(DOC_CHECK_KEY, JSON.stringify(checks)); } catch (_) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Day 7 — Start Here Today (Python + Final Mock + Apply · 5.0 hrs) — MySQL &amp; Python Prep</title>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition: 0.18s ease;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-card: #15120E;
+  --bg-elev: #252019;
+  --bg-input: #100E0B;
+  --border: #3A3024;
+  --border-strong: #59452B;
+  --text: #E8DDC8;
+  --text-muted: #A69B89;
+  --text-faint: #82796B;
+  --accent: #C9A66B;
+  --accent-hover: #DEC18D;
+  --accent-soft: rgba(201, 166, 107, 0.12);
+  --accent-border: rgba(201, 166, 107, 0.36);
+  --accent-ink: #100E0B;
+  --selection-bg: #59452B;
+  --header-bg: rgba(0, 0, 0, 0.90);
+  --python: #9CA986;
+  --python-soft: rgba(156, 169, 134, 0.12);
+  --python-border: rgba(156, 169, 134, 0.34);
+  --amber: #D1A054;
+  --tok-kw: #C9A66B;
+  --tok-str: #9CA986;
+  --tok-bi: #DEC18D;
+  --tok-num: #D1A054;
+  --tok-id: #E8DDC8;
+  --tok-cm: #82796B;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F1E7;
+  --bg-card: #FCF9F2;
+  --bg-elev: #EFE8D9;
+  --bg-input: #F3ECE0;
+  --border: #D9CEBA;
+  --border-strong: #C2B094;
+  --text: #1B1611;
+  --text-muted: #5C5246;
+  --text-faint: #786B5B;
+  --accent: #8E6A30;
+  --accent-hover: #735422;
+  --accent-soft: rgba(142, 106, 48, 0.10);
+  --accent-border: rgba(142, 106, 48, 0.30);
+  --accent-ink: #FCF9F2;
+  --selection-bg: rgba(142, 106, 48, 0.24);
+  --header-bg: rgba(246, 241, 231, 0.92);
+  --python: #536243;
+  --python-soft: rgba(83, 98, 67, 0.10);
+  --python-border: rgba(83, 98, 67, 0.30);
+  --amber: #9E6822;
+  --tok-kw: #8E6A30;
+  --tok-str: #536243;
+  --tok-bi: #735422;
+  --tok-num: #9E6822;
+  --tok-id: #1B1611;
+  --tok-cm: #786B5B;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+::selection { background: var(--selection-bg); color: var(--text); }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--border-strong) var(--bg);
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+a { color: var(--accent); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sticky Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.nav-pill:hover {
+  background: var(--bg-elev);
+  color: var(--text);
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+.nav-pill.home {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.nav-pill.home:hover {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.nav-pill.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.nav-pill.py.active {
+  background: var(--python);
+  color: var(--accent-ink);
+  border-color: var(--python);
+}
+.day-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 180px;
+}
+.day-strip::-webkit-scrollbar { display: none; }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.icon-btn:hover { background: var(--bg-elev); border-color: var(--accent-border); }
+
+/* Main Layout */
+.layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 20px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 28px;
+  align-items: start;
+}
+.layout.no-toc {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 960px;
+}
+
+.article-shell {
+  min-width: 0;
+}
+.meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.crumbs .sep { color: var(--text-faint); }
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+/* Folder File Strip */
+.folder-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.folder-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.folder-file:hover {
+  background: var(--bg-elev);
+  border-color: var(--border-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+.folder-file.current {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Typography inside rendered article */
+.doc h1 {
+  font-size: clamp(1.55rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 14px;
+}
+.doc h2 {
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 30px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 76px;
+}
+.doc h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 22px 0 8px;
+  scroll-margin-top: 76px;
+}
+.doc h4, .doc h5, .doc h6 {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 16px 0 6px;
+  scroll-margin-top: 76px;
+}
+.doc p { margin: 0 0 12px; color: var(--text); }
+.doc strong { color: var(--text); font-weight: 600; }
+.doc em { color: var(--text-muted); }
+.doc hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 26px 0;
+}
+.anchor {
+  opacity: 0;
+  color: var(--text-faint);
+  font-weight: 400;
+  font-size: 0.85em;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: opacity var(--transition);
+}
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
+
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--accent-hover);
+}
+
+/* Lists & interactive task checkboxes */
+.doc ul, .doc ol { margin: 0 0 14px; padding-left: 22px; }
+.doc li { margin-bottom: 6px; color: var(--text); }
+.doc li::marker { color: var(--accent); }
+.doc ul.task-list { list-style: none; padding-left: 4px; }
+.task-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item label:hover { background: var(--bg-elev); border-color: var(--border-strong); }
+.task-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-input);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.task-item input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 1.5px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.task-item input[type="checkbox"]:checked + span {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+/* Callouts */
+.callout {
+  margin: 14px 0 18px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.callout p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.8px;
+}
+thead th {
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(201, 166, 107, 0.04); }
+
+/* Code Cards */
+.code-card {
+  margin: 14px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.copy-btn {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.copy-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.copy-btn.copied {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.code-pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--text);
+  tab-size: 4;
+}
+.mermaid-note {
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tok-kw { color: var(--tok-kw); font-weight: 500; }
+.tok-str { color: var(--tok-str); }
+.tok-bi { color: var(--tok-bi); }
+.tok-num { color: var(--tok-num); }
+.tok-id { color: var(--tok-id); }
+.tok-cm { color: var(--tok-cm); font-style: italic; }
+
+/* Collapsible Show Answer Cards */
+details.answer-card {
+  margin: 12px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  overflow: hidden;
+  transition: border-color var(--transition);
+}
+details.answer-card[open] {
+  border-color: var(--accent-border);
+}
+details.answer-card > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition), color var(--transition);
+}
+details.answer-card > summary::-webkit-details-marker { display: none; }
+details.answer-card > summary:hover { color: var(--accent-hover); }
+details.answer-card > summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--accent);
+  line-height: 1;
+}
+details.answer-card[open] > summary::after { content: "\2212"; }
+details.answer-card[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.answer-body {
+  padding: 14px 16px 6px;
+}
+
+/* Raw Code Viewer Header */
+.raw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.btn-accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+/* Prev / Next Footer */
+.pager {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pager-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition);
+}
+.pager-card:hover {
+  background: var(--bg-elev);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.pager-card.next { text-align: right; }
+.pager-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
+.pager-title { font-size: 13.5px; font-weight: 500; color: var(--accent); word-break: break-word; }
+
+/* TOC Sidebar */
+.toc {
+  position: sticky;
+  top: 74px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+.toc-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin: 0 0 10px;
+}
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { margin-bottom: 5px; line-height: 1.35; }
+.toc li.lvl-3 { padding-left: 12px; }
+.toc a {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--accent); text-decoration: none; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; max-height: none; order: -1; }
+}
+@media (max-width: 600px) {
+  .layout { padding: 18px 14px 48px; }
+  .topbar-inner { padding: 8px 12px; }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager-card.next { text-align: left; }
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="nav-pill home" href="../study_tracker.html">&#8592; Tracker</a><a class="nav-pill" href="../README_START_HERE.html">Start Guide</a><nav class="day-strip" aria-label="Day switcher"><a class="nav-pill" href="../Day%201/START_HERE_TODAY.html">Day 1</a><a class="nav-pill" href="../Day%202/START_HERE_TODAY.html">Day 2</a><a class="nav-pill" href="../Day%203/START_HERE_TODAY.html">Day 3</a><a class="nav-pill" href="../Day%204/START_HERE_TODAY.html">Day 4</a><a class="nav-pill" href="../Day%205/START_HERE_TODAY.html">Day 5</a><a class="nav-pill py" href="../Day%206/START_HERE_TODAY.html">Day 6</a><a class="nav-pill py active" href="./START_HERE_TODAY.html">Day 7</a></nav><div class="topbar-right"><a class="nav-pill" href="./START_HERE_TODAY.md" target="_blank" rel="noopener">Raw File</a><button type="button" class="icon-btn" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle dark/light theme"><svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div></div></header>
+<div class="layout">
+  <main class="article-shell">
+    <div class="meta-bar">
+      <div class="crumbs"><a href="../study_tracker.html">Tracker</a><span class="sep">/</span><a href="./START_HERE_TODAY.html">Day 7</a><span class="sep">/</span><span>START_HERE_TODAY.md</span></div>
+      <span class="file-badge">Day 7/START_HERE_TODAY.md</span>
+    </div>
+    <div class="folder-strip" aria-label="Day 7 files"><a class="folder-file current" href="./START_HERE_TODAY.html">START_HERE_TODAY.md</a><a class="folder-file" href="./01_day7_programs_guide.html">01_day7_programs_guide.md</a><a class="folder-file" href="./02_day7_practice.py.html">02_day7_practice.py</a><a class="folder-file" href="./03_final_mock_exam_90min.html">03_final_mock_exam_90min.md</a></div>
+    <article class="doc">
+      <h1 id="day-7-start-here-today-python-final-mock-apply-50-hrs">Day 7 — Start Here Today (Python + Final Mock + Apply · <code class="inline-code">5.0 hrs</code>) <a class="anchor" href="#day-7-start-here-today-python-final-mock-apply-50-hrs" aria-label="Link to section">#</a></h1>
+<blockquote class="callout"><p><strong>Today's goal:</strong> Finish <strong>Lists, Dicts/Sets &amp; Functions/Recursion (<code class="inline-code">P24</code>–<code class="inline-code">P44</code>)</strong>, pass the <strong>90-min Final Integrated Mock Exam</strong>, check off the Apply-Ready gate, and <strong>submit your applications!</strong></p></blockquote>
+<h2 id="todays-checklist">Today's Checklist <a class="anchor" href="#todays-checklist" aria-label="Link to section">#</a></h2>
+<ul class="task-list"><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-0" /><span><strong>Block 7.1 (<code class="inline-code">1.50h</code>):</strong> Do <strong>Module 5 — Lists (<code class="inline-code">P24</code>–<code class="inline-code">P36</code>)</strong> in <a href="./01_day7_programs_guide.html"><code class="inline-code">01_day7_programs_guide.md</code></a> (no <code class="inline-code">sum()</code>, <code class="inline-code">.sort()</code>, or <code class="inline-code">len()</code> in manual solutions!)</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-1" /><span><strong>Block 7.2 (<code class="inline-code">0.75h</code>):</strong> Do <strong>Module 6 — Dicts &amp; Sets (<code class="inline-code">P37</code>–<code class="inline-code">P39</code>)</strong> — explain $O(n)$ hash lookup vs nested loops</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-2" /><span><strong>Block 7.3 (<code class="inline-code">0.75h</code>):</strong> Do <strong>Module 7 — Functions &amp; Recursion (<code class="inline-code">P40</code>–<code class="inline-code">P44</code>)</strong>, then run: <code class="inline-code">bash python3 &quot;02_day7_practice.py&quot; </code></span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-3" /><span><strong>Block 7.4 (<code class="inline-code">1.50h</code>):</strong> Take <a href="./03_final_mock_exam_90min.html"><code class="inline-code">03_final_mock_exam_90min.md</code></a> (<strong>60m SQL · 20m Python · 10m review</strong>)</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-4" /><span><strong>Block 7.5 (<code class="inline-code">0.50h</code>):</strong> Complete the <strong>Apply-Ready Checklist</strong> below, tick Day 7 in <a href="../study_tracker.html"><code class="inline-code">../study_tracker.html</code></a>, and <strong>submit applications!</strong></span></label></li></ul>
+<hr />
+<h2 id="todays-files-open-in-order">Today's Files (Open in Order) <a class="anchor" href="#todays-files-open-in-order" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">#</th><th style="text-align:left">File</th><th style="text-align:right">Time</th><th style="text-align:left">What It's For</th></tr></thead><tbody><tr><td style="text-align:right">1</td><td style="text-align:left"><a href="./01_day7_programs_guide.html"><code class="inline-code">01_day7_programs_guide.md</code></a></td><td style="text-align:right"><code class="inline-code">3.00h</code></td><td style="text-align:left"><code class="inline-code">P24</code>–<code class="inline-code">P44</code> prompts with collapsible <strong>Show Answer</strong> blocks</td></tr><tr><td style="text-align:right">2</td><td style="text-align:left"><a href="./02_day7_practice.py.html"><code class="inline-code">02_day7_practice.py</code></a></td><td style="text-align:right">Verify as you go</td><td style="text-align:left">Standalone runnable script (<code class="inline-code">P24</code>–<code class="inline-code">P44</code> only) + assertions</td></tr><tr><td style="text-align:right">3</td><td style="text-align:left"><a href="./03_final_mock_exam_90min.html"><code class="inline-code">03_final_mock_exam_90min.md</code></a></td><td style="text-align:right"><code class="inline-code">1.50h</code></td><td style="text-align:left">Timed 90-min SQL + Python final mock + collapsible answer key</td></tr></tbody></table></div>
+<hr />
+<h2 id="apply-ready-checklist-day-7-gate">Apply-Ready Checklist (Day 7 Gate) <a class="anchor" href="#apply-ready-checklist-day-7-gate" aria-label="Link to section">#</a></h2>
+<ul class="task-list"><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-5" /><span><strong>MySQL Schema:</strong> Can sketch core PK→FK links across the 14 user-named + 11 companion tables from memory.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-6" /><span><strong>Core 6 (<code class="inline-code">Q01</code>–<code class="inline-code">Q06</code>):</strong> All 6 pass cold inside <strong>30 minutes</strong>, including multi-method <code class="inline-code">Q01</code>/<code class="inline-code">Q04</code>, <code class="inline-code">NOT IN</code> NULL trap (<code class="inline-code">Q05</code>), and all 3 <code class="inline-code">Q06</code> nuances.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-7" /><span><strong>25-Table Multi-Join (<code class="inline-code">Q07</code>–<code class="inline-code">Q24</code>):</strong> Output grains verified, relational division (<code class="inline-code">Q24</code>) understood.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-8" /><span><strong>Windows &amp; Comparisons (<code class="inline-code">Q25</code>–<code class="inline-code">Q32</code>):</strong> Comfortable with <code class="inline-code">ROW_NUMBER</code>/<code class="inline-code">RANK</code>/<code class="inline-code">DENSE_RANK</code>, <code class="inline-code">LAG</code>/<code class="inline-code">LEAD</code>, running totals, date gaps, and YoY anti-join (<code class="inline-code">Q31</code>).</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-9" /><span><strong>MySQL Theory (Section D):</strong> Can explain execution order, <code class="inline-code">WHERE</code> vs <code class="inline-code">HAVING</code>, <code class="inline-code">DELETE</code>/<code class="inline-code">TRUNCATE</code>/<code class="inline-code">DROP</code>, <code class="inline-code">UNION</code>/<code class="inline-code">UNION ALL</code>, <code class="inline-code">CHAR</code>/<code class="inline-code">VARCHAR</code>, leftmost index prefix, <code class="inline-code">EXPLAIN</code>, 1NF–3NF, and ACID.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-10" /><span><strong>All 44 Python Programs (<code class="inline-code">P01</code>–<code class="inline-code">P44</code>):</strong> <code class="inline-code">Day 6/03_day6_practice.py</code>, <code class="inline-code">Day 7/02_day7_practice.py</code>, and root <code class="inline-code">../python_44_programs.py</code> all exit with code <strong>0</strong>.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-11" /><span><strong>9 Python Priority Items (<code class="inline-code">*</code>):</strong> <code class="inline-code">P02</code>, <code class="inline-code">P07</code>, <code class="inline-code">P09</code>, <code class="inline-code">P10</code>, <code class="inline-code">P11</code>, <code class="inline-code">P13</code>, <code class="inline-code">P15</code>, <code class="inline-code">P25</code>, <code class="inline-code">P31</code> written cleanly <strong>without shortcuts</strong> from a blank editor.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-12" /><span><strong>Final Mock Completed:</strong> 90-min integrated mock graded &amp; remaining mistakes logged in Error Notebook.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-day_7_start_here_today_md-13" /><span><strong>Applications Submitted:</strong> Resume SQL/Python keywords match what you practiced; applications sent!</span></label></li></ul>
+<hr />
+<h2 id="days-810-maintenance-reminder-until-interview-day">Days 8–10+ Maintenance Reminder (Until Interview Day) <a class="anchor" href="#days-810-maintenance-reminder-until-interview-day" aria-label="Link to section">#</a></h2>
+<ol><li><strong>Stay sharp at <code class="inline-code">1.5–1.75 hrs/day</code>:</strong> Rotate Day 8 (SQL Sharpness · <code class="inline-code">1.75h</code>), Day 9 (Python + SQL Drills · <code class="inline-code">1.75h</code>), and Day 10 (Timed Mini-Mock · <code class="inline-code">1.50h</code>).</li><li><strong>Track every rep:</strong> Switch to the <strong><code class="inline-code">Days 8–10</code></strong> and <strong><code class="inline-code">Error Notebook</code></strong> tabs in <a href="../study_tracker.html"><code class="inline-code">../study_tracker.html</code></a>.</li><li><strong>Rule of thumb:</strong> Re-drill only what made you hesitate — keep your Core 6 + 9 Python <code class="inline-code">*</code> items automatic.</li></ol>
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-card prev" href="../Day%206/03_day6_practice.py.html"><span class="pager-label">&#8592; Back to Day 6</span><span class="pager-title">03_day6_practice.py</span></a><a class="pager-card next" href="./01_day7_programs_guide.html"><span class="pager-label">Next in Day 7 &#8594;</span><span class="pager-title">01_day7_programs_guide.md</span></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="lvl-2"><a href="#todays-checklist">Today&#x27;s Checklist</a></li><li class="lvl-2"><a href="#todays-files-open-in-order">Today&#x27;s Files (Open in Order)</a></li><li class="lvl-2"><a href="#apply-ready-checklist-day-7-gate">Apply-Ready Checklist (Day 7 Gate)</a></li><li class="lvl-2"><a href="#days-810-maintenance-reminder-until-interview-day">Days 8–10+ Maintenance Reminder (Until Interview Day)</a></li></ul></aside>
+</div>
+<script>
+(() => {
+  const TRACKER_KEY = "mysql_python_sprint_tracker_v1";
+  const DOC_CHECK_KEY = "mysql_python_doc_checks_v1";
+
+  function readTheme() {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.theme === "light" || parsed.theme === "dark")) return parsed.theme;
+      }
+    } catch (_) {}
+    return "dark";
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    const sun = document.getElementById("themeIconSun");
+    const moon = document.getElementById("themeIconMoon");
+    if (sun && moon) {
+      sun.style.display = t === "dark" ? "none" : "block";
+      moon.style.display = t === "dark" ? "block" : "none";
+    }
+  }
+
+  function saveTheme(t) {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.theme = t;
+      localStorage.setItem(TRACKER_KEY, JSON.stringify(parsed));
+    } catch (_) {}
+  }
+
+  applyTheme(readTheme());
+
+  const toggleBtn = document.getElementById("themeToggle");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      saveTheme(next);
+    });
+  }
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".code-card");
+      const codeEl = card ? card.querySelector("pre code") : null;
+      if (!codeEl) return;
+      const text = codeEl.textContent || "";
+      const done = () => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove("copied");
+        }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  // Interactive doc checklist persistence
+  let checks = {};
+  try {
+    const raw = localStorage.getItem(DOC_CHECK_KEY);
+    checks = raw ? JSON.parse(raw) : {};
+  } catch (_) {}
+
+  document.querySelectorAll(".doc-check").forEach((inp) => {
+    const id = inp.getAttribute("data-check-id");
+    if (id && Object.prototype.hasOwnProperty.call(checks, id)) {
+      inp.checked = !!checks[id];
+    }
+    inp.addEventListener("change", () => {
+      if (!id) return;
+      checks[id] = inp.checked;
+      try { localStorage.setItem(DOC_CHECK_KEY, JSON.stringify(checks)); } catch (_) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>

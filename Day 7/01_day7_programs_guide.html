@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Day 7 Programs Guide — Modules 5–7 (P24–P44) — MySQL &amp; Python Prep</title>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition: 0.18s ease;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-card: #15120E;
+  --bg-elev: #252019;
+  --bg-input: #100E0B;
+  --border: #3A3024;
+  --border-strong: #59452B;
+  --text: #E8DDC8;
+  --text-muted: #A69B89;
+  --text-faint: #82796B;
+  --accent: #C9A66B;
+  --accent-hover: #DEC18D;
+  --accent-soft: rgba(201, 166, 107, 0.12);
+  --accent-border: rgba(201, 166, 107, 0.36);
+  --accent-ink: #100E0B;
+  --selection-bg: #59452B;
+  --header-bg: rgba(0, 0, 0, 0.90);
+  --python: #9CA986;
+  --python-soft: rgba(156, 169, 134, 0.12);
+  --python-border: rgba(156, 169, 134, 0.34);
+  --amber: #D1A054;
+  --tok-kw: #C9A66B;
+  --tok-str: #9CA986;
+  --tok-bi: #DEC18D;
+  --tok-num: #D1A054;
+  --tok-id: #E8DDC8;
+  --tok-cm: #82796B;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F1E7;
+  --bg-card: #FCF9F2;
+  --bg-elev: #EFE8D9;
+  --bg-input: #F3ECE0;
+  --border: #D9CEBA;
+  --border-strong: #C2B094;
+  --text: #1B1611;
+  --text-muted: #5C5246;
+  --text-faint: #786B5B;
+  --accent: #8E6A30;
+  --accent-hover: #735422;
+  --accent-soft: rgba(142, 106, 48, 0.10);
+  --accent-border: rgba(142, 106, 48, 0.30);
+  --accent-ink: #FCF9F2;
+  --selection-bg: rgba(142, 106, 48, 0.24);
+  --header-bg: rgba(246, 241, 231, 0.92);
+  --python: #536243;
+  --python-soft: rgba(83, 98, 67, 0.10);
+  --python-border: rgba(83, 98, 67, 0.30);
+  --amber: #9E6822;
+  --tok-kw: #8E6A30;
+  --tok-str: #536243;
+  --tok-bi: #735422;
+  --tok-num: #9E6822;
+  --tok-id: #1B1611;
+  --tok-cm: #786B5B;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+::selection { background: var(--selection-bg); color: var(--text); }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--border-strong) var(--bg);
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+a { color: var(--accent); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sticky Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.nav-pill:hover {
+  background: var(--bg-elev);
+  color: var(--text);
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+.nav-pill.home {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.nav-pill.home:hover {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.nav-pill.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.nav-pill.py.active {
+  background: var(--python);
+  color: var(--accent-ink);
+  border-color: var(--python);
+}
+.day-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 180px;
+}
+.day-strip::-webkit-scrollbar { display: none; }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.icon-btn:hover { background: var(--bg-elev); border-color: var(--accent-border); }
+
+/* Main Layout */
+.layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 20px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 28px;
+  align-items: start;
+}
+.layout.no-toc {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 960px;
+}
+
+.article-shell {
+  min-width: 0;
+}
+.meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.crumbs .sep { color: var(--text-faint); }
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+/* Folder File Strip */
+.folder-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.folder-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.folder-file:hover {
+  background: var(--bg-elev);
+  border-color: var(--border-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+.folder-file.current {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Typography inside rendered article */
+.doc h1 {
+  font-size: clamp(1.55rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 14px;
+}
+.doc h2 {
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 30px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 76px;
+}
+.doc h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 22px 0 8px;
+  scroll-margin-top: 76px;
+}
+.doc h4, .doc h5, .doc h6 {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 16px 0 6px;
+  scroll-margin-top: 76px;
+}
+.doc p { margin: 0 0 12px; color: var(--text); }
+.doc strong { color: var(--text); font-weight: 600; }
+.doc em { color: var(--text-muted); }
+.doc hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 26px 0;
+}
+.anchor {
+  opacity: 0;
+  color: var(--text-faint);
+  font-weight: 400;
+  font-size: 0.85em;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: opacity var(--transition);
+}
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
+
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--accent-hover);
+}
+
+/* Lists & interactive task checkboxes */
+.doc ul, .doc ol { margin: 0 0 14px; padding-left: 22px; }
+.doc li { margin-bottom: 6px; color: var(--text); }
+.doc li::marker { color: var(--accent); }
+.doc ul.task-list { list-style: none; padding-left: 4px; }
+.task-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item label:hover { background: var(--bg-elev); border-color: var(--border-strong); }
+.task-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-input);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.task-item input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 1.5px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.task-item input[type="checkbox"]:checked + span {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+/* Callouts */
+.callout {
+  margin: 14px 0 18px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.callout p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.8px;
+}
+thead th {
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(201, 166, 107, 0.04); }
+
+/* Code Cards */
+.code-card {
+  margin: 14px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.copy-btn {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.copy-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.copy-btn.copied {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.code-pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--text);
+  tab-size: 4;
+}
+.mermaid-note {
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tok-kw { color: var(--tok-kw); font-weight: 500; }
+.tok-str { color: var(--tok-str); }
+.tok-bi { color: var(--tok-bi); }
+.tok-num { color: var(--tok-num); }
+.tok-id { color: var(--tok-id); }
+.tok-cm { color: var(--tok-cm); font-style: italic; }
+
+/* Collapsible Show Answer Cards */
+details.answer-card {
+  margin: 12px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  overflow: hidden;
+  transition: border-color var(--transition);
+}
+details.answer-card[open] {
+  border-color: var(--accent-border);
+}
+details.answer-card > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition), color var(--transition);
+}
+details.answer-card > summary::-webkit-details-marker { display: none; }
+details.answer-card > summary:hover { color: var(--accent-hover); }
+details.answer-card > summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--accent);
+  line-height: 1;
+}
+details.answer-card[open] > summary::after { content: "\2212"; }
+details.answer-card[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.answer-body {
+  padding: 14px 16px 6px;
+}
+
+/* Raw Code Viewer Header */
+.raw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.btn-accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+/* Prev / Next Footer */
+.pager {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pager-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition);
+}
+.pager-card:hover {
+  background: var(--bg-elev);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.pager-card.next { text-align: right; }
+.pager-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
+.pager-title { font-size: 13.5px; font-weight: 500; color: var(--accent); word-break: break-word; }
+
+/* TOC Sidebar */
+.toc {
+  position: sticky;
+  top: 74px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+.toc-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin: 0 0 10px;
+}
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { margin-bottom: 5px; line-height: 1.35; }
+.toc li.lvl-3 { padding-left: 12px; }
+.toc a {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--accent); text-decoration: none; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; max-height: none; order: -1; }
+}
+@media (max-width: 600px) {
+  .layout { padding: 18px 14px 48px; }
+  .topbar-inner { padding: 8px 12px; }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager-card.next { text-align: left; }
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="nav-pill home" href="../study_tracker.html">&#8592; Tracker</a><a class="nav-pill" href="../README_START_HERE.html">Start Guide</a><nav class="day-strip" aria-label="Day switcher"><a class="nav-pill" href="../Day%201/START_HERE_TODAY.html">Day 1</a><a class="nav-pill" href="../Day%202/START_HERE_TODAY.html">Day 2</a><a class="nav-pill" href="../Day%203/START_HERE_TODAY.html">Day 3</a><a class="nav-pill" href="../Day%204/START_HERE_TODAY.html">Day 4</a><a class="nav-pill" href="../Day%205/START_HERE_TODAY.html">Day 5</a><a class="nav-pill py" href="../Day%206/START_HERE_TODAY.html">Day 6</a><a class="nav-pill py active" href="./START_HERE_TODAY.html">Day 7</a></nav><div class="topbar-right"><a class="nav-pill" href="./01_day7_programs_guide.md" target="_blank" rel="noopener">Raw File</a><button type="button" class="icon-btn" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle dark/light theme"><svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div></div></header>
+<div class="layout">
+  <main class="article-shell">
+    <div class="meta-bar">
+      <div class="crumbs"><a href="../study_tracker.html">Tracker</a><span class="sep">/</span><a href="./START_HERE_TODAY.html">Day 7</a><span class="sep">/</span><span>01_day7_programs_guide.md</span></div>
+      <span class="file-badge">Day 7/01_day7_programs_guide.md</span>
+    </div>
+    <div class="folder-strip" aria-label="Day 7 files"><a class="folder-file" href="./START_HERE_TODAY.html">START_HERE_TODAY.md</a><a class="folder-file current" href="./01_day7_programs_guide.html">01_day7_programs_guide.md</a><a class="folder-file" href="./02_day7_practice.py.html">02_day7_practice.py</a><a class="folder-file" href="./03_final_mock_exam_90min.html">03_final_mock_exam_90min.md</a></div>
+    <article class="doc">
+      <h1 id="day-7-programs-guide-modules-57-p24p44">Day 7 Programs Guide — Modules 5–7 (<code class="inline-code">P24</code>–<code class="inline-code">P44</code>) <a class="anchor" href="#day-7-programs-guide-modules-57-p24p44" aria-label="Link to section">#</a></h1>
+<blockquote class="callout"><p><strong>How to use (Read → Hide → Write):</strong> Read the problem prompt and Sample I/O, code it yourself first (no forbidden shortcuts!), <strong>then</strong> click <strong>Show Answer</strong> to compare manual interview logic vs Pythonic shortcut. <strong>Verify locally:</strong> <code class="inline-code">python3 &quot;02_day7_practice.py&quot;</code></p></blockquote>
+<hr />
+<h2 id="module-5-lists-p24p36">Module 5 — Lists (<code class="inline-code">P24</code>–<code class="inline-code">P36</code>) <a class="anchor" href="#module-5-lists-p24p36" aria-label="Link to section">#</a></h2>
+<h3 id="p24-length-of-a-list-without-len">P24 — Length of a List (Without <code class="inline-code">len()</code>) <a class="anchor" href="#p24-length-of-a-list-without-len" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B3 #7</code></li><li><strong>Prompt:</strong> Count elements in a list without calling <code class="inline-code">len()</code>.</li><li><strong>Sample I/O:</strong> <code class="inline-code">[10, 20, 30, 40] -&gt; 4</code> | <code class="inline-code">[] -&gt; 0</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p24_list_length_manual(items):
+    count = <span class="tok-num">0</span>
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> items:
+        count += <span class="tok-num">1</span>
+    <span class="tok-kw">return</span> count</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p24_list_length_pythonic(items):
+    <span class="tok-kw">return</span> <span class="tok-bi">len</span>(items)</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ manual ($O(1)$ Pythonic <code class="inline-code">len()</code>) | Space $O(1)$</li><li><strong>Edge-case note:</strong> Works on empty lists and nested lists (counts top-level elements only).</li></ul></div></details>
+<h3 id="p25-sum-without-sum-multiply-all-elements">P25 — Sum Without <code class="inline-code">sum()</code> <code class="inline-code">*</code> &amp; Multiply All Elements <a class="anchor" href="#p25-sum-without-sum-multiply-all-elements" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">Priority</code>, <code class="inline-code">B3 #5</code>, <code class="inline-code">B3 #11</code></li><li><strong>Prompt:</strong> Return <code class="inline-code">(sum_of_elements, product_of_elements)</code> without calling <code class="inline-code">sum()</code> or <code class="inline-code">math.prod()</code>.</li><li><strong>Sample I/O:</strong> <code class="inline-code">[2, 3, 4] -&gt; (9, 24)</code> | <code class="inline-code">[-2, 3, 0, 5] -&gt; (6, 0)</code> | <code class="inline-code">[] -&gt; (0, 1)</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p25_sum_and_product_manual(nums):
+    total_sum = <span class="tok-num">0</span>
+    total_prod = <span class="tok-num">1</span>
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
+        total_sum += x
+        total_prod *= x
+    <span class="tok-kw">return</span> total_sum, total_prod</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">import</span> math
+<span class="tok-kw">def</span> p25_sum_and_product_pythonic(nums):
+    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(nums), math.prod(nums)</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ | Space $O(1)$</li><li><strong>Edge-case note:</strong> Initialize <code class="inline-code">total_sum = 0</code> and <strong><code class="inline-code">total_prod = 1</code></strong> (initializing product to <code class="inline-code">0</code> makes every answer <code class="inline-code">0</code>!).</li></ul></div></details>
+<h3 id="p26-average-of-list-elements">P26 — Average of List Elements <a class="anchor" href="#p26-average-of-list-elements" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B1 #18</code></li><li><strong>Prompt:</strong> Compute the arithmetic mean without <code class="inline-code">sum()</code> or <code class="inline-code">len()</code> (return <code class="inline-code">None</code> if empty).</li><li><strong>Sample I/O:</strong> <code class="inline-code">[-4, 0, 4, 8] -&gt; 2.0</code> | <code class="inline-code">[] -&gt; None</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p26_average_manual(nums):
+    total = <span class="tok-num">0</span>
+    count = <span class="tok-num">0</span>
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
+        total += x
+        count += <span class="tok-num">1</span>
+    <span class="tok-kw">if</span> count == <span class="tok-num">0</span>:
+        <span class="tok-kw">return</span> <span class="tok-kw">None</span>
+    <span class="tok-kw">return</span> total / count</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p26_average_pythonic(nums):
+    <span class="tok-kw">return</span> (<span class="tok-bi">sum</span>(nums) / <span class="tok-bi">len</span>(nums)) <span class="tok-kw">if</span> nums <span class="tok-kw">else</span> <span class="tok-kw">None</span></code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ | Space $O(1)$</li><li><strong>Edge-case note:</strong> Always guard <code class="inline-code">count == 0</code> to prevent <code class="inline-code">ZeroDivisionError</code>.</li></ul></div></details>
+<h3 id="p27-minimum-maximum-in-a-list">P27 — Minimum &amp; Maximum in a List <a class="anchor" href="#p27-minimum-maximum-in-a-list" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B1 #17</code>, <code class="inline-code">B2 List #6</code>, <code class="inline-code">B3 #6</code>, <code class="inline-code">B3 #12</code></li><li><strong>Prompt:</strong> Find <code class="inline-code">(minimum, maximum)</code> in one pass without <code class="inline-code">min()</code> or <code class="inline-code">max()</code>.</li><li><strong>Sample I/O:</strong> <code class="inline-code">[-3, 7, -10, 7, 0] -&gt; (-10, 7)</code> | <code class="inline-code">[42] -&gt; (42, 42)</code> | <code class="inline-code">[] -&gt; None</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p27_min_and_max_manual(nums):
+    <span class="tok-kw">if</span> p24_list_length_manual(nums) == <span class="tok-num">0</span>:
+        <span class="tok-kw">return</span> <span class="tok-kw">None</span>
+    lo = nums[<span class="tok-num">0</span>]
+    hi = nums[<span class="tok-num">0</span>]
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
+        <span class="tok-kw">if</span> x &lt; lo:
+            lo = x
+        <span class="tok-kw">if</span> x &gt; hi:
+            hi = x
+    <span class="tok-kw">return</span> lo, hi</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p27_min_and_max_pythonic(nums):
+    <span class="tok-kw">return</span> (<span class="tok-bi">min</span>(nums), <span class="tok-bi">max</span>(nums)) <span class="tok-kw">if</span> nums <span class="tok-kw">else</span> <span class="tok-kw">None</span></code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ | Space $O(1)$</li><li><strong>Edge-case note:</strong> Never initialize <code class="inline-code">hi = 0</code> or <code class="inline-code">lo = 9999</code> — initialize both to <code class="inline-code">nums[0]</code> so all-negative or huge lists work properly.</li></ul></div></details>
+<h3 id="p28-second-largest-element-distinct">P28 — Second Largest Element (Distinct) <a class="anchor" href="#p28-second-largest-element-distinct" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B1 #17</code></li><li><strong>Prompt:</strong> Return the second largest <strong>distinct</strong> element in one pass (or <code class="inline-code">None</code> if fewer than 2 distinct values).</li><li><strong>Sample I/O:</strong> <code class="inline-code">[10, 10, 5] -&gt; 5</code> | <code class="inline-code">[5, 5, 5] -&gt; None</code> | <code class="inline-code">[-10, -2, -5] -&gt; -5</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p28_second_largest_manual(nums):
+    largest = <span class="tok-kw">None</span>
+    second = <span class="tok-kw">None</span>
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
+        <span class="tok-kw">if</span> largest <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">or</span> x &gt; largest:
+            <span class="tok-kw">if</span> largest <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span> <span class="tok-kw">and</span> x != largest:
+                second = largest
+            largest = x
+        <span class="tok-kw">elif</span> x != largest <span class="tok-kw">and</span> (second <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">or</span> x &gt; second):
+            second = x
+    <span class="tok-kw">return</span> second</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p28_second_largest_pythonic(nums):
+    unique_sorted = <span class="tok-bi">sorted</span>(<span class="tok-bi">set</span>(nums), reverse=<span class="tok-kw">True</span>)
+    <span class="tok-kw">return</span> unique_sorted[<span class="tok-num">1</span>] <span class="tok-kw">if</span> <span class="tok-bi">len</span>(unique_sorted) &gt;= <span class="tok-num">2</span> <span class="tok-kw">else</span> <span class="tok-kw">None</span></code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ manual vs $O(n \log n)$ sorted | Space $O(1)$ manual</li><li><strong>Edge-case note:</strong> Interviewers test duplicates (<code class="inline-code">[10, 10, 5]</code>), all-equal (<code class="inline-code">[5, 5, 5]</code>), and negatives (<code class="inline-code">[-10, -2, -5]</code>). Using <code class="inline-code">None</code> instead of <code class="inline-code">0</code> nails all three!</li></ul></div></details>
+<h3 id="p29-swap-first-last-elements">P29 — Swap First &amp; Last Elements <a class="anchor" href="#p29-swap-first-last-elements" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B3 #8</code></li><li><strong>Prompt:</strong> Swap the first and last items of a list without mutating the caller's list.</li><li><strong>Sample I/O:</strong> <code class="inline-code">[10, 20, 30, 40] -&gt; [40, 20, 30, 10]</code> | <code class="inline-code">[9] -&gt; [9]</code> | <code class="inline-code">[] -&gt; []</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p29_swap_first_last_manual(items):
+    out = []
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> items:
+        out.append(x)
+    n = p24_list_length_manual(out)
+    <span class="tok-kw">if</span> n &gt;= <span class="tok-num">2</span>:
+        temp = out[<span class="tok-num">0</span>]
+        out[<span class="tok-num">0</span>] = out[n - <span class="tok-num">1</span>]
+        out[n - <span class="tok-num">1</span>] = temp
+    <span class="tok-kw">return</span> out</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p29_swap_first_last_pythonic(items):
+    out = <span class="tok-bi">list</span>(items)
+    <span class="tok-kw">if</span> <span class="tok-bi">len</span>(out) &gt;= <span class="tok-num">2</span>:
+        out[<span class="tok-num">0</span>], out[-<span class="tok-num">1</span>] = out[-<span class="tok-num">1</span>], out[<span class="tok-num">0</span>]
+    <span class="tok-kw">return</span> out</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ copy ($O(1)$ in-place) | Space $O(n)$ copy</li><li><strong>Edge-case note:</strong> Guard <code class="inline-code">n &gt;= 2</code> so empty lists don't raise <code class="inline-code">IndexError</code>.</li></ul></div></details>
+<h3 id="p30-reverse-a-list">P30 — Reverse a List <a class="anchor" href="#p30-reverse-a-list" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B2 List #7</code>, <code class="inline-code">B3 #9</code></li><li><strong>Prompt:</strong> Reverse a list using two pointers (no <code class="inline-code">[::-1]</code>, <code class="inline-code">.reverse()</code>, or <code class="inline-code">reversed()</code>).</li><li><strong>Sample I/O:</strong> <code class="inline-code">[1, 2, 3, 4] -&gt; [4, 3, 2, 1]</code> | <code class="inline-code">[] -&gt; []</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p30_reverse_list_manual(items):
+    out = []
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> items:
+        out.append(x)
+    left, right = <span class="tok-num">0</span>, p24_list_length_manual(out) - <span class="tok-num">1</span>
+    <span class="tok-kw">while</span> left &lt; right:
+        out[left], out[right] = out[right], out[left]
+        left += <span class="tok-num">1</span>
+        right -= <span class="tok-num">1</span>
+    <span class="tok-kw">return</span> out</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p30_reverse_list_pythonic(items):
+    <span class="tok-kw">return</span> <span class="tok-bi">list</span>(items)[::-<span class="tok-num">1</span>]</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ | Space $O(n)$ copy ($O(1)$ in-place)</li><li><strong>Edge-case note:</strong> Remember <code class="inline-code">lst.reverse()</code> mutates in place and returns <code class="inline-code">None</code>!</li></ul></div></details>
+<h3 id="p31-sort-ascending-descending">P31 — Sort Ascending &amp; Descending <code class="inline-code">*</code> <a class="anchor" href="#p31-sort-ascending-descending" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">Priority</code>, <code class="inline-code">B2 List #1</code></li><li><strong>Prompt:</strong> Return <code class="inline-code">(ascending_list, descending_list)</code> without <code class="inline-code">.sort()</code> or <code class="inline-code">sorted()</code>.</li><li><strong>Sample I/O:</strong> <code class="inline-code">[3, -1, 4, 1, 5, -9, 2] -&gt; ([-9, -1, 1, 2, 3, 4, 5], [5, 4, 3, 2, 1, -1, -9])</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic (Bubble Sort with early exit):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p31_sort_asc_desc_manual(nums):
+    asc = []
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
+        asc.append(x)
+    n = p24_list_length_manual(asc)
+    <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n):
+        swapped = <span class="tok-kw">False</span>
+        <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">0</span>, n - i - <span class="tok-num">1</span>):
+            <span class="tok-kw">if</span> asc[j] &gt; asc[j + <span class="tok-num">1</span>]:
+                asc[j], asc[j + <span class="tok-num">1</span>] = asc[j + <span class="tok-num">1</span>], asc[j]
+                swapped = <span class="tok-kw">True</span>
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> swapped:
+            <span class="tok-kw">break</span>
+    desc = p30_reverse_list_manual(asc)
+    <span class="tok-kw">return</span> asc, desc</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p31_sort_asc_desc_pythonic(nums):
+    <span class="tok-kw">return</span> <span class="tok-bi">sorted</span>(nums), <span class="tok-bi">sorted</span>(nums, reverse=<span class="tok-kw">True</span>)</code></pre></div>
+<ul><li><strong>Complexity:</strong> Bubble sort: $O(n^2)$ worst / $O(n)$ already sorted (early exit). Python Timsort: $O(n \log n)$ worst / $O(n)$ best.</li><li><strong>Edge-case note:</strong> Reusing <code class="inline-code">p30_reverse_list_manual(asc)</code> avoids a second $O(n^2)$ sort. Mention Merge Sort ($O(n \log n)$) as the scalable manual alternative.</li></ul></div></details>
+<h3 id="p32-merge-two-lists">P32 — Merge Two Lists <a class="anchor" href="#p32-merge-two-lists" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B2 List #2</code></li><li><strong>Prompt:</strong> Combine two lists into one new list preserving order without <code class="inline-code">+</code> or <code class="inline-code">.extend()</code>.</li><li><strong>Sample I/O:</strong> <code class="inline-code">([1, 2], [3, 4, 5]) -&gt; [1, 2, 3, 4, 5]</code> | <code class="inline-code">([], [1]) -&gt; [1]</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p32_merge_two_lists_manual(list_a, list_b):
+    merged = []
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> list_a:
+        merged.append(x)
+    <span class="tok-kw">for</span> y <span class="tok-kw">in</span> list_b:
+        merged.append(y)
+    <span class="tok-kw">return</span> merged</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p32_merge_two_lists_pythonic(list_a, list_b):
+    <span class="tok-kw">return</span> [*list_a, *list_b]</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n + m)$ | Space $O(n + m)$</li><li><strong>Edge-case note:</strong> Non-mutating — neither <code class="inline-code">list_a</code> nor <code class="inline-code">list_b</code> is modified.</li></ul></div></details>
+<h3 id="p33-count-even-odd-numbers">P33 — Count Even &amp; Odd Numbers <a class="anchor" href="#p33-count-even-odd-numbers" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B2 List #5</code> <em>(note: handwritten "string" typo on original sheet)</em></li><li><strong>Prompt:</strong> Return <code class="inline-code">(even_count, odd_count)</code> for a list of integers.</li><li><strong>Sample I/O:</strong> <code class="inline-code">[-4, -3, 0, 1, 2, 7] -&gt; (3, 3)</code> | <code class="inline-code">[] -&gt; (0, 0)</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p33_count_even_odd_manual(nums):
+    even = <span class="tok-num">0</span>
+    odd = <span class="tok-num">0</span>
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
+        <span class="tok-kw">if</span> x % <span class="tok-num">2</span> == <span class="tok-num">0</span>:
+            even += <span class="tok-num">1</span>
+        <span class="tok-kw">else</span>:
+            odd += <span class="tok-num">1</span>
+    <span class="tok-kw">return</span> even, odd</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p33_count_even_odd_pythonic(nums):
+    even = <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums <span class="tok-kw">if</span> x % <span class="tok-num">2</span> == <span class="tok-num">0</span>)
+    <span class="tok-kw">return</span> even, <span class="tok-bi">len</span>(nums) - even</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ | Space $O(1)$</li><li><strong>Edge-case note:</strong> <code class="inline-code">0</code> is <strong>even</strong> (<code class="inline-code">0 % 2 == 0</code>). Always test <code class="inline-code">x % 2 == 0</code> (not <code class="inline-code">== 1</code>), which stays safe for negatives across languages.</li></ul></div></details>
+<h3 id="p34-count-occurrences-in-a-list">P34 — Count Occurrences in a List <a class="anchor" href="#p34-count-occurrences-in-a-list" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B3 #10</code></li><li><strong>Prompt:</strong> Count how many times <code class="inline-code">target</code> appears in <code class="inline-code">items</code> without <code class="inline-code">.count()</code>.</li><li><strong>Sample I/O:</strong> <code class="inline-code">([1, 2, 1, 3, 1], 1) -&gt; 3</code> | <code class="inline-code">([1, 2], 9) -&gt; 0</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p34_count_occurrences_manual(items, target):
+    count = <span class="tok-num">0</span>
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> items:
+        <span class="tok-kw">if</span> x == target:
+            count += <span class="tok-num">1</span>
+    <span class="tok-kw">return</span> count</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p34_count_occurrences_pythonic(items, target):
+    <span class="tok-kw">return</span> <span class="tok-bi">list</span>(items).count(target)</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ | Space $O(1)$</li><li><strong>Edge-case note:</strong> Missing target safely returns <code class="inline-code">0</code>. Note Python quirk: <code class="inline-code">True == 1</code> and <code class="inline-code">False == 0</code>!</li></ul></div></details>
+<h3 id="p35-find-the-missing-number-1n">P35 — Find the Missing Number (<code class="inline-code">1..n</code>) <a class="anchor" href="#p35-find-the-missing-number-1n" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B2 List #4</code> <em>(note: handwritten "string" typo on original sheet)</em></li><li><strong>Prompt:</strong> Given distinct integers from <code class="inline-code">1..n</code> with exactly one missing, find the missing integer.</li><li><strong>Sample I/O:</strong> <code class="inline-code">[1, 2, 4, 5] -&gt; 3</code> | <code class="inline-code">[2, 3, 4] -&gt; 1</code> | <code class="inline-code">([1, 2, 3], n=4) -&gt; 4</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic (Gauss sum formula):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p35_missing_number_manual(nums, n=<span class="tok-kw">None</span>):
+    count = p24_list_length_manual(nums)
+    expected_n = (count + <span class="tok-num">1</span>) <span class="tok-kw">if</span> n <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">else</span> n
+    expected_sum = expected_n * (expected_n + <span class="tok-num">1</span>) // <span class="tok-num">2</span>
+    actual_sum = <span class="tok-num">0</span>
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> nums:
+        actual_sum += x
+    <span class="tok-kw">return</span> expected_sum - actual_sum</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p35_missing_number_pythonic(nums, n=<span class="tok-kw">None</span>):
+    expected_n = (<span class="tok-bi">len</span>(nums) + <span class="tok-num">1</span>) <span class="tok-kw">if</span> n <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">else</span> n
+    <span class="tok-kw">return</span> expected_n * (expected_n + <span class="tok-num">1</span>) // <span class="tok-num">2</span> - <span class="tok-bi">sum</span>(nums)</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ | Space $O(1)$</li><li><strong>Edge-case note:</strong> Use <code class="inline-code">// 2</code> so result stays an exact <code class="inline-code">int</code>. Mention XOR as the overflow-safe alternative in Java/C++.</li></ul></div></details>
+<h3 id="p36-remove-duplicates-preserving-order">P36 — Remove Duplicates Preserving Order <a class="anchor" href="#p36-remove-duplicates-preserving-order" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B1 #10</code></li><li><strong>Prompt:</strong> Deduplicate a list while keeping each element's <strong>first-seen order</strong>.</li><li><strong>Sample I/O:</strong> <code class="inline-code">[3, 1, 2, 1, 3, 4, 2] -&gt; [3, 1, 2, 4]</code> | <code class="inline-code">[] -&gt; []</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p36_remove_duplicates_manual(items):
+    seen = {}
+    unique = []
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> items:
+        <span class="tok-kw">if</span> x <span class="tok-kw">not</span> <span class="tok-kw">in</span> seen:
+            seen[x] = <span class="tok-kw">True</span>
+            unique.append(x)
+    <span class="tok-kw">return</span> unique</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p36_remove_duplicates_pythonic(items):
+    <span class="tok-kw">return</span> <span class="tok-bi">list</span>(<span class="tok-bi">dict</span>.fromkeys(items))</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ | Space $O(n)$</li><li><strong>Edge-case note:</strong> <strong>Trap:</strong> <code class="inline-code">list(set(items))</code> loses order! Use a <code class="inline-code">seen</code> dict or <code class="inline-code">dict.fromkeys()</code>.</li></ul></div></details>
+<hr />
+<h2 id="module-6-dicts-sets-p37p39">Module 6 — Dicts &amp; Sets (<code class="inline-code">P37</code>–<code class="inline-code">P39</code>) <a class="anchor" href="#module-6-dicts-sets-p37p39" aria-label="Link to section">#</a></h2>
+<h3 id="p37-character-frequency-repeated-non-repeated-characters">P37 — Character Frequency, Repeated &amp; Non-Repeated Characters <a class="anchor" href="#p37-character-frequency-repeated-non-repeated-characters" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B1 #12</code>, <code class="inline-code">B2 Str #5</code></li><li><strong>Prompt:</strong> Compute frequency of each character plus repeated chars, non-repeated chars, first repeated, and first non-repeated character.</li><li><strong>Sample I/O:</strong> <code class="inline-code">&quot;swiss&quot;</code> → <code class="inline-code">freq={&#x27;s&#x27;:3,&#x27;w&#x27;:1,&#x27;i&#x27;:1}</code>, <code class="inline-code">repeated=[&#x27;s&#x27;]</code>, <code class="inline-code">non_repeated=[&#x27;w&#x27;,&#x27;i&#x27;]</code>, <code class="inline-code">first_non_repeated=&#x27;w&#x27;</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p37_char_frequency_manual(s):
+    freq = {}
+    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> s:
+        <span class="tok-kw">if</span> ch <span class="tok-kw">in</span> freq:
+            freq[ch] += <span class="tok-num">1</span>
+        <span class="tok-kw">else</span>:
+            freq[ch] = <span class="tok-num">1</span>
+    repeated, non_repeated = [], []
+    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> freq:
+        <span class="tok-kw">if</span> freq[ch] &gt; <span class="tok-num">1</span>:
+            repeated.append(ch)
+        <span class="tok-kw">else</span>:
+            non_repeated.append(ch)
+    <span class="tok-kw">return</span> {
+        <span class="tok-str">&quot;freq&quot;</span>: freq,
+        <span class="tok-str">&quot;repeated&quot;</span>: repeated,
+        <span class="tok-str">&quot;non_repeated&quot;</span>: non_repeated,
+        <span class="tok-str">&quot;first_repeated&quot;</span>: repeated[<span class="tok-num">0</span>] <span class="tok-kw">if</span> p24_list_length_manual(repeated) &gt; <span class="tok-num">0</span> <span class="tok-kw">else</span> <span class="tok-kw">None</span>,
+        <span class="tok-str">&quot;first_non_repeated&quot;</span>: non_repeated[<span class="tok-num">0</span>] <span class="tok-kw">if</span> p24_list_length_manual(non_repeated) &gt; <span class="tok-num">0</span> <span class="tok-kw">else</span> <span class="tok-kw">None</span>,
+    }</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">from</span> collections <span class="tok-kw">import</span> Counter
+<span class="tok-kw">def</span> p37_char_frequency_pythonic(s):
+    freq = <span class="tok-bi">dict</span>(Counter(s))
+    repeated = [ch <span class="tok-kw">for</span> ch, c <span class="tok-kw">in</span> freq.items() <span class="tok-kw">if</span> c &gt; <span class="tok-num">1</span>]
+    non_repeated = [ch <span class="tok-kw">for</span> ch, c <span class="tok-kw">in</span> freq.items() <span class="tok-kw">if</span> c == <span class="tok-num">1</span>]
+    <span class="tok-kw">return</span> {
+        <span class="tok-str">&quot;freq&quot;</span>: freq,
+        <span class="tok-str">&quot;repeated&quot;</span>: repeated,
+        <span class="tok-str">&quot;non_repeated&quot;</span>: non_repeated,
+        <span class="tok-str">&quot;first_repeated&quot;</span>: next(iter(repeated), <span class="tok-kw">None</span>),
+        <span class="tok-str">&quot;first_non_repeated&quot;</span>: next(iter(non_repeated), <span class="tok-kw">None</span>),
+    }</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ | Space $O(k)$ unique chars</li><li><strong>Edge-case note:</strong> Python 3.7+ dicts preserve insertion order, so iterating <code class="inline-code">freq</code> finds the exact first non-repeated character.</li></ul></div></details>
+<h3 id="p38-anagram-check">P38 — Anagram Check <a class="anchor" href="#p38-anagram-check" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B1 #11</code></li><li><strong>Prompt:</strong> Determine whether two strings are anagrams (same character counts; case/space insensitive by default).</li><li><strong>Sample I/O:</strong> <code class="inline-code">(&quot;Dormitory&quot;, &quot;Dirty room&quot;) -&gt; True</code> | <code class="inline-code">(&quot;hello&quot;, &quot;world&quot;) -&gt; False</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic ($O(n)$ frequency dict):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p38_is_anagram_manual(a, b, ignore_spaces=<span class="tok-kw">True</span>, ignore_case=<span class="tok-kw">True</span>):
+    counts = {}
+    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> a:
+        <span class="tok-kw">if</span> ignore_spaces <span class="tok-kw">and</span> ch == <span class="tok-str">&quot; &quot;</span>:
+            <span class="tok-kw">continue</span>
+        <span class="tok-kw">if</span> ignore_case <span class="tok-kw">and</span> <span class="tok-str">&quot;A&quot;</span> &lt;= ch &lt;= <span class="tok-str">&quot;Z&quot;</span>:
+            ch = <span class="tok-bi">chr</span>(<span class="tok-bi">ord</span>(ch) + <span class="tok-num">32</span>)
+        counts[ch] = counts.get(ch, <span class="tok-num">0</span>) + <span class="tok-num">1</span>
+    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> b:
+        <span class="tok-kw">if</span> ignore_spaces <span class="tok-kw">and</span> ch == <span class="tok-str">&quot; &quot;</span>:
+            <span class="tok-kw">continue</span>
+        <span class="tok-kw">if</span> ignore_case <span class="tok-kw">and</span> <span class="tok-str">&quot;A&quot;</span> &lt;= ch &lt;= <span class="tok-str">&quot;Z&quot;</span>:
+            ch = <span class="tok-bi">chr</span>(<span class="tok-bi">ord</span>(ch) + <span class="tok-num">32</span>)
+        <span class="tok-kw">if</span> ch <span class="tok-kw">not</span> <span class="tok-kw">in</span> counts:
+            <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+        counts[ch] -= <span class="tok-num">1</span>
+    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> counts:
+        <span class="tok-kw">if</span> counts[ch] != <span class="tok-num">0</span>:
+            <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    <span class="tok-kw">return</span> <span class="tok-kw">True</span></code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">from</span> collections <span class="tok-kw">import</span> Counter
+<span class="tok-kw">def</span> p38_is_anagram_pythonic(a, b, ignore_spaces=<span class="tok-kw">True</span>, ignore_case=<span class="tok-kw">True</span>):
+    ca = a.replace(<span class="tok-str">&quot; &quot;</span>, <span class="tok-str">&quot;&quot;</span>) <span class="tok-kw">if</span> ignore_spaces <span class="tok-kw">else</span> a
+    cb = b.replace(<span class="tok-str">&quot; &quot;</span>, <span class="tok-str">&quot;&quot;</span>) <span class="tok-kw">if</span> ignore_spaces <span class="tok-kw">else</span> b
+    <span class="tok-kw">if</span> ignore_case:
+        ca, cb = ca.lower(), cb.lower()
+    <span class="tok-kw">return</span> Counter(ca) == Counter(cb)</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n + m)$ (beats <code class="inline-code">sorted()</code> $O(n \log n)$!) | Space $O(k)$</li><li><strong>Edge-case note:</strong> Checking <code class="inline-code">counts[ch] != 0</code> catches mismatches like <code class="inline-code">&quot;ab&quot;</code> vs <code class="inline-code">&quot;abc&quot;</code>.</li></ul></div></details>
+<h3 id="p39-common-elements-between-lists-strings">P39 — Common Elements Between Lists / Strings <a class="anchor" href="#p39-common-elements-between-lists-strings" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B2 List #3</code> <em>(note: handwritten "string" typo on original sheet)</em></li><li><strong>Prompt:</strong> Find unique common elements between two lists or two strings, preserving the order of the first iterable.</li><li><strong>Sample I/O:</strong> <code class="inline-code">([1, 2, 2, 3, 4], [2, 4, 4, 5]) -&gt; [2, 4]</code> | <code class="inline-code">(&quot;programming&quot;, &quot;gaming&quot;) -&gt; [&#x27;g&#x27;, &#x27;a&#x27;, &#x27;m&#x27;, &#x27;i&#x27;, &#x27;n&#x27;]</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p39_common_elements_manual(a, b):
+    b_map = {}
+    <span class="tok-kw">for</span> item <span class="tok-kw">in</span> b:
+        b_map[item] = <span class="tok-kw">True</span>
+    seen = {}
+    common = []
+    <span class="tok-kw">for</span> item <span class="tok-kw">in</span> a:
+        <span class="tok-kw">if</span> item <span class="tok-kw">in</span> b_map <span class="tok-kw">and</span> item <span class="tok-kw">not</span> <span class="tok-kw">in</span> seen:
+            seen[item] = <span class="tok-kw">True</span>
+            common.append(item)
+    <span class="tok-kw">return</span> common</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p39_common_elements_pythonic(a, b):
+    b_set = <span class="tok-bi">set</span>(b)
+    <span class="tok-kw">return</span> <span class="tok-bi">list</span>(<span class="tok-bi">dict</span>.fromkeys(item <span class="tok-kw">for</span> item <span class="tok-kw">in</span> a <span class="tok-kw">if</span> item <span class="tok-kw">in</span> b_set))</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n + m)$ | Space $O(n + m)$</li><li><strong>Edge-case note:</strong> Plain <code class="inline-code">set(a) &amp; set(b)</code> works too, but loses order. <code class="inline-code">b_set</code> + <code class="inline-code">dict.fromkeys</code> preserves order in $O(n + m)$.</li></ul></div></details>
+<hr />
+<h2 id="module-7-functions-recursion-p40p44">Module 7 — Functions &amp; Recursion (<code class="inline-code">P40</code>–<code class="inline-code">P44</code>) <a class="anchor" href="#module-7-functions-recursion-p40p44" aria-label="Link to section">#</a></h2>
+<h3 id="p40-square-function">P40 — Square Function <a class="anchor" href="#p40-square-function" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B2 Fn #1</code></li><li><strong>Prompt:</strong> Write a reusable function returning the square of number <code class="inline-code">n</code>.</li><li><strong>Sample I/O:</strong> <code class="inline-code">5 -&gt; 25</code> | <code class="inline-code">-7 -&gt; 49</code> | <code class="inline-code">2.5 -&gt; 6.25</code> | <code class="inline-code">0 -&gt; 0</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p40_square_manual(n):
+    <span class="tok-kw">return</span> n * n</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p40_square_pythonic(n):
+    <span class="tok-kw">return</span> n ** <span class="tok-num">2</span></code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(1)$ | Space $O(1)$</li><li><strong>Edge-case note:</strong> Watch precedence: <code class="inline-code">-7 ** 2 == -49</code>, while <code class="inline-code">(-7) ** 2 == 49</code>!</li></ul></div></details>
+<h3 id="p41-prime-checking-function">P41 — Prime-Checking Function <a class="anchor" href="#p41-prime-checking-function" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B2 Fn #2</code></li><li><strong>Prompt:</strong> Package the prime check into a clean, reusable function <code class="inline-code">is_prime(n) -&gt; bool</code>.</li><li><strong>Sample I/O:</strong> <code class="inline-code">1 -&gt; False</code> | <code class="inline-code">2 -&gt; True</code> | <code class="inline-code">17 -&gt; True</code> | <code class="inline-code">25 -&gt; False</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p41_is_prime_fn_manual(n):
+    <span class="tok-kw">if</span> n &lt;= <span class="tok-num">1</span>:
+        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    <span class="tok-kw">if</span> n == <span class="tok-num">2</span>:
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+    <span class="tok-kw">if</span> n % <span class="tok-num">2</span> == <span class="tok-num">0</span>:
+        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    divisor = <span class="tok-num">3</span>
+    <span class="tok-kw">while</span> divisor * divisor &lt;= n:
+        <span class="tok-kw">if</span> n % divisor == <span class="tok-num">0</span>:
+            <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+        divisor += <span class="tok-num">2</span>
+    <span class="tok-kw">return</span> <span class="tok-kw">True</span></code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p41_is_prime_fn_pythonic(n):
+    <span class="tok-kw">return</span> n &gt; <span class="tok-num">1</span> <span class="tok-kw">and</span> <span class="tok-bi">all</span>(n % d != <span class="tok-num">0</span> <span class="tok-kw">for</span> d <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">2</span>, <span class="tok-bi">int</span>(n ** <span class="tok-num">0.5</span>) + <span class="tok-num">1</span>))</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(\sqrt{n})$ | Space $O(1)$</li><li><strong>Edge-case note:</strong> Return a <code class="inline-code">bool</code> rather than only calling <code class="inline-code">print()</code> inside the function so callers can reuse it in filters/loops.</li></ul></div></details>
+<h3 id="p42-recursive-factorial">P42 — Recursive Factorial <a class="anchor" href="#p42-recursive-factorial" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B2 Fn #3</code></li><li><strong>Prompt:</strong> Compute $n!$ recursively.</li><li><strong>Sample I/O:</strong> <code class="inline-code">0 -&gt; 1</code> | <code class="inline-code">1 -&gt; 1</code> | <code class="inline-code">6 -&gt; 720</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p42_factorial_recursive_manual(n):
+    <span class="tok-kw">if</span> n &lt; <span class="tok-num">0</span>:
+        <span class="tok-kw">raise</span> <span class="tok-bi">ValueError</span>(<span class="tok-str">&quot;Factorial is not defined for negative numbers.&quot;</span>)
+    <span class="tok-kw">if</span> n &lt;= <span class="tok-num">1</span>:          <span class="tok-cm"># base case: 0! = 1, 1! = 1</span>
+        <span class="tok-kw">return</span> <span class="tok-num">1</span>
+    <span class="tok-kw">return</span> n * p42_factorial_recursive_manual(n - <span class="tok-num">1</span>)</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">import</span> math
+<span class="tok-kw">def</span> p42_factorial_recursive_pythonic(n):
+    <span class="tok-kw">if</span> n &lt; <span class="tok-num">0</span>:
+        <span class="tok-kw">raise</span> <span class="tok-bi">ValueError</span>(<span class="tok-str">&quot;Factorial is not defined for negative numbers.&quot;</span>)
+    <span class="tok-kw">return</span> math.factorial(n)</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ | Space $O(n)$ call stack</li><li><strong>Edge-case note:</strong> Forgetting <code class="inline-code">n &lt; 0</code> or the base case causes <code class="inline-code">RecursionError</code>. Python's default recursion limit is <code class="inline-code">1000</code>.</li></ul></div></details>
+<h3 id="p43-recursive-fibonacci">P43 — Recursive Fibonacci <a class="anchor" href="#p43-recursive-fibonacci" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B2 Fn #4</code></li><li><strong>Prompt:</strong> Return the <code class="inline-code">n</code>-th Fibonacci number (<code class="inline-code">F(0)=0, F(1)=1</code>) recursively (plus memoized version &amp; series helper).</li><li><strong>Sample I/O:</strong> <code class="inline-code">n=7 -&gt; 13</code> | <code class="inline-code">terms=8 -&gt; [0, 1, 1, 2, 3, 5, 8, 13]</code> | <code class="inline-code">memo(30) -&gt; 832040</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p43_fibonacci_recursive_manual(n):
+    <span class="tok-kw">if</span> n &lt; <span class="tok-num">0</span>:
+        <span class="tok-kw">raise</span> <span class="tok-bi">ValueError</span>(<span class="tok-str">&quot;Index cannot be negative.&quot;</span>)
+    <span class="tok-kw">if</span> n == <span class="tok-num">0</span>:
+        <span class="tok-kw">return</span> <span class="tok-num">0</span>
+    <span class="tok-kw">if</span> n == <span class="tok-num">1</span>:
+        <span class="tok-kw">return</span> <span class="tok-num">1</span>
+    <span class="tok-kw">return</span> p43_fibonacci_recursive_manual(n - <span class="tok-num">1</span>) + p43_fibonacci_recursive_manual(n - <span class="tok-num">2</span>)</code></pre></div>
+<p><strong>Pythonic shortcut (memoized):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">from</span> functools <span class="tok-kw">import</span> lru_cache
+
+@lru_cache(maxsize=<span class="tok-kw">None</span>)
+<span class="tok-kw">def</span> p43_fibonacci_recursive_pythonic(n):
+    <span class="tok-kw">if</span> n &lt; <span class="tok-num">0</span>:
+        <span class="tok-kw">raise</span> <span class="tok-bi">ValueError</span>(<span class="tok-str">&quot;Index cannot be negative.&quot;</span>)
+    <span class="tok-kw">return</span> n <span class="tok-kw">if</span> n &lt;= <span class="tok-num">1</span> <span class="tok-kw">else</span> p43_fibonacci_recursive_pythonic(n - <span class="tok-num">1</span>) + p43_fibonacci_recursive_pythonic(n - <span class="tok-num">2</span>)</code></pre></div>
+<ul><li><strong>Complexity:</strong> Naive: Time <strong>$O(2^n)$</strong>, Space $O(n)$. Memoized: Time <strong>$O(n)$</strong>, Space $O(n)$.</li><li><strong>Edge-case note:</strong> Calling out the exponential $O(2^n) \to O(n)$ memoization jump is an instant interview bonus!</li></ul></div></details>
+<h3 id="p44-count-vowels-function">P44 — Count Vowels Function <a class="anchor" href="#p44-count-vowels-function" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Tags:</strong> <code class="inline-code">B2 Fn #5</code></li><li><strong>Prompt:</strong> Wrap vowel counting into a reusable function <code class="inline-code">count_vowels(s) -&gt; int</code>.</li><li><strong>Sample I/O:</strong> <code class="inline-code">&quot;Interview Prep 2026!&quot; -&gt; 5</code> | <code class="inline-code">&quot;XYZ&quot; -&gt; 0</code> | <code class="inline-code">&quot;&quot; -&gt; 0</code></li></ul>
+<details class="answer-card"><summary>Show Answer</summary><div class="answer-body"><p><strong>Manual interview logic:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p44_count_vowels_fn_manual(s):
+    vowels = <span class="tok-str">&quot;aeiouAEIOU&quot;</span>
+    count = <span class="tok-num">0</span>
+    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> s:
+        <span class="tok-kw">for</span> v <span class="tok-kw">in</span> vowels:
+            <span class="tok-kw">if</span> ch == v:
+                count += <span class="tok-num">1</span>
+                <span class="tok-kw">break</span>
+    <span class="tok-kw">return</span> count</code></pre></div>
+<p><strong>Pythonic shortcut:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-python"><span class="tok-kw">def</span> p44_count_vowels_fn_pythonic(s):
+    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> s.lower() <span class="tok-kw">if</span> ch <span class="tok-kw">in</span> <span class="tok-str">&quot;aeiou&quot;</span>)</code></pre></div>
+<ul><li><strong>Complexity:</strong> Time $O(n)$ | Space $O(1)$</li><li><strong>Edge-case note:</strong> Returns an <code class="inline-code">int</code> (reusable in expressions), handles empty strings, mixed case, digits, and punctuation.</li></ul></div></details>
+<hr />
+<h2 id="done-with-p24p44">Done with <code class="inline-code">P24</code>–<code class="inline-code">P44</code>? <a class="anchor" href="#done-with-p24p44" aria-label="Link to section">#</a></h2>
+<p>Run:</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">bash</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-bash">python3 &quot;02_day7_practice.py&quot;</code></pre></div>
+<p>Then move straight to <a href="./03_final_mock_exam_90min.html"><code class="inline-code">03_final_mock_exam_90min.md</code></a>!</p>
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-card prev" href="./START_HERE_TODAY.html"><span class="pager-label">&#8592; Previous in Day 7</span><span class="pager-title">START_HERE_TODAY.md</span></a><a class="pager-card next" href="./02_day7_practice.py.html"><span class="pager-label">Next in Day 7 &#8594;</span><span class="pager-title">02_day7_practice.py</span></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="lvl-2"><a href="#module-5-lists-p24p36">Module 5 — Lists (P24–P36)</a></li><li class="lvl-3"><a href="#p24-length-of-a-list-without-len">P24 — Length of a List (Without len())</a></li><li class="lvl-3"><a href="#p25-sum-without-sum-multiply-all-elements">P25 — Sum Without sum() * &amp; Multiply All Elements</a></li><li class="lvl-3"><a href="#p26-average-of-list-elements">P26 — Average of List Elements</a></li><li class="lvl-3"><a href="#p27-minimum-maximum-in-a-list">P27 — Minimum &amp; Maximum in a List</a></li><li class="lvl-3"><a href="#p28-second-largest-element-distinct">P28 — Second Largest Element (Distinct)</a></li><li class="lvl-3"><a href="#p29-swap-first-last-elements">P29 — Swap First &amp; Last Elements</a></li><li class="lvl-3"><a href="#p30-reverse-a-list">P30 — Reverse a List</a></li><li class="lvl-3"><a href="#p31-sort-ascending-descending">P31 — Sort Ascending &amp; Descending *</a></li><li class="lvl-3"><a href="#p32-merge-two-lists">P32 — Merge Two Lists</a></li><li class="lvl-3"><a href="#p33-count-even-odd-numbers">P33 — Count Even &amp; Odd Numbers</a></li><li class="lvl-3"><a href="#p34-count-occurrences-in-a-list">P34 — Count Occurrences in a List</a></li><li class="lvl-3"><a href="#p35-find-the-missing-number-1n">P35 — Find the Missing Number (1..n)</a></li><li class="lvl-3"><a href="#p36-remove-duplicates-preserving-order">P36 — Remove Duplicates Preserving Order</a></li><li class="lvl-2"><a href="#module-6-dicts-sets-p37p39">Module 6 — Dicts &amp; Sets (P37–P39)</a></li><li class="lvl-3"><a href="#p37-character-frequency-repeated-non-repeated-characters">P37 — Character Frequency, Repeated &amp; Non-Repeated Characters</a></li><li class="lvl-3"><a href="#p38-anagram-check">P38 — Anagram Check</a></li><li class="lvl-3"><a href="#p39-common-elements-between-lists-strings">P39 — Common Elements Between Lists / Strings</a></li><li class="lvl-2"><a href="#module-7-functions-recursion-p40p44">Module 7 — Functions &amp; Recursion (P40–P44)</a></li><li class="lvl-3"><a href="#p40-square-function">P40 — Square Function</a></li><li class="lvl-3"><a href="#p41-prime-checking-function">P41 — Prime-Checking Function</a></li><li class="lvl-3"><a href="#p42-recursive-factorial">P42 — Recursive Factorial</a></li><li class="lvl-3"><a href="#p43-recursive-fibonacci">P43 — Recursive Fibonacci</a></li><li class="lvl-3"><a href="#p44-count-vowels-function">P44 — Count Vowels Function</a></li><li class="lvl-2"><a href="#done-with-p24p44">Done with P24–P44?</a></li></ul></aside>
+</div>
+<script>
+(() => {
+  const TRACKER_KEY = "mysql_python_sprint_tracker_v1";
+  const DOC_CHECK_KEY = "mysql_python_doc_checks_v1";
+
+  function readTheme() {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.theme === "light" || parsed.theme === "dark")) return parsed.theme;
+      }
+    } catch (_) {}
+    return "dark";
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    const sun = document.getElementById("themeIconSun");
+    const moon = document.getElementById("themeIconMoon");
+    if (sun && moon) {
+      sun.style.display = t === "dark" ? "none" : "block";
+      moon.style.display = t === "dark" ? "block" : "none";
+    }
+  }
+
+  function saveTheme(t) {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.theme = t;
+      localStorage.setItem(TRACKER_KEY, JSON.stringify(parsed));
+    } catch (_) {}
+  }
+
+  applyTheme(readTheme());
+
+  const toggleBtn = document.getElementById("themeToggle");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      saveTheme(next);
+    });
+  }
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".code-card");
+      const codeEl = card ? card.querySelector("pre code") : null;
+      if (!codeEl) return;
+      const text = codeEl.textContent || "";
+      const done = () => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove("copied");
+        }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  // Interactive doc checklist persistence
+  let checks = {};
+  try {
+    const raw = localStorage.getItem(DOC_CHECK_KEY);
+    checks = raw ? JSON.parse(raw) : {};
+  } catch (_) {}
+
+  document.querySelectorAll(".doc-check").forEach((inp) => {
+    const id = inp.getAttribute("data-check-id");
+    if (id && Object.prototype.hasOwnProperty.call(checks, id)) {
+      inp.checked = !!checks[id];
+    }
+    inp.addEventListener("change", () => {
+      if (!id) return;
+      checks[id] = inp.checked;
+      try { localStorage.setItem(DOC_CHECK_KEY, JSON.stringify(checks)); } catch (_) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>

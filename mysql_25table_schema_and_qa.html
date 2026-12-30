@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>mysql_25table_schema_and_qa.md — MySQL &amp; Python Prep</title>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition: 0.18s ease;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-card: #15120E;
+  --bg-elev: #252019;
+  --bg-input: #100E0B;
+  --border: #3A3024;
+  --border-strong: #59452B;
+  --text: #E8DDC8;
+  --text-muted: #A69B89;
+  --text-faint: #82796B;
+  --accent: #C9A66B;
+  --accent-hover: #DEC18D;
+  --accent-soft: rgba(201, 166, 107, 0.12);
+  --accent-border: rgba(201, 166, 107, 0.36);
+  --accent-ink: #100E0B;
+  --selection-bg: #59452B;
+  --header-bg: rgba(0, 0, 0, 0.90);
+  --python: #9CA986;
+  --python-soft: rgba(156, 169, 134, 0.12);
+  --python-border: rgba(156, 169, 134, 0.34);
+  --amber: #D1A054;
+  --tok-kw: #C9A66B;
+  --tok-str: #9CA986;
+  --tok-bi: #DEC18D;
+  --tok-num: #D1A054;
+  --tok-id: #E8DDC8;
+  --tok-cm: #82796B;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F1E7;
+  --bg-card: #FCF9F2;
+  --bg-elev: #EFE8D9;
+  --bg-input: #F3ECE0;
+  --border: #D9CEBA;
+  --border-strong: #C2B094;
+  --text: #1B1611;
+  --text-muted: #5C5246;
+  --text-faint: #786B5B;
+  --accent: #8E6A30;
+  --accent-hover: #735422;
+  --accent-soft: rgba(142, 106, 48, 0.10);
+  --accent-border: rgba(142, 106, 48, 0.30);
+  --accent-ink: #FCF9F2;
+  --selection-bg: rgba(142, 106, 48, 0.24);
+  --header-bg: rgba(246, 241, 231, 0.92);
+  --python: #536243;
+  --python-soft: rgba(83, 98, 67, 0.10);
+  --python-border: rgba(83, 98, 67, 0.30);
+  --amber: #9E6822;
+  --tok-kw: #8E6A30;
+  --tok-str: #536243;
+  --tok-bi: #735422;
+  --tok-num: #9E6822;
+  --tok-id: #1B1611;
+  --tok-cm: #786B5B;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+::selection { background: var(--selection-bg); color: var(--text); }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--border-strong) var(--bg);
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+a { color: var(--accent); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sticky Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.nav-pill:hover {
+  background: var(--bg-elev);
+  color: var(--text);
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+.nav-pill.home {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.nav-pill.home:hover {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.nav-pill.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.nav-pill.py.active {
+  background: var(--python);
+  color: var(--accent-ink);
+  border-color: var(--python);
+}
+.day-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 180px;
+}
+.day-strip::-webkit-scrollbar { display: none; }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.icon-btn:hover { background: var(--bg-elev); border-color: var(--accent-border); }
+
+/* Main Layout */
+.layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 20px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 28px;
+  align-items: start;
+}
+.layout.no-toc {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 960px;
+}
+
+.article-shell {
+  min-width: 0;
+}
+.meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.crumbs .sep { color: var(--text-faint); }
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+/* Folder File Strip */
+.folder-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.folder-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.folder-file:hover {
+  background: var(--bg-elev);
+  border-color: var(--border-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+.folder-file.current {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Typography inside rendered article */
+.doc h1 {
+  font-size: clamp(1.55rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 14px;
+}
+.doc h2 {
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 30px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 76px;
+}
+.doc h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 22px 0 8px;
+  scroll-margin-top: 76px;
+}
+.doc h4, .doc h5, .doc h6 {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 16px 0 6px;
+  scroll-margin-top: 76px;
+}
+.doc p { margin: 0 0 12px; color: var(--text); }
+.doc strong { color: var(--text); font-weight: 600; }
+.doc em { color: var(--text-muted); }
+.doc hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 26px 0;
+}
+.anchor {
+  opacity: 0;
+  color: var(--text-faint);
+  font-weight: 400;
+  font-size: 0.85em;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: opacity var(--transition);
+}
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
+
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--accent-hover);
+}
+
+/* Lists & interactive task checkboxes */
+.doc ul, .doc ol { margin: 0 0 14px; padding-left: 22px; }
+.doc li { margin-bottom: 6px; color: var(--text); }
+.doc li::marker { color: var(--accent); }
+.doc ul.task-list { list-style: none; padding-left: 4px; }
+.task-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item label:hover { background: var(--bg-elev); border-color: var(--border-strong); }
+.task-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-input);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.task-item input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 1.5px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.task-item input[type="checkbox"]:checked + span {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+/* Callouts */
+.callout {
+  margin: 14px 0 18px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.callout p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.8px;
+}
+thead th {
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(201, 166, 107, 0.04); }
+
+/* Code Cards */
+.code-card {
+  margin: 14px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.copy-btn {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.copy-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.copy-btn.copied {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.code-pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--text);
+  tab-size: 4;
+}
+.mermaid-note {
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tok-kw { color: var(--tok-kw); font-weight: 500; }
+.tok-str { color: var(--tok-str); }
+.tok-bi { color: var(--tok-bi); }
+.tok-num { color: var(--tok-num); }
+.tok-id { color: var(--tok-id); }
+.tok-cm { color: var(--tok-cm); font-style: italic; }
+
+/* Collapsible Show Answer Cards */
+details.answer-card {
+  margin: 12px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  overflow: hidden;
+  transition: border-color var(--transition);
+}
+details.answer-card[open] {
+  border-color: var(--accent-border);
+}
+details.answer-card > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition), color var(--transition);
+}
+details.answer-card > summary::-webkit-details-marker { display: none; }
+details.answer-card > summary:hover { color: var(--accent-hover); }
+details.answer-card > summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--accent);
+  line-height: 1;
+}
+details.answer-card[open] > summary::after { content: "\2212"; }
+details.answer-card[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.answer-body {
+  padding: 14px 16px 6px;
+}
+
+/* Raw Code Viewer Header */
+.raw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.btn-accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+/* Prev / Next Footer */
+.pager {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pager-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition);
+}
+.pager-card:hover {
+  background: var(--bg-elev);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.pager-card.next { text-align: right; }
+.pager-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
+.pager-title { font-size: 13.5px; font-weight: 500; color: var(--accent); word-break: break-word; }
+
+/* TOC Sidebar */
+.toc {
+  position: sticky;
+  top: 74px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+.toc-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin: 0 0 10px;
+}
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { margin-bottom: 5px; line-height: 1.35; }
+.toc li.lvl-3 { padding-left: 12px; }
+.toc a {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--accent); text-decoration: none; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; max-height: none; order: -1; }
+}
+@media (max-width: 600px) {
+  .layout { padding: 18px 14px 48px; }
+  .topbar-inner { padding: 8px 12px; }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager-card.next { text-align: left; }
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="nav-pill home" href="./study_tracker.html">&#8592; Tracker</a><a class="nav-pill" href="./README_START_HERE.html">Start Guide</a><nav class="day-strip" aria-label="Day switcher"><a class="nav-pill" href="./Day%201/START_HERE_TODAY.html">Day 1</a><a class="nav-pill" href="./Day%202/START_HERE_TODAY.html">Day 2</a><a class="nav-pill" href="./Day%203/START_HERE_TODAY.html">Day 3</a><a class="nav-pill" href="./Day%204/START_HERE_TODAY.html">Day 4</a><a class="nav-pill" href="./Day%205/START_HERE_TODAY.html">Day 5</a><a class="nav-pill py" href="./Day%206/START_HERE_TODAY.html">Day 6</a><a class="nav-pill py" href="./Day%207/START_HERE_TODAY.html">Day 7</a></nav><div class="topbar-right"><a class="nav-pill" href="./mysql_25table_schema_and_qa.md" target="_blank" rel="noopener">Raw File</a><button type="button" class="icon-btn" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle dark/light theme"><svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div></div></header>
+<div class="layout">
+  <main class="article-shell">
+    <div class="meta-bar">
+      <div class="crumbs"><a href="./study_tracker.html">Tracker</a><span class="sep">/</span><span>mysql_25table_schema_and_qa.md</span></div>
+      <span class="file-badge">mysql_25table_schema_and_qa.md</span>
+    </div>
+    
+    <article class="doc">
+      <p># MySQL 8.0 — 25-Table E-Commerce Schema &amp; 32 Solved Interview Queries</p>
+<blockquote class="callout"><p><strong>Companion files:</strong> Load <a href="./schema_25tables.sql.html">schema_25tables.sql</a> into MySQL 8.0+ before practicing. Every table name, column name, and sample output below matches that file verbatim.</p></blockquote>
+<hr />
+<h2 id="table-of-contents">Table of Contents <a class="anchor" href="#table-of-contents" aria-label="Link to section">#</a></h2>
+<ol><li><a href="#1-25-table-schema-inventory">25-Table Schema Inventory</a></li><li><a href="#2-mermaid-er-diagram-all-25-tables">Mermaid ER Diagram (All 25 Tables)</a></li><li><a href="#3-seed-data--built-in-interview-edge-cases">Seed Data &amp; Built-in Interview Edge Cases</a></li><li><a href="#4-section-a--core-6-interview-queries-q01q06">Section A — Core 6 Interview Queries (<code class="inline-code">Q01</code>–<code class="inline-code">Q06</code>)</a></li><li><a href="#5-section-b--25-table-multi-join-queries-q07q24">Section B — 25-Table Multi-Join Queries (<code class="inline-code">Q07</code>–<code class="inline-code">Q24</code>)</a></li><li><a href="#6-section-c--window-functions--comparisons-q25q32">Section C — Window Functions &amp; Comparisons (<code class="inline-code">Q25</code>–<code class="inline-code">Q32</code>)</a></li><li><a href="#7-section-d--rapid-fire-mysql-theory-cheatsheet">Section D — Rapid-Fire MySQL Theory Cheatsheet</a></li></ol>
+<hr />
+<h2 id="1-25-table-schema-inventory">1. 25-Table Schema Inventory <a class="anchor" href="#1-25-table-schema-inventory" aria-label="Link to section">#</a></h2>
+<p>All <strong>14 user-named tables</strong> are spelled exactly as requested, paired with <strong>11 companion tables</strong> to complete a realistic production-style e-commerce database.</p>
+<h3 id="11-organization-people-4-tables">1.1 Organization &amp; People (4 Tables) <a class="anchor" href="#11-organization-people-4-tables" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">#</th><th style="text-align:left">Table</th><th style="text-align:left">Group</th><th style="text-align:left">Primary Key</th><th style="text-align:left">Key Foreign Keys / Notes</th></tr></thead><tbody><tr><td style="text-align:left">1</td><td style="text-align:left"><code class="inline-code">DEPARTMENTS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">department_id</code></td><td style="text-align:left">Org departments (<code class="inline-code">Engineering</code>, <code class="inline-code">Sales</code>, <code class="inline-code">Operations</code>, <code class="inline-code">Finance</code>, <code class="inline-code">Support</code>)</td></tr><tr><td style="text-align:left">2</td><td style="text-align:left"><code class="inline-code">EMPLOYEES</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">employee_id</code></td><td style="text-align:left"><code class="inline-code">department_id</code> -&gt; <code class="inline-code">DEPARTMENTS</code>; self-FK <code class="inline-code">manager_id</code> -&gt; <code class="inline-code">EMPLOYEES</code> (NULL for CEO)</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left"><code class="inline-code">CUSTOMERS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">customer_id</code></td><td style="text-align:left"><code class="inline-code">email</code> intentionally <strong>not UNIQUE</strong> to support duplicate-email practice (<code class="inline-code">Q02</code>)</td></tr><tr><td style="text-align:left">4</td><td style="text-align:left"><code class="inline-code">ADDRESSES</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">address_id</code></td><td style="text-align:left"><code class="inline-code">customer_id</code> -&gt; <code class="inline-code">CUSTOMERS</code>; multi-address per customer (<code class="inline-code">Home</code>/<code class="inline-code">Work</code>)</td></tr></tbody></table></div>
+<h3 id="12-catalog-supply-chain-5-tables">1.2 Catalog &amp; Supply Chain (5 Tables) <a class="anchor" href="#12-catalog-supply-chain-5-tables" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">#</th><th style="text-align:left">Table</th><th style="text-align:left">Group</th><th style="text-align:left">Primary Key</th><th style="text-align:left">Key Foreign Keys / Notes</th></tr></thead><tbody><tr><td style="text-align:left">5</td><td style="text-align:left"><code class="inline-code">CATEGORIES</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">category_id</code></td><td style="text-align:left">Self-FK <code class="inline-code">parent_category_id</code> -&gt; <code class="inline-code">CATEGORIES</code> (5 top-level categories in seed data)</td></tr><tr><td style="text-align:left">6</td><td style="text-align:left"><code class="inline-code">SUPPLIERS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">supplier_id</code></td><td style="text-align:left">5 suppliers; <code class="inline-code">TechNova Distributors</code> exceeds 50,000 in sales (<code class="inline-code">Q22</code>)</td></tr><tr><td style="text-align:left">7</td><td style="text-align:left"><code class="inline-code">PRODUCTS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">product_id</code></td><td style="text-align:left"><code class="inline-code">category_id</code> -&gt; <code class="inline-code">CATEGORIES</code>, <code class="inline-code">supplier_id</code> -&gt; <code class="inline-code">SUPPLIERS</code>; composite index <code class="inline-code">(category_id, unit_price)</code></td></tr><tr><td style="text-align:left">8</td><td style="text-align:left"><code class="inline-code">WAREHOUSES</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">warehouse_id</code></td><td style="text-align:left">3 fulfillment hubs (<code class="inline-code">West Hub</code>, <code class="inline-code">South Hub</code>, <code class="inline-code">North Hub</code>)</td></tr><tr><td style="text-align:left">9</td><td style="text-align:left"><code class="inline-code">INVENTORY</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">inventory_id</code></td><td style="text-align:left">Unique <code class="inline-code">(warehouse_id, product_id)</code>; tracks <code class="inline-code">quantity_on_hand</code> &amp; <code class="inline-code">reorder_level</code></td></tr></tbody></table></div>
+<h3 id="13-orders-discounts-payments-fulfillment-9-tables">1.3 Orders, Discounts, Payments &amp; Fulfillment (9 Tables) <a class="anchor" href="#13-orders-discounts-payments-fulfillment-9-tables" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">#</th><th style="text-align:left">Table</th><th style="text-align:left">Group</th><th style="text-align:left">Primary Key</th><th style="text-align:left">Key Foreign Keys / Notes</th></tr></thead><tbody><tr><td style="text-align:left">10</td><td style="text-align:left"><code class="inline-code">PROMOTIONS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">promotion_id</code></td><td style="text-align:left">Campaign-level <code class="inline-code">PERCENT</code> or <code class="inline-code">FIXED</code> discounts (<code class="inline-code">MONSOON20</code> is inactive/unused)</td></tr><tr><td style="text-align:left">11</td><td style="text-align:left"><code class="inline-code">COUPONS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">coupon_id</code></td><td style="text-align:left">Coupon definitions with <code class="inline-code">discount_amount</code> and <code class="inline-code">min_order_amount</code></td></tr><tr><td style="text-align:left">12</td><td style="text-align:left"><code class="inline-code">CUSTOMERCOUPONS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">customer_coupon_id</code></td><td style="text-align:left">Junction <code class="inline-code">CUSTOMERS</code> &lt;-&gt; <code class="inline-code">COUPONS</code> with <code class="inline-code">is_redeemed</code> &amp; <code class="inline-code">redeemed_date</code></td></tr><tr><td style="text-align:left">13</td><td style="text-align:left"><code class="inline-code">ORDERS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">order_id</code></td><td style="text-align:left"><code class="inline-code">customer_id</code> NULLable (Order 20 guest row for <code class="inline-code">NOT IN</code> NULL trap); composite index <code class="inline-code">(customer_id, order_date)</code></td></tr><tr><td style="text-align:left">14</td><td style="text-align:left"><code class="inline-code">ORDERDETAILS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">order_detail_id</code></td><td style="text-align:left">Junction <code class="inline-code">ORDERS</code> &lt;-&gt; <code class="inline-code">PRODUCTS</code>; unique <code class="inline-code">(order_id, product_id)</code></td></tr><tr><td style="text-align:left">15</td><td style="text-align:left"><code class="inline-code">ORDERPROMOTION</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">order_promotion_id</code></td><td style="text-align:left">Junction <code class="inline-code">ORDERS</code> &lt;-&gt; <code class="inline-code">PROMOTIONS</code>; records <code class="inline-code">discount_applied</code></td></tr><tr><td style="text-align:left">16</td><td style="text-align:left"><code class="inline-code">PAYMENTS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">payment_id</code></td><td style="text-align:left"><code class="inline-code">order_id</code> -&gt; <code class="inline-code">ORDERS</code>; supports multiple attempts per order (<code class="inline-code">Failed</code>/<code class="inline-code">Pending</code>/<code class="inline-code">Completed</code>/<code class="inline-code">Refunded</code>)</td></tr><tr><td style="text-align:left">17</td><td style="text-align:left"><code class="inline-code">SHIPPERS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">shipper_id</code></td><td style="text-align:left">Carrier directory (<code class="inline-code">BlueDart Express</code>, <code class="inline-code">Delhivery Air</code>, <code class="inline-code">SwiftPost Cargo</code>)</td></tr><tr><td style="text-align:left">18</td><td style="text-align:left"><code class="inline-code">SHIPMENTS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">shipment_id</code></td><td style="text-align:left"><code class="inline-code">order_id</code> -&gt; <code class="inline-code">ORDERS</code>, <code class="inline-code">shipper_id</code> -&gt; <code class="inline-code">SHIPPERS</code>, <code class="inline-code">warehouse_id</code> -&gt; <code class="inline-code">WAREHOUSES</code></td></tr></tbody></table></div>
+<h3 id="14-pre-purchase-post-purchase-audit-7-tables">1.4 Pre-Purchase, Post-Purchase &amp; Audit (7 Tables) <a class="anchor" href="#14-pre-purchase-post-purchase-audit-7-tables" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">#</th><th style="text-align:left">Table</th><th style="text-align:left">Group</th><th style="text-align:left">Primary Key</th><th style="text-align:left">Key Foreign Keys / Notes</th></tr></thead><tbody><tr><td style="text-align:left">19</td><td style="text-align:left"><code class="inline-code">CART</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">cart_id</code></td><td style="text-align:left"><code class="inline-code">customer_id</code> -&gt; <code class="inline-code">CUSTOMERS</code>; <code class="inline-code">cart_status</code>: <code class="inline-code">Active</code>, <code class="inline-code">Abandoned</code>, <code class="inline-code">Converted</code></td></tr><tr><td style="text-align:left">20</td><td style="text-align:left"><code class="inline-code">CARTITEMS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">cart_item_id</code></td><td style="text-align:left"><code class="inline-code">cart_id</code> -&gt; <code class="inline-code">CART</code>, <code class="inline-code">product_id</code> -&gt; <code class="inline-code">PRODUCTS</code>; unique <code class="inline-code">(cart_id, product_id)</code></td></tr><tr><td style="text-align:left">21</td><td style="text-align:left"><code class="inline-code">WISHLIST</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">wishlist_id</code></td><td style="text-align:left">Unique <code class="inline-code">(customer_id, product_id)</code></td></tr><tr><td style="text-align:left">22</td><td style="text-align:left"><code class="inline-code">REVIEW</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">review_id</code></td><td style="text-align:left"><code class="inline-code">product_id</code> -&gt; <code class="inline-code">PRODUCTS</code>, <code class="inline-code">customer_id</code> -&gt; <code class="inline-code">CUSTOMERS</code>; <code class="inline-code">rating</code> CHECK 1–5</td></tr><tr><td style="text-align:left">23</td><td style="text-align:left"><code class="inline-code">RETURNS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">return_id</code></td><td style="text-align:left"><code class="inline-code">order_id</code> -&gt; <code class="inline-code">ORDERS</code>, <code class="inline-code">product_id</code> -&gt; <code class="inline-code">PRODUCTS</code>; tracks return status &amp; reason</td></tr><tr><td style="text-align:left">24</td><td style="text-align:left"><code class="inline-code">REFUNDS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">refund_id</code></td><td style="text-align:left"><code class="inline-code">return_id</code> -&gt; <code class="inline-code">RETURNS</code>, <code class="inline-code">payment_id</code> -&gt; <code class="inline-code">PAYMENTS</code>; tracks refund amount &amp; method</td></tr><tr><td style="text-align:left">25</td><td style="text-align:left"><code class="inline-code">AUDITLOGS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">log_id</code></td><td style="text-align:left">Standalone JSON change-history table (<code class="inline-code">table_name</code>, <code class="inline-code">record_id</code>, <code class="inline-code">old_value</code>, <code class="inline-code">new_value</code>)</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-mermaid-er-diagram-all-25-tables">2. Mermaid ER Diagram (All 25 Tables) <a class="anchor" href="#2-mermaid-er-diagram-all-25-tables" aria-label="Link to section">#</a></h2>
+<div class="code-card mermaid-card"><div class="code-head"><span class="code-lang">mermaid · ER diagram source</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code>erDiagram
+    DEPARTMENTS ||--o{ EMPLOYEES : &quot;has&quot;
+    EMPLOYEES |o--o{ EMPLOYEES : &quot;manages&quot;
+    CUSTOMERS ||--o{ ADDRESSES : &quot;has&quot;
+    CUSTOMERS ||--o{ ORDERS : &quot;places&quot;
+    ADDRESSES ||--o{ ORDERS : &quot;ships_to&quot;
+    EMPLOYEES |o--o{ ORDERS : &quot;handles&quot;
+    CATEGORIES |o--o{ CATEGORIES : &quot;parent_of&quot;
+    CATEGORIES ||--o{ PRODUCTS : &quot;contains&quot;
+    SUPPLIERS ||--o{ PRODUCTS : &quot;supplies&quot;
+    WAREHOUSES ||--o{ INVENTORY : &quot;stores&quot;
+    PRODUCTS ||--o{ INVENTORY : &quot;stocked_as&quot;
+    CUSTOMERS ||--o{ CUSTOMERCOUPONS : &quot;receives&quot;
+    COUPONS ||--o{ CUSTOMERCOUPONS : &quot;assigned_via&quot;
+    ORDERS ||--o{ ORDERDETAILS : &quot;contains&quot;
+    PRODUCTS ||--o{ ORDERDETAILS : &quot;sold_in&quot;
+    ORDERS ||--o{ ORDERPROMOTION : &quot;applies&quot;
+    PROMOTIONS ||--o{ ORDERPROMOTION : &quot;used_in&quot;
+    ORDERS ||--o{ PAYMENTS : &quot;paid_by&quot;
+    ORDERS ||--o{ SHIPMENTS : &quot;fulfilled_by&quot;
+    SHIPPERS ||--o{ SHIPMENTS : &quot;delivers&quot;
+    WAREHOUSES ||--o{ SHIPMENTS : &quot;dispatches&quot;
+    CUSTOMERS ||--o{ CART : &quot;owns&quot;
+    CART ||--o{ CARTITEMS : &quot;holds&quot;
+    PRODUCTS ||--o{ CARTITEMS : &quot;added_to&quot;
+    CUSTOMERS ||--o{ WISHLIST : &quot;saves&quot;
+    PRODUCTS ||--o{ WISHLIST : &quot;saved_in&quot;
+    CUSTOMERS ||--o{ REVIEW : &quot;writes&quot;
+    PRODUCTS ||--o{ REVIEW : &quot;receives&quot;
+    ORDERS ||--o{ RETURNS : &quot;initiates&quot;
+    PRODUCTS ||--o{ RETURNS : &quot;returned_in&quot;
+    RETURNS ||--o{ REFUNDS : &quot;triggers&quot;
+    PAYMENTS ||--o{ REFUNDS : &quot;refunded_from&quot;
+
+    DEPARTMENTS {
+        int department_id PK
+        varchar department_name
+    }
+    EMPLOYEES {
+        int employee_id PK
+        int department_id FK
+        int manager_id FK
+        decimal salary
+    }
+    CUSTOMERS {
+        int customer_id PK
+        varchar email
+        varchar loyalty_tier
+    }
+    ADDRESSES {
+        int address_id PK
+        int customer_id FK
+        varchar city
+    }
+    CATEGORIES {
+        int category_id PK
+        varchar category_name
+        int parent_category_id FK
+    }
+    SUPPLIERS {
+        int supplier_id PK
+        varchar supplier_name
+    }
+    PRODUCTS {
+        int product_id PK
+        int category_id FK
+        int supplier_id FK
+        decimal unit_price
+    }
+    WAREHOUSES {
+        int warehouse_id PK
+        varchar warehouse_name
+    }
+    INVENTORY {
+        int inventory_id PK
+        int warehouse_id FK
+        int product_id FK
+        int quantity_on_hand
+        int reorder_level
+    }
+    PROMOTIONS {
+        int promotion_id PK
+        varchar promo_code
+        decimal discount_value
+    }
+    COUPONS {
+        int coupon_id PK
+        varchar coupon_code
+        decimal discount_amount
+    }
+    CUSTOMERCOUPONS {
+        int customer_coupon_id PK
+        int customer_id FK
+        int coupon_id FK
+        tinyint is_redeemed
+    }
+    ORDERS {
+        int order_id PK
+        int customer_id FK
+        int shipping_address_id FK
+        int handled_by_employee_id FK
+        datetime order_date
+        decimal total_amount
+    }
+    ORDERDETAILS {
+        int order_detail_id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        decimal line_total
+    }
+    ORDERPROMOTION {
+        int order_promotion_id PK
+        int order_id FK
+        int promotion_id FK
+        decimal discount_applied
+    }
+    PAYMENTS {
+        int payment_id PK
+        int order_id FK
+        varchar payment_status
+        decimal amount
+    }
+    SHIPPERS {
+        int shipper_id PK
+        varchar shipper_name
+    }
+    SHIPMENTS {
+        int shipment_id PK
+        int order_id FK
+        int shipper_id FK
+        int warehouse_id FK
+        date promised_date
+        date delivered_date
+    }
+    CART {
+        int cart_id PK
+        int customer_id FK
+        varchar cart_status
+    }
+    CARTITEMS {
+        int cart_item_id PK
+        int cart_id FK
+        int product_id FK
+        int quantity
+    }
+    WISHLIST {
+        int wishlist_id PK
+        int customer_id FK
+        int product_id FK
+    }
+    REVIEW {
+        int review_id PK
+        int product_id FK
+        int customer_id FK
+        tinyint rating
+    }
+    RETURNS {
+        int return_id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+    }
+    REFUNDS {
+        int refund_id PK
+        int return_id FK
+        int payment_id FK
+        decimal refund_amount
+    }
+    AUDITLOGS {
+        bigint log_id PK
+        varchar table_name
+        varchar record_id
+        varchar action_type
+        json old_value
+        json new_value
+    }</code></pre><p class="mermaid-note">Offline viewer: paste this diagram into GitHub or mermaid.live for an interactive graph, or follow the FK Cheat Sheet table below.</p></div>
+<hr />
+<h2 id="3-seed-data-built-in-interview-edge-cases">3. Seed Data &amp; Built-in Interview Edge Cases <a class="anchor" href="#3-seed-data-built-in-interview-edge-cases" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Table</th><th style="text-align:right">Rows</th><th style="text-align:left">Built-in Edge Cases Exercised</th></tr></thead><tbody><tr><td style="text-align:left"><code class="inline-code">DEPARTMENTS</code></td><td style="text-align:right">5</td><td style="text-align:left">Engineering, Sales, Operations, Finance (1 employee), Support</td></tr><tr><td style="text-align:left"><code class="inline-code">EMPLOYEES</code></td><td style="text-align:right">13</td><td style="text-align:left">CEO (<code class="inline-code">manager_id IS NULL</code>), <strong>2nd highest salary 3-way tie (<code class="inline-code">140000.00</code>)</strong>, Sales highest salary tie (<code class="inline-code">Neha</code> &amp; <code class="inline-code">Karan</code>), <strong>2 employees earning &gt; manager</strong> (<code class="inline-code">Rohan &gt; Priya</code>, <code class="inline-code">Meera &gt; Dev</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">CUSTOMERS</code></td><td style="text-align:right">12</td><td style="text-align:left"><strong>Duplicate emails</strong> (<code class="inline-code">rahul.verma@example.com</code> x2, <code class="inline-code">neha.kapoor@example.com</code> x2), <strong>3 never-ordered</strong> (ids <code class="inline-code">6, 10, 11</code>), <strong>2 tied max order count</strong> (ids <code class="inline-code">1, 2</code> with 4 orders), <strong>3 bought 2025-only</strong> (ids <code class="inline-code">4, 5, 7</code>), <strong>2 bought all 5 categories</strong> (ids <code class="inline-code">1, 2</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">ADDRESSES</code></td><td style="text-align:right">14</td><td style="text-align:left">Multi-address customers (<code class="inline-code">Ankit</code>, <code class="inline-code">Priya</code>) across 7 cities</td></tr><tr><td style="text-align:left"><code class="inline-code">CATEGORIES</code></td><td style="text-align:right">5</td><td style="text-align:left"><code class="inline-code">Electronics</code>, <code class="inline-code">Home &amp; Kitchen</code>, <code class="inline-code">Apparel</code>, <code class="inline-code">Books</code>, <code class="inline-code">Fitness</code></td></tr><tr><td style="text-align:left"><code class="inline-code">SUPPLIERS</code></td><td style="text-align:right">5</td><td style="text-align:left"><code class="inline-code">TechNova Distributors</code> revenue = <code class="inline-code">107200.00</code> (&gt; 50k)</td></tr><tr><td style="text-align:left"><code class="inline-code">PRODUCTS</code></td><td style="text-align:right">16</td><td style="text-align:left"><strong>2 unordered products</strong> (<code class="inline-code">Winter Trench Coat</code>, <code class="inline-code">Smart Rowing Machine</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">WAREHOUSES</code></td><td style="text-align:right">3</td><td style="text-align:left"><code class="inline-code">West Hub</code>, <code class="inline-code">South Hub</code>, <code class="inline-code">North Hub</code></td></tr><tr><td style="text-align:left"><code class="inline-code">INVENTORY</code></td><td style="text-align:right">18</td><td style="text-align:left"><strong>8 low-stock / out-of-stock rows</strong> (<code class="inline-code">quantity_on_hand &lt;= reorder_level</code>, including <code class="inline-code">0</code> for <code class="inline-code">Mechanical Keyboard</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">PROMOTIONS</code></td><td style="text-align:right">4</td><td style="text-align:left">3 used promos + 1 unused inactive promo (<code class="inline-code">MONSOON20</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">COUPONS</code> / <code class="inline-code">CUSTOMERCOUPONS</code></td><td style="text-align:right">4 / 7</td><td style="text-align:left">6 redeemed, 1 unredeemed (<code class="inline-code">Vikram</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">ORDERS</code></td><td style="text-align:right">20</td><td style="text-align:left">Aug 2025–Jun 2026 (11 months), <strong>1 <code class="inline-code">NULL</code> <code class="inline-code">customer_id</code> guest row (<code class="inline-code">order_id = 20</code>)</strong> for <code class="inline-code">NOT IN</code> trap, reconciled <code class="inline-code">total_amount = subtotal_amount - discount_amount + tax_amount</code></td></tr><tr><td style="text-align:left"><code class="inline-code">ORDERDETAILS</code></td><td style="text-align:right">30</td><td style="text-align:left">Reconciles to the penny with <code class="inline-code">ORDERS.subtotal_amount</code></td></tr><tr><td style="text-align:left"><code class="inline-code">ORDERPROMOTION</code></td><td style="text-align:right">5</td><td style="text-align:left">Applied discounts on orders <code class="inline-code">7, 10, 11, 13, 19</code></td></tr><tr><td style="text-align:left"><code class="inline-code">PAYMENTS</code></td><td style="text-align:right">21</td><td style="text-align:left"><code class="inline-code">Completed</code> (18), <code class="inline-code">Failed</code> (1), <code class="inline-code">Pending</code> (1), <code class="inline-code">Refunded</code> (1); <strong>2 underpaid orders</strong> (<code class="inline-code">18</code> partial, <code class="inline-code">19</code> failed+pending)</td></tr><tr><td style="text-align:left"><code class="inline-code">SHIPPERS</code> / <code class="inline-code">SHIPMENTS</code></td><td style="text-align:right">3 / 18</td><td style="text-align:left">6 late delivered (<code class="inline-code">delivered_date &gt; promised_date</code>) + 1 <code class="inline-code">Delayed</code> in-transit (<code class="inline-code">order_id = 18</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">CART</code> / <code class="inline-code">CARTITEMS</code></td><td style="text-align:right">5 / 7</td><td style="text-align:left">3 abandoned carts (<code class="inline-code">1, 2, 4</code>), 1 converted (<code class="inline-code">3</code>), 1 active (<code class="inline-code">5</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">WISHLIST</code></td><td style="text-align:right">6</td><td style="text-align:left">5 wishlisted-not-bought + 1 already-bought (<code class="inline-code">Ankit</code> + <code class="inline-code">UltraBook Pro 14</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">REVIEW</code></td><td style="text-align:right">11</td><td style="text-align:left">3 products with <code class="inline-code">&gt;= 3</code> reviews (<code class="inline-code">UltraBook Pro 14</code>, <code class="inline-code">Espresso Maker</code>, <code class="inline-code">SQL Mastery Guide</code>), all avg <code class="inline-code">4.67</code></td></tr><tr><td style="text-align:left"><code class="inline-code">RETURNS</code> / <code class="inline-code">REFUNDS</code></td><td style="text-align:right">4 / 4</td><td style="text-align:left"><code class="inline-code">Noise-Cancel Headphones</code> returned twice (<code class="inline-code">qty = 2</code>, <code class="inline-code">refund = 9000.00</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">AUDITLOGS</code></td><td style="text-align:right">5</td><td style="text-align:left">JSON <code class="inline-code">old_value</code>/<code class="inline-code">new_value</code> audit snapshots across 5 tables</td></tr></tbody></table></div>
+<blockquote class="callout"><p><strong>Revenue convention:</strong> Most revenue/spend queries filter <code class="inline-code">o.order_status NOT IN (&#x27;Cancelled&#x27;, &#x27;Returned&#x27;)</code>. On this seed dataset, gross valid <code class="inline-code">ORDERDETAILS.line_total</code> = <strong><code class="inline-code">172,150.00</code></strong>, valid discounts = <strong><code class="inline-code">5,680.00</code></strong>, and net valid <code class="inline-code">ORDERS.total_amount</code> = <strong><code class="inline-code">166,470.00</code></strong> across 19 non-returned orders (average order value = <strong><code class="inline-code">8,761.58</code></strong>).</p></blockquote>
+<hr />
+<h2 id="4-section-a-core-6-interview-queries-q01q06">4. Section A — Core 6 Interview Queries (<code class="inline-code">Q01</code>–<code class="inline-code">Q06</code>) <a class="anchor" href="#4-section-a-core-6-interview-queries-q01q06" aria-label="Link to section">#</a></h2>
+<h3 id="q01-second-highest-salary-employees"><code class="inline-code">Q01</code> — Second Highest Salary (<code class="inline-code">EMPLOYEES</code>) <a class="anchor" href="#q01-second-highest-salary-employees" aria-label="Link to section">#</a></h3>
+<p><strong>Goal:</strong> Return the 2nd highest <em>distinct</em> salary (returns <code class="inline-code">NULL</code> if fewer than 2 distinct salaries exist).</p>
+<p><strong>Method 1 — Nested Subquery (works in all SQL dialects):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span> <span class="tok-kw">MAX</span>(salary) <span class="tok-kw">AS</span> second_highest_salary
+<span class="tok-kw">FROM</span> EMPLOYEES
+<span class="tok-kw">WHERE</span> salary &lt; (<span class="tok-kw">SELECT</span> <span class="tok-kw">MAX</span>(salary) <span class="tok-kw">FROM</span> EMPLOYEES);</code></pre></div>
+<p><strong>Method 2 — <code class="inline-code">LIMIT 1 OFFSET 1</code> wrapped in <code class="inline-code">IFNULL</code> (MySQL idiom):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span> <span class="tok-kw">IFNULL</span>(
+    (
+        <span class="tok-kw">SELECT</span> <span class="tok-kw">DISTINCT</span> salary
+        <span class="tok-kw">FROM</span> EMPLOYEES
+        <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> salary <span class="tok-kw">DESC</span>
+        <span class="tok-kw">LIMIT</span> <span class="tok-num">1</span> <span class="tok-kw">OFFSET</span> <span class="tok-num">1</span>
+    ),
+    <span class="tok-kw">NULL</span>
+) <span class="tok-kw">AS</span> second_highest_salary;</code></pre></div>
+<p>**Method 3 — <code class="inline-code">DENSE_RANK()</code> Window Function (generalizes to *N*th highest):**</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> ranked_salaries <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        employee_id,
+        first_name,
+        last_name,
+        salary,
+        <span class="tok-kw">DENSE_RANK</span>() <span class="tok-kw">OVER</span> (<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> salary <span class="tok-kw">DESC</span>) <span class="tok-kw">AS</span> sal_rank
+    <span class="tok-kw">FROM</span> EMPLOYEES
+)
+<span class="tok-kw">SELECT</span> employee_id, first_name, last_name, salary
+<span class="tok-kw">FROM</span> ranked_salaries
+<span class="tok-kw">WHERE</span> sal_rank = <span class="tok-num">2</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> Scalar = <strong><code class="inline-code">140000.00</code></strong>. Method 3 returns <strong>all 3 tied employees</strong>: <code class="inline-code">Rohan Kapoor</code>, <code class="inline-code">Neha Sharma</code>, <code class="inline-code">Karan Verma</code>.</li><li><strong>Edge cases:</strong></li><li>Always use <code class="inline-code">DISTINCT</code> with <code class="inline-code">LIMIT ... OFFSET 1</code> and <code class="inline-code">DENSE_RANK()</code> (not <code class="inline-code">RANK()</code> or <code class="inline-code">ROW_NUMBER()</code>) so salary ties don't break the 2nd-highest calculation.</li><li>Wrapping the <code class="inline-code">LIMIT</code> subquery inside <code class="inline-code">SELECT IFNULL((...), NULL)</code> guarantees a single <code class="inline-code">NULL</code> row instead of an empty result set when the table has only 1 distinct salary.</li></ul>
+<hr />
+<h3 id="q02-duplicate-emails-customers"><code class="inline-code">Q02</code> — Duplicate Emails (<code class="inline-code">CUSTOMERS</code>) <a class="anchor" href="#q02-duplicate-emails-customers" aria-label="Link to section">#</a></h3>
+<p><strong>Goal:</strong> Find duplicate emails, inspect all duplicate rows, and safely remove extras keeping the lowest <code class="inline-code">customer_id</code>.</p>
+<p><strong>1) Find duplicate email values:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span> email, <span class="tok-kw">COUNT</span>(*) <span class="tok-kw">AS</span> occurrence_count
+<span class="tok-kw">FROM</span> CUSTOMERS
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> email
+<span class="tok-kw">HAVING</span> <span class="tok-kw">COUNT</span>(*) &gt; <span class="tok-num">1</span>;</code></pre></div>
+<p><strong>2) Show full rows for all duplicates:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span> c.*
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> (
+    <span class="tok-kw">SELECT</span> email
+    <span class="tok-kw">FROM</span> CUSTOMERS
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> email
+    <span class="tok-kw">HAVING</span> <span class="tok-kw">COUNT</span>(*) &gt; <span class="tok-num">1</span>
+) dup <span class="tok-kw">ON</span> dup.email = c.email
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> c.email, c.customer_id;</code></pre></div>
+<p><strong>3) Safe MySQL <code class="inline-code">DELETE</code> keeping the lowest <code class="inline-code">customer_id</code> (preview with <code class="inline-code">SELECT</code> first!):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-cm">-- Note: MySQL raises Error 1093 if you DELETE FROM CUSTOMERS using a direct subquery on CUSTOMERS.</span>
+<span class="tok-cm">-- Safe self-join syntax (run only AFTER reassigning FK references in ORDERS/ADDRESSES/etc.):</span>
+<span class="tok-kw">DELETE</span> c1
+<span class="tok-kw">FROM</span> CUSTOMERS c1
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> CUSTOMERS c2
+    <span class="tok-kw">ON</span> c1.email = c2.email
+   <span class="tok-kw">AND</span> c1.customer_id &gt; c2.customer_id;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">neha.kapoor@example.com</code> (count <code class="inline-code">2</code>: ids <code class="inline-code">5, 6</code>), <code class="inline-code">rahul.verma@example.com</code> (count <code class="inline-code">2</code>: ids <code class="inline-code">3, 4</code>).</li><li><strong>Edge case:</strong> Because <code class="inline-code">ADDRESSES</code>, <code class="inline-code">ORDERS</code>, <code class="inline-code">CART</code>, <code class="inline-code">WISHLIST</code>, <code class="inline-code">REVIEW</code>, and <code class="inline-code">CUSTOMERCOUPONS</code> have foreign keys pointing to <code class="inline-code">CUSTOMERS</code>, deleting <code class="inline-code">customer_id = 4</code> fails with a FK constraint error until child rows are merged/reassigned. Mention that in interviews!</li></ul>
+<hr />
+<h3 id="q03-customer-who-placed-the-largest-number-of-orders-customers-orders"><code class="inline-code">Q03</code> — Customer Who Placed the Largest Number of Orders (<code class="inline-code">CUSTOMERS</code>, <code class="inline-code">ORDERS</code>) <a class="anchor" href="#q03-customer-who-placed-the-largest-number-of-orders-customers-orders" aria-label="Link to section">#</a></h3>
+<p><strong>Goal:</strong> Find the customer(s) with the highest order count.</p>
+<p><strong>Method 1 — Fast <code class="inline-code">LIMIT 1</code> (single winner — NOT tie-safe):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    c.customer_id,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    <span class="tok-kw">COUNT</span>(o.order_id) <span class="tok-kw">AS</span> order_count
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERS o <span class="tok-kw">ON</span> o.customer_id = c.customer_id
+<span class="tok-kw">WHERE</span> o.order_status &lt;&gt; <span class="tok-str">&#x27;Cancelled&#x27;</span>
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> c.customer_id, c.first_name, c.last_name
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> order_count <span class="tok-kw">DESC</span>
+<span class="tok-kw">LIMIT</span> <span class="tok-num">1</span>;</code></pre></div>
+<p><strong>Method 2 — Tie-safe <code class="inline-code">DENSE_RANK()</code> (preferred interview answer):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> customer_orders <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        c.customer_id,
+        <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+        <span class="tok-kw">COUNT</span>(o.order_id) <span class="tok-kw">AS</span> order_count,
+        <span class="tok-kw">DENSE_RANK</span>() <span class="tok-kw">OVER</span> (<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> <span class="tok-kw">COUNT</span>(o.order_id) <span class="tok-kw">DESC</span>) <span class="tok-kw">AS</span> rnk
+    <span class="tok-kw">FROM</span> CUSTOMERS c
+    <span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERS o <span class="tok-kw">ON</span> o.customer_id = c.customer_id
+    <span class="tok-kw">WHERE</span> o.order_status &lt;&gt; <span class="tok-str">&#x27;Cancelled&#x27;</span>
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> c.customer_id, c.first_name, c.last_name
+)
+<span class="tok-kw">SELECT</span> customer_id, customer_name, order_count
+<span class="tok-kw">FROM</span> customer_orders
+<span class="tok-kw">WHERE</span> rnk = <span class="tok-num">1</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> customer_id;</code></pre></div>
+<ul><li><strong>Verified result (tie-safe):</strong> <code class="inline-code">Ankit Sharma</code> (<strong>4</strong> orders) and <code class="inline-code">Priya Menon</code> (<strong>4</strong> orders).</li><li><strong>Edge case:</strong> <code class="inline-code">LIMIT 1</code> silently drops <code class="inline-code">Priya Menon</code>! Always ask the interviewer: <em>"If two customers tie, should I return all of them?"</em></li></ul>
+<hr />
+<h3 id="q04-department-highest-salary-departments-employees"><code class="inline-code">Q04</code> — Department Highest Salary (<code class="inline-code">DEPARTMENTS</code>, <code class="inline-code">EMPLOYEES</code>) <a class="anchor" href="#q04-department-highest-salary-departments-employees" aria-label="Link to section">#</a></h3>
+<p><strong>Goal:</strong> Return the highest-paid employee(s) in every department.</p>
+<p><strong>Method 1 — Multi-column <code class="inline-code">IN</code> subquery:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    d.department_name,
+    <span class="tok-kw">CONCAT</span>(e.first_name, <span class="tok-str">&#x27; &#x27;</span>, e.last_name) <span class="tok-kw">AS</span> employee_name,
+    e.salary
+<span class="tok-kw">FROM</span> EMPLOYEES e
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> DEPARTMENTS d <span class="tok-kw">ON</span> d.department_id = e.department_id
+<span class="tok-kw">WHERE</span> (e.department_id, e.salary) <span class="tok-kw">IN</span> (
+    <span class="tok-kw">SELECT</span> department_id, <span class="tok-kw">MAX</span>(salary)
+    <span class="tok-kw">FROM</span> EMPLOYEES
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> department_id
+)
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> d.department_name, employee_name;</code></pre></div>
+<p><strong>Method 2 — <code class="inline-code">DENSE_RANK()</code> partitioned by department:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> dept_ranked <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        d.department_name,
+        <span class="tok-kw">CONCAT</span>(e.first_name, <span class="tok-str">&#x27; &#x27;</span>, e.last_name) <span class="tok-kw">AS</span> employee_name,
+        e.salary,
+        <span class="tok-kw">DENSE_RANK</span>() <span class="tok-kw">OVER</span> (<span class="tok-kw">PARTITION</span> <span class="tok-kw">BY</span> e.department_id <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> e.salary <span class="tok-kw">DESC</span>) <span class="tok-kw">AS</span> rnk
+    <span class="tok-kw">FROM</span> EMPLOYEES e
+    <span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> DEPARTMENTS d <span class="tok-kw">ON</span> d.department_id = e.department_id
+)
+<span class="tok-kw">SELECT</span> department_name, employee_name, salary
+<span class="tok-kw">FROM</span> dept_ranked
+<span class="tok-kw">WHERE</span> rnk = <span class="tok-num">1</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> department_name, employee_name;</code></pre></div>
+<ul><li><strong>Verified result (6 rows):</strong> Engineering: <code class="inline-code">Aarav Mehta</code> (<code class="inline-code">180000</code>), Finance: <code class="inline-code">Siddharth Roy</code> (<code class="inline-code">125000</code>), Operations: <code class="inline-code">Meera Joshi</code> (<code class="inline-code">118000</code>), <strong>Sales (tie!): <code class="inline-code">Karan Verma</code> &amp; <code class="inline-code">Neha Sharma</code> (<code class="inline-code">140000</code>)</strong>, Support: <code class="inline-code">Pooja Kulkarni</code> (<code class="inline-code">90000</code>).</li><li><strong>Edge case:</strong> If a department can have 0 employees, switch <code class="inline-code">INNER JOIN</code> to <code class="inline-code">LEFT JOIN</code> starting from <code class="inline-code">DEPARTMENTS</code> in Method 2.</li></ul>
+<hr />
+<h3 id="q05-customers-who-never-ordered-customers-orders"><code class="inline-code">Q05</code> — Customers Who Never Ordered (<code class="inline-code">CUSTOMERS</code>, <code class="inline-code">ORDERS</code>) <a class="anchor" href="#q05-customers-who-never-ordered-customers-orders" aria-label="Link to section">#</a></h3>
+<p><strong>Goal:</strong> Find customers with zero rows in <code class="inline-code">ORDERS</code>.</p>
+<p><strong>Method 1 — <code class="inline-code">LEFT JOIN ... IS NULL</code>:</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span> c.customer_id, c.first_name, c.last_name, c.email
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERS o <span class="tok-kw">ON</span> o.customer_id = c.customer_id
+<span class="tok-kw">WHERE</span> o.order_id <span class="tok-kw">IS</span> <span class="tok-kw">NULL</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> c.customer_id;</code></pre></div>
+<p><strong>Method 2 — <code class="inline-code">NOT EXISTS</code> (safest &amp; cleanest optimizer plan):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span> c.customer_id, c.first_name, c.last_name, c.email
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">WHERE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">EXISTS</span> (
+    <span class="tok-kw">SELECT</span> <span class="tok-num">1</span>
+    <span class="tok-kw">FROM</span> ORDERS o
+    <span class="tok-kw">WHERE</span> o.customer_id = c.customer_id
+)
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> c.customer_id;</code></pre></div>
+<p><strong>Method 3 — Safe <code class="inline-code">NOT IN</code> (filtering out <code class="inline-code">NULL</code>!):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-cm">-- TRAP (DO NOT USE): returns 0 ROWS here because order_id = 20 has customer_id IS NULL!</span>
+<span class="tok-cm">-- SELECT * FROM CUSTOMERS WHERE customer_id NOT IN (SELECT customer_id FROM ORDERS);</span>
+
+<span class="tok-cm">-- SAFE VERSION:</span>
+<span class="tok-kw">SELECT</span> c.customer_id, c.first_name, c.last_name, c.email
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">WHERE</span> c.customer_id <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (
+    <span class="tok-kw">SELECT</span> o.customer_id
+    <span class="tok-kw">FROM</span> ORDERS o
+    <span class="tok-kw">WHERE</span> o.customer_id <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>
+)
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> c.customer_id;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Neha Kapoor</code> (<code class="inline-code">customer_id = 6</code>), <code class="inline-code">Meera Pillai</code> (<code class="inline-code">10</code>), <code class="inline-code">Vikram Singh</code> (<code class="inline-code">11</code>).</li><li><strong>Why the <code class="inline-code">NOT IN</code> trap happens:</strong> SQL uses three-valued logic (<code class="inline-code">TRUE</code>, <code class="inline-code">FALSE</code>, <code class="inline-code">UNKNOWN</code>). <code class="inline-code">x NOT IN (1, 2, NULL)</code> evaluates to <code class="inline-code">x &lt;&gt; 1 AND x &lt;&gt; 2 AND x &lt;&gt; NULL</code>, which is always <code class="inline-code">UNKNOWN</code>, so <strong>zero rows</strong> match!</li></ul>
+<hr />
+<h3 id="q06-customer-order-greater-than-5000-name-customers-orders"><code class="inline-code">Q06</code> — Customer Order Greater Than 5000 Name (<code class="inline-code">CUSTOMERS</code>, <code class="inline-code">ORDERS</code>) <a class="anchor" href="#q06-customer-order-greater-than-5000-name-customers-orders" aria-label="Link to section">#</a></h3>
+<blockquote class="callout"><p>[!IMPORTANT] <strong>Interview Ambiguity Alert ("Customer order greater than 5000 name"):</strong> This prompt is worded ambiguously in real interviews. Clarify out loud in 10 seconds whether the interviewer wants <strong>(A) all customers whose cumulative spend &gt; 5000</strong>, <strong>(B) only the single highest-spending customer &gt; 5000</strong>, or <strong>(C) customers with at least one single order &gt; 5000</strong>.</p></blockquote>
+<p><strong>Variant (A) — All customers with total spend &gt; 5000 (<code class="inline-code">HAVING SUM(...) &gt; 5000</code>):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    c.customer_id,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    <span class="tok-kw">SUM</span>(o.total_amount) <span class="tok-kw">AS</span> total_spent
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERS o <span class="tok-kw">ON</span> o.customer_id = c.customer_id
+<span class="tok-kw">WHERE</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> c.customer_id, c.first_name, c.last_name
+<span class="tok-kw">HAVING</span> <span class="tok-kw">SUM</span>(o.total_amount) &gt; <span class="tok-num">5000</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> total_spent <span class="tok-kw">DESC</span>;</code></pre></div>
+<p><em>Verified result (5 rows):</em> <code class="inline-code">Ankit Sharma</code> (<code class="inline-code">62250.00</code>), <code class="inline-code">Priya Menon</code> (<code class="inline-code">56870.00</code>), <code class="inline-code">Divya Reddy</code> (<code class="inline-code">14000.00</code>), <code class="inline-code">Sana Khan</code> (<code class="inline-code">12700.00</code>), <strong><code class="inline-code">Rahul Verma</code> (<code class="inline-code">5700.00</code> — two small orders: <code class="inline-code">2900 + 2800</code>)</strong>.</p>
+<p><strong>Variant (B) — Only the highest spender &gt; 5000 (<code class="inline-code">ORDER BY total_spent DESC LIMIT 1</code>):</strong></p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    c.customer_id,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    <span class="tok-kw">SUM</span>(o.total_amount) <span class="tok-kw">AS</span> total_spent
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERS o <span class="tok-kw">ON</span> o.customer_id = c.customer_id
+<span class="tok-kw">WHERE</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> c.customer_id, c.first_name, c.last_name
+<span class="tok-kw">HAVING</span> <span class="tok-kw">SUM</span>(o.total_amount) &gt; <span class="tok-num">5000</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> total_spent <span class="tok-kw">DESC</span>
+<span class="tok-kw">LIMIT</span> <span class="tok-num">1</span>;</code></pre></div>
+<p><em>Verified result (1 row):</em> <code class="inline-code">Ankit Sharma</code> (<code class="inline-code">62250.00</code>). <em>(For tie-safety, swap <code class="inline-code">LIMIT 1</code> with <code class="inline-code">DENSE_RANK() OVER (ORDER BY SUM(o.total_amount) DESC) = 1</code>.)</em></p>
+<p>**Variant (C) — Customers with a <em>single</em> order &gt; 5000 (<code class="inline-code">WHERE o.total_amount &gt; 5000</code>):**</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span> <span class="tok-kw">DISTINCT</span>
+    c.customer_id,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    o.order_id,
+    o.total_amount
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERS o <span class="tok-kw">ON</span> o.customer_id = c.customer_id
+<span class="tok-kw">WHERE</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+  <span class="tok-kw">AND</span> o.total_amount &gt; <span class="tok-num">5000</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> o.total_amount <span class="tok-kw">DESC</span>;</code></pre></div>
+<p><em>Verified result (7 orders, 4 distinct customers):</em> <code class="inline-code">Priya</code> (<code class="inline-code">#8: 42200</code>, <code class="inline-code">#4: 8500</code>), <code class="inline-code">Ankit</code> (<code class="inline-code">#1: 41750</code>, <code class="inline-code">#10: 9800</code>, <code class="inline-code">#18: 6400</code>), <code class="inline-code">Sana</code> (<code class="inline-code">#15: 12700</code>), <code class="inline-code">Divya</code> (<code class="inline-code">#13: 10000</code>). <strong>Notice <code class="inline-code">Rahul Verma</code> is excluded here!</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Variant</th><th style="text-align:left">Filter Clause</th><th style="text-align:right">Rows Returned</th><th style="text-align:left">Includes Rahul (<code class="inline-code">2900 + 2800</code>)?</th></tr></thead><tbody><tr><td style="text-align:left"><strong>(A)</strong> Total spend &gt; 5000</td><td style="text-align:left"><code class="inline-code">HAVING SUM(o.total_amount) &gt; 5000</code></td><td style="text-align:right">5 customers</td><td style="text-align:left"><strong>Yes</strong></td></tr><tr><td style="text-align:left"><strong>(B)</strong> Top spender &gt; 5000</td><td style="text-align:left"><code class="inline-code">HAVING ... ORDER BY ... DESC LIMIT 1</code></td><td style="text-align:right">1 customer (<code class="inline-code">Ankit</code>)</td><td style="text-align:left">No</td></tr><tr><td style="text-align:left"><strong>(C)</strong> Single order &gt; 5000</td><td style="text-align:left"><code class="inline-code">WHERE o.total_amount &gt; 5000</code></td><td style="text-align:right">7 orders / 4 customers</td><td style="text-align:left"><strong>No</strong></td></tr></tbody></table></div>
+<hr />
+<h2 id="5-section-b-25-table-multi-join-queries-q07q24">5. Section B — 25-Table Multi-Join Queries (<code class="inline-code">Q07</code>–<code class="inline-code">Q24</code>) <a class="anchor" href="#5-section-b-25-table-multi-join-queries-q07q24" aria-label="Link to section">#</a></h2>
+<h3 id="q07-category-revenue"><code class="inline-code">Q07</code> — Category Revenue <a class="anchor" href="#q07-category-revenue" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    cat.category_id,
+    cat.category_name,
+    <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> o.order_id <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">THEN</span> od.quantity <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>), <span class="tok-num">0</span>) <span class="tok-kw">AS</span> units_sold,
+    <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> o.order_id <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">THEN</span> od.line_total <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>), <span class="tok-num">0.00</span>) <span class="tok-kw">AS</span> gross_revenue
+<span class="tok-kw">FROM</span> CATEGORIES cat
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.category_id = cat.category_id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.product_id = p.product_id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERS o
+    <span class="tok-kw">ON</span> o.order_id = od.order_id
+   <span class="tok-kw">AND</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> cat.category_id, cat.category_name
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> gross_revenue <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Electronics</code> (<code class="inline-code">107200.00</code>), <code class="inline-code">Home &amp; Kitchen</code> (<code class="inline-code">31500.00</code>), <code class="inline-code">Fitness</code> (<code class="inline-code">15200.00</code>), <code class="inline-code">Apparel</code> (<code class="inline-code">12900.00</code>), <code class="inline-code">Books</code> (<code class="inline-code">5350.00</code>). Total = <code class="inline-code">172150.00</code>.</li><li><strong>Gotcha:</strong> With a <code class="inline-code">LEFT JOIN</code>, putting the status filter only in <code class="inline-code">ON</code> still leaves <code class="inline-code">od.line_total</code> populated for returned order <code class="inline-code">#9</code> (<code class="inline-code">4500.00</code>)! Checking <code class="inline-code">CASE WHEN o.order_id IS NOT NULL THEN od.line_total ELSE 0 END</code> excludes returned orders while still preserving zero-sale categories.</li></ul>
+<hr />
+<h3 id="q08-unordered-products"><code class="inline-code">Q08</code> — Unordered Products <a class="anchor" href="#q08-unordered-products" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span> p.product_id, p.sku, p.product_name, cat.category_name, p.unit_price
+<span class="tok-kw">FROM</span> PRODUCTS p
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> CATEGORIES cat <span class="tok-kw">ON</span> cat.category_id = p.category_id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.product_id = p.product_id
+<span class="tok-kw">WHERE</span> od.order_detail_id <span class="tok-kw">IS</span> <span class="tok-kw">NULL</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> p.product_id;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Winter Trench Coat</code> (<code class="inline-code">product_id = 10</code>), <code class="inline-code">Smart Rowing Machine</code> (<code class="inline-code">16</code>).</li></ul>
+<hr />
+<h3 id="q09-best-selling-product-by-units-revenue"><code class="inline-code">Q09</code> — Best-Selling Product (by Units &amp; Revenue) <a class="anchor" href="#q09-best-selling-product-by-units-revenue" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    p.product_id,
+    p.product_name,
+    <span class="tok-kw">SUM</span>(od.quantity) <span class="tok-kw">AS</span> total_units_sold,
+    <span class="tok-kw">SUM</span>(od.line_total) <span class="tok-kw">AS</span> total_revenue
+<span class="tok-kw">FROM</span> PRODUCTS p
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.product_id = p.product_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERS o
+    <span class="tok-kw">ON</span> o.order_id = od.order_id
+   <span class="tok-kw">AND</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> p.product_id, p.product_name
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> total_units_sold <span class="tok-kw">DESC</span>, total_revenue <span class="tok-kw">DESC</span>
+<span class="tok-kw">LIMIT</span> <span class="tok-num">1</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> By <strong>units</strong> = <code class="inline-code">Cork Yoga Mat</code> (<strong>4 units</strong>, <code class="inline-code">4800.00</code>). By <strong>revenue</strong> (<code class="inline-code">ORDER BY total_revenue DESC</code>) = <code class="inline-code">UltraBook Pro 14</code> (<strong>2 units</strong>, <code class="inline-code">84000.00</code>). Clarify which metric the interviewer means!</li></ul>
+<hr />
+<h3 id="q10-city-average-order-value-aov-using-addresses"><code class="inline-code">Q10</code> — City Average Order Value (AOV) using <code class="inline-code">ADDRESSES</code> <a class="anchor" href="#q10-city-average-order-value-aov-using-addresses" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    a.city,
+    <span class="tok-kw">COUNT</span>(<span class="tok-kw">DISTINCT</span> o.order_id) <span class="tok-kw">AS</span> order_count,
+    <span class="tok-kw">ROUND</span>(<span class="tok-kw">AVG</span>(o.total_amount), <span class="tok-num">2</span>) <span class="tok-kw">AS</span> avg_order_value,
+    <span class="tok-kw">SUM</span>(o.total_amount) <span class="tok-kw">AS</span> city_revenue
+<span class="tok-kw">FROM</span> ORDERS o
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ADDRESSES a <span class="tok-kw">ON</span> a.address_id = o.shipping_address_id
+<span class="tok-kw">WHERE</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> a.city
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> avg_order_value <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Bengaluru</code> (<code class="inline-code">14217.50</code>), <code class="inline-code">Kolkata</code> (<code class="inline-code">12700.00</code>), <code class="inline-code">Mumbai</code> (<code class="inline-code">10983.33</code>), <code class="inline-code">Pune</code> (<code class="inline-code">7000.00</code>), <code class="inline-code">Chennai</code> (<code class="inline-code">4700.00</code>), <code class="inline-code">Hyderabad</code> (<code class="inline-code">4200.00</code>), <code class="inline-code">Delhi</code> (<code class="inline-code">2400.00</code>).</li><li><strong>Edge case:</strong> Join <code class="inline-code">ADDRESSES</code> on <code class="inline-code">o.shipping_address_id</code>, <strong>not</strong> <code class="inline-code">o.customer_id</code> — joining on <code class="inline-code">customer_id</code> duplicates rows for customers with both <code class="inline-code">Home</code> and <code class="inline-code">Work</code> addresses!</li></ul>
+<hr />
+<h3 id="q11-employees-earning-more-than-their-manager-self-join"><code class="inline-code">Q11</code> — Employees Earning More Than Their Manager (Self-Join) <a class="anchor" href="#q11-employees-earning-more-than-their-manager-self-join" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    <span class="tok-kw">CONCAT</span>(e.first_name, <span class="tok-str">&#x27; &#x27;</span>, e.last_name) <span class="tok-kw">AS</span> employee_name,
+    e.salary <span class="tok-kw">AS</span> employee_salary,
+    <span class="tok-kw">CONCAT</span>(m.first_name, <span class="tok-str">&#x27; &#x27;</span>, m.last_name) <span class="tok-kw">AS</span> manager_name,
+    m.salary <span class="tok-kw">AS</span> manager_salary,
+    e.salary - m.salary <span class="tok-kw">AS</span> diff_amount
+<span class="tok-kw">FROM</span> EMPLOYEES e
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> EMPLOYEES m <span class="tok-kw">ON</span> e.manager_id = m.employee_id
+<span class="tok-kw">WHERE</span> e.salary &gt; m.salary
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> diff_amount <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Rohan Kapoor</code> (<code class="inline-code">140000</code>) &gt; <code class="inline-code">Priya Nair</code> (<code class="inline-code">130000</code>); <code class="inline-code">Meera Joshi</code> (<code class="inline-code">118000</code>) &gt; <code class="inline-code">Dev Patel</code> (<code class="inline-code">110000</code>).</li><li><strong>Edge case:</strong> <code class="inline-code">INNER JOIN</code> automatically excludes the CEO (<code class="inline-code">manager_id IS NULL</code>). Use <code class="inline-code">LEFT JOIN</code> only when you need to display the CEO too.</li></ul>
+<hr />
+<h3 id="q12-payment-status-summary"><code class="inline-code">Q12</code> — Payment Status Summary <a class="anchor" href="#q12-payment-status-summary" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    payment_status,
+    <span class="tok-kw">COUNT</span>(*) <span class="tok-kw">AS</span> transaction_count,
+    <span class="tok-kw">SUM</span>(amount) <span class="tok-kw">AS</span> total_amount,
+    <span class="tok-kw">ROUND</span>(<span class="tok-kw">AVG</span>(amount), <span class="tok-num">2</span>) <span class="tok-kw">AS</span> avg_amount
+<span class="tok-kw">FROM</span> PAYMENTS
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> payment_status
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> total_amount <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Completed</code> (<code class="inline-code">18</code>, <code class="inline-code">160070.00</code>), <code class="inline-code">Refunded</code> (<code class="inline-code">1</code>, <code class="inline-code">4500.00</code>), <code class="inline-code">Failed</code> (<code class="inline-code">1</code>, <code class="inline-code">4000.00</code>), <code class="inline-code">Pending</code> (<code class="inline-code">1</code>, <code class="inline-code">4000.00</code>).</li></ul>
+<hr />
+<h3 id="q13-underpaid-orders"><code class="inline-code">Q13</code> — Underpaid Orders <a class="anchor" href="#q13-underpaid-orders" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    o.order_id,
+    o.customer_id,
+    o.order_status,
+    o.total_amount <span class="tok-kw">AS</span> order_total,
+    <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> p.payment_status = <span class="tok-str">&#x27;Completed&#x27;</span> <span class="tok-kw">THEN</span> p.amount <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>), <span class="tok-num">0.00</span>) <span class="tok-kw">AS</span> completed_paid,
+    o.total_amount - <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> p.payment_status = <span class="tok-str">&#x27;Completed&#x27;</span> <span class="tok-kw">THEN</span> p.amount <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>), <span class="tok-num">0.00</span>) <span class="tok-kw">AS</span> balance_due
+<span class="tok-kw">FROM</span> ORDERS o
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> PAYMENTS p <span class="tok-kw">ON</span> p.order_id = o.order_id
+<span class="tok-kw">WHERE</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> o.order_id, o.customer_id, o.order_status, o.total_amount
+<span class="tok-kw">HAVING</span> completed_paid &lt; o.total_amount
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> balance_due <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong></li><li><code class="inline-code">order_id = 18</code>: total <code class="inline-code">6400.00</code>, completed paid <code class="inline-code">4000.00</code>, <strong>due <code class="inline-code">2400.00</code></strong> (partial payment)</li><li><code class="inline-code">order_id = 19</code>: total <code class="inline-code">4000.00</code>, completed paid <code class="inline-code">0.00</code>, <strong>due <code class="inline-code">4000.00</code></strong> (<code class="inline-code">Failed</code> + <code class="inline-code">Pending</code> attempts only)</li></ul>
+<hr />
+<h3 id="q14-promotion-discount-revenue-promotions-orderpromotion"><code class="inline-code">Q14</code> — Promotion Discount &amp; Revenue (<code class="inline-code">PROMOTIONS</code>, <code class="inline-code">ORDERPROMOTION</code>) <a class="anchor" href="#q14-promotion-discount-revenue-promotions-orderpromotion" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    pr.promotion_id,
+    pr.promo_code,
+    pr.promo_name,
+    <span class="tok-kw">COUNT</span>(op.order_id) <span class="tok-kw">AS</span> orders_used,
+    <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(op.discount_applied), <span class="tok-num">0.00</span>) <span class="tok-kw">AS</span> total_discount_given,
+    <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(o.total_amount), <span class="tok-num">0.00</span>) <span class="tok-kw">AS</span> promo_order_revenue
+<span class="tok-kw">FROM</span> PROMOTIONS pr
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERPROMOTION op <span class="tok-kw">ON</span> op.promotion_id = pr.promotion_id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERS o
+    <span class="tok-kw">ON</span> o.order_id = op.order_id
+   <span class="tok-kw">AND</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> pr.promotion_id, pr.promo_code, pr.promo_name
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> promo_order_revenue <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">FLAT500</code> (<code class="inline-code">3</code> uses, <code class="inline-code">1500.00</code> discount, <code class="inline-code">18500.00</code> revenue), <code class="inline-code">TECH15</code> (<code class="inline-code">1</code>, <code class="inline-code">1000.00</code>, <code class="inline-code">10000.00</code>), <code class="inline-code">NEWYEAR26</code> (<code class="inline-code">1</code>, <code class="inline-code">430.00</code>, <code class="inline-code">3870.00</code>), <code class="inline-code">MONSOON20</code> (<code class="inline-code">0</code>, <code class="inline-code">0.00</code>, <code class="inline-code">0.00</code>).</li><li><strong>Edge case:</strong> If an order ever stacks 2+ promotions, <code class="inline-code">SUM(o.total_amount)</code> counts that order under each promotion. Note that for finance reconciliation, you'd apportion or de-duplicate per order.</li></ul>
+<hr />
+<h3 id="q15-abandoned-cart-value-cart-cartitems"><code class="inline-code">Q15</code> — Abandoned Cart Value (<code class="inline-code">CART</code>, <code class="inline-code">CARTITEMS</code>) <a class="anchor" href="#q15-abandoned-cart-value-cart-cartitems" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    ca.cart_id,
+    c.customer_id,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    <span class="tok-kw">SUM</span>(ci.quantity) <span class="tok-kw">AS</span> total_items,
+    <span class="tok-kw">SUM</span>(ci.quantity * p.unit_price) <span class="tok-kw">AS</span> abandoned_cart_value
+<span class="tok-kw">FROM</span> CART ca
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> CUSTOMERS c <span class="tok-kw">ON</span> c.customer_id = ca.customer_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> CARTITEMS ci <span class="tok-kw">ON</span> ci.cart_id = ca.cart_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.product_id = ci.product_id
+<span class="tok-kw">WHERE</span> ca.cart_status = <span class="tok-str">&#x27;Abandoned&#x27;</span>
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> ca.cart_id, c.customer_id, c.first_name, c.last_name
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> abandoned_cart_value <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">cart_id = 1</code> (<code class="inline-code">Vikram Singh</code>: <code class="inline-code">30400.00</code>), <code class="inline-code">cart_id = 2</code> (<code class="inline-code">Meera Pillai</code>: <code class="inline-code">7700.00</code>), <code class="inline-code">cart_id = 4</code> (<code class="inline-code">Kabir Joshi</code>: <code class="inline-code">5500.00</code>).</li></ul>
+<hr />
+<h3 id="q16-wishlisted-but-not-bought-wishlist"><code class="inline-code">Q16</code> — Wishlisted But Not Bought (<code class="inline-code">WISHLIST</code>) <a class="anchor" href="#q16-wishlisted-but-not-bought-wishlist" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    w.customer_id,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    p.product_id,
+    p.product_name,
+    p.unit_price,
+    w.added_at
+<span class="tok-kw">FROM</span> WISHLIST w
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> CUSTOMERS c <span class="tok-kw">ON</span> c.customer_id = w.customer_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.product_id = w.product_id
+<span class="tok-kw">WHERE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">EXISTS</span> (
+    <span class="tok-kw">SELECT</span> <span class="tok-num">1</span>
+    <span class="tok-kw">FROM</span> ORDERS o
+    <span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.order_id = o.order_id
+    <span class="tok-kw">WHERE</span> o.customer_id = w.customer_id
+      <span class="tok-kw">AND</span> od.product_id = w.product_id
+      <span class="tok-kw">AND</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+)
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> w.customer_id, p.product_id;</code></pre></div>
+<ul><li><strong>Verified result (5 rows):</strong> <code class="inline-code">Ankit -&gt; Smart Rowing Machine</code>, <code class="inline-code">Priya -&gt; Winter Trench Coat</code>, <code class="inline-code">Kabir -&gt; Espresso Maker</code>, <code class="inline-code">Meera -&gt; Smart Rowing Machine</code>, <code class="inline-code">Vikram -&gt; UltraBook Pro 14</code>.</li><li><strong>Correctly excluded:</strong> <code class="inline-code">Ankit -&gt; UltraBook Pro 14</code> (he bought it in <code class="inline-code">order_id = 1</code>!).</li></ul>
+<hr />
+<h3 id="q17-top-rated-products-with-3-reviews-review"><code class="inline-code">Q17</code> — Top-Rated Products with &gt;= 3 Reviews (<code class="inline-code">REVIEW</code>) <a class="anchor" href="#q17-top-rated-products-with-3-reviews-review" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    p.product_id,
+    p.product_name,
+    <span class="tok-kw">COUNT</span>(r.review_id) <span class="tok-kw">AS</span> review_count,
+    <span class="tok-kw">ROUND</span>(<span class="tok-kw">AVG</span>(r.rating), <span class="tok-num">2</span>) <span class="tok-kw">AS</span> avg_rating
+<span class="tok-kw">FROM</span> PRODUCTS p
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> REVIEW r <span class="tok-kw">ON</span> r.product_id = p.product_id
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> p.product_id, p.product_name
+<span class="tok-kw">HAVING</span> <span class="tok-kw">COUNT</span>(r.review_id) &gt;= <span class="tok-num">3</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> avg_rating <span class="tok-kw">DESC</span>, review_count <span class="tok-kw">DESC</span>, p.product_name <span class="tok-kw">ASC</span>;</code></pre></div>
+<ul><li><strong>Verified result (3-way tie):</strong> <code class="inline-code">Espresso Maker</code> (<code class="inline-code">3</code>, <code class="inline-code">4.67</code>), <code class="inline-code">SQL Mastery Guide</code> (<code class="inline-code">3</code>, <code class="inline-code">4.67</code>), <code class="inline-code">UltraBook Pro 14</code> (<code class="inline-code">3</code>, <code class="inline-code">4.67</code>).</li><li><strong>Edge case:</strong> Deterministic tie-break (<code class="inline-code">p.product_name ASC</code>) avoids random order when averages and counts tie.</li></ul>
+<hr />
+<h3 id="q18-shipper-late-deliveries-shippers-shipments"><code class="inline-code">Q18</code> — Shipper Late Deliveries (<code class="inline-code">SHIPPERS</code>, <code class="inline-code">SHIPMENTS</code>) <a class="anchor" href="#q18-shipper-late-deliveries-shippers-shipments" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    s.shipper_id,
+    s.shipper_name,
+    <span class="tok-kw">COUNT</span>(sh.shipment_id) <span class="tok-kw">AS</span> total_shipments,
+    <span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> sh.delivered_date &gt; sh.promised_date <span class="tok-kw">THEN</span> <span class="tok-num">1</span> <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>) <span class="tok-kw">AS</span> late_delivered,
+    <span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> sh.delivered_date <span class="tok-kw">IS</span> <span class="tok-kw">NULL</span> <span class="tok-kw">AND</span> sh.shipment_status = <span class="tok-str">&#x27;Delayed&#x27;</span> <span class="tok-kw">THEN</span> <span class="tok-num">1</span> <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>) <span class="tok-kw">AS</span> currently_delayed,
+    <span class="tok-kw">ROUND</span>(
+        <span class="tok-num">100.0</span> * <span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> sh.delivered_date &gt; sh.promised_date <span class="tok-kw">THEN</span> <span class="tok-num">1</span> <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>)
+        / <span class="tok-kw">NULLIF</span>(<span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> sh.delivered_date <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">THEN</span> <span class="tok-num">1</span> <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>), <span class="tok-num">0</span>),
+        <span class="tok-num">2</span>
+    ) <span class="tok-kw">AS</span> late_delivery_pct
+<span class="tok-kw">FROM</span> SHIPPERS s
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> SHIPMENTS sh <span class="tok-kw">ON</span> sh.shipper_id = s.shipper_id
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> s.shipper_id, s.shipper_name
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> late_delivery_pct <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">SwiftPost Cargo</code> (<code class="inline-code">5</code> total, <code class="inline-code">3</code> late delivered, <code class="inline-code">1</code> currently delayed), <code class="inline-code">Delhivery Air</code> (<code class="inline-code">6</code> total, <code class="inline-code">2</code> late delivered), <code class="inline-code">BlueDart Express</code> (<code class="inline-code">7</code> total, <code class="inline-code">1</code> late delivered).</li></ul>
+<hr />
+<h3 id="q19-low-stock-across-warehouses-inventory-warehouses"><code class="inline-code">Q19</code> — Low Stock Across Warehouses (<code class="inline-code">INVENTORY</code>, <code class="inline-code">WAREHOUSES</code>) <a class="anchor" href="#q19-low-stock-across-warehouses-inventory-warehouses" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    w.warehouse_name,
+    w.city,
+    p.sku,
+    p.product_name,
+    i.quantity_on_hand,
+    i.reorder_level,
+    i.reorder_level - i.quantity_on_hand <span class="tok-kw">AS</span> units_below_reorder
+<span class="tok-kw">FROM</span> INVENTORY i
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> WAREHOUSES w <span class="tok-kw">ON</span> w.warehouse_id = i.warehouse_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.product_id = i.product_id
+<span class="tok-kw">WHERE</span> i.quantity_on_hand &lt;= i.reorder_level
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> i.quantity_on_hand <span class="tok-kw">ASC</span>, units_below_reorder <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result (8 rows):</strong> Worst is <code class="inline-code">North Hub</code> / <code class="inline-code">Mechanical Keyboard</code> (<code class="inline-code">0</code> on hand vs <code class="inline-code">12</code> reorder level). Also catches <code class="inline-code">Smart Rowing Machine</code> sitting <em>at</em> reorder level (<code class="inline-code">5 &lt;= 5</code>).</li></ul>
+<hr />
+<h3 id="q20-5-table-order-invoice-customers-orders-orderdetails-products-payments"><code class="inline-code">Q20</code> — 5-Table Order Invoice (<code class="inline-code">CUSTOMERS</code>, <code class="inline-code">ORDERS</code>, <code class="inline-code">ORDERDETAILS</code>, <code class="inline-code">PRODUCTS</code>, <code class="inline-code">PAYMENTS</code>) <a class="anchor" href="#q20-5-table-order-invoice-customers-orders-orderdetails-products-payments" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-cm">-- Aggregating PAYMENTS in a CTE prevents line-item row multiplication when an order has 2+ payment rows (e.g. order_id = 19)</span>
+<span class="tok-kw">WITH</span> payment_summary <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        order_id,
+        <span class="tok-kw">MAX</span>(payment_status) <span class="tok-kw">AS</span> latest_status,
+        GROUP_CONCAT(<span class="tok-kw">DISTINCT</span> payment_method <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> payment_method SEPARATOR <span class="tok-str">&#x27;, &#x27;</span>) <span class="tok-kw">AS</span> payment_methods,
+        <span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> payment_status = <span class="tok-str">&#x27;Completed&#x27;</span> <span class="tok-kw">THEN</span> amount <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>) <span class="tok-kw">AS</span> amount_paid
+    <span class="tok-kw">FROM</span> PAYMENTS
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> order_id
+)
+<span class="tok-kw">SELECT</span>
+    o.order_id,
+    <span class="tok-kw">DATE</span>(o.order_date) <span class="tok-kw">AS</span> order_date,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    p.product_name,
+    od.quantity,
+    od.unit_price,
+    od.line_total,
+    o.total_amount <span class="tok-kw">AS</span> invoice_total,
+    ps.payment_methods,
+    ps.amount_paid
+<span class="tok-kw">FROM</span> ORDERS o
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> CUSTOMERS c <span class="tok-kw">ON</span> c.customer_id = o.customer_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.order_id = o.order_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.product_id = od.product_id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> payment_summary ps <span class="tok-kw">ON</span> ps.order_id = o.order_id
+<span class="tok-kw">WHERE</span> o.order_id = <span class="tok-num">1</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> p.product_name;</code></pre></div>
+<ul><li><strong>Tip:</strong> <code class="inline-code">LEFT JOIN CUSTOMERS</code> ensures guest order <code class="inline-code">#20</code> (<code class="inline-code">customer_id IS NULL</code>) doesn't vanish if queried without <code class="inline-code">WHERE o.order_id = 1</code>.</li></ul>
+<hr />
+<h3 id="q21-most-returned-products-refunds-returns-refunds"><code class="inline-code">Q21</code> — Most-Returned Products &amp; Refunds (<code class="inline-code">RETURNS</code>, <code class="inline-code">REFUNDS</code>) <a class="anchor" href="#q21-most-returned-products-refunds-returns-refunds" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    p.product_id,
+    p.product_name,
+    <span class="tok-kw">COUNT</span>(<span class="tok-kw">DISTINCT</span> r.return_id) <span class="tok-kw">AS</span> return_events,
+    <span class="tok-kw">SUM</span>(r.quantity) <span class="tok-kw">AS</span> total_units_returned,
+    <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(rf.refund_amount), <span class="tok-num">0.00</span>) <span class="tok-kw">AS</span> total_refunded
+<span class="tok-kw">FROM</span> <span class="tok-kw">RETURNS</span> r
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.product_id = r.product_id
+<span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> REFUNDS rf <span class="tok-kw">ON</span> rf.return_id = r.return_id
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> p.product_id, p.product_name
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> total_units_returned <span class="tok-kw">DESC</span>, total_refunded <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">Noise-Cancel Headphones</code> (<code class="inline-code">2</code> units, <code class="inline-code">9000.00</code>), <code class="inline-code">4K Webcam</code> (<code class="inline-code">1</code> unit, <code class="inline-code">5000.00</code>), <code class="inline-code">Cork Yoga Mat</code> (<code class="inline-code">1</code> unit, <code class="inline-code">1200.00</code>).</li></ul>
+<hr />
+<h3 id="q22-suppliers-generating-over-50000-revenue-suppliers"><code class="inline-code">Q22</code> — Suppliers Generating Over 50,000 Revenue (<code class="inline-code">SUPPLIERS</code>) <a class="anchor" href="#q22-suppliers-generating-over-50000-revenue-suppliers" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    sp.supplier_id,
+    sp.supplier_name,
+    <span class="tok-kw">SUM</span>(od.quantity) <span class="tok-kw">AS</span> units_sold,
+    <span class="tok-kw">SUM</span>(od.line_total) <span class="tok-kw">AS</span> supplier_revenue
+<span class="tok-kw">FROM</span> SUPPLIERS sp
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.supplier_id = sp.supplier_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.product_id = p.product_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERS o
+    <span class="tok-kw">ON</span> o.order_id = od.order_id
+   <span class="tok-kw">AND</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> sp.supplier_id, sp.supplier_name
+<span class="tok-kw">HAVING</span> <span class="tok-kw">SUM</span>(od.line_total) &gt; <span class="tok-num">50000</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> supplier_revenue <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> <code class="inline-code">TechNova Distributors</code> (<strong><code class="inline-code">107200.00</code></strong>).</li></ul>
+<hr />
+<h3 id="q23-coupon-users-with-above-aov-spending-coupons-customercoupons"><code class="inline-code">Q23</code> — Coupon Users with Above-AOV Spending (<code class="inline-code">COUPONS</code>, <code class="inline-code">CUSTOMERCOUPONS</code>) <a class="anchor" href="#q23-coupon-users-with-above-aov-spending-coupons-customercoupons" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> global_aov <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span> <span class="tok-kw">AVG</span>(total_amount) <span class="tok-kw">AS</span> aov
+    <span class="tok-kw">FROM</span> ORDERS
+    <span class="tok-kw">WHERE</span> order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+)
+<span class="tok-kw">SELECT</span>
+    c.customer_id,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    cp.coupon_code,
+    <span class="tok-kw">ROUND</span>(<span class="tok-kw">AVG</span>(o.total_amount), <span class="tok-num">2</span>) <span class="tok-kw">AS</span> customer_aov,
+    <span class="tok-kw">ROUND</span>(ga.aov, <span class="tok-num">2</span>) <span class="tok-kw">AS</span> global_aov,
+    <span class="tok-kw">SUM</span>(o.total_amount) <span class="tok-kw">AS</span> total_spend
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> CUSTOMERCOUPONS cc
+    <span class="tok-kw">ON</span> cc.customer_id = c.customer_id
+   <span class="tok-kw">AND</span> cc.is_redeemed = <span class="tok-num">1</span>
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> COUPONS cp <span class="tok-kw">ON</span> cp.coupon_id = cc.coupon_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERS o
+    <span class="tok-kw">ON</span> o.customer_id = c.customer_id
+   <span class="tok-kw">AND</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">CROSS</span> <span class="tok-kw">JOIN</span> global_aov ga
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> c.customer_id, c.first_name, c.last_name, cp.coupon_code, ga.aov
+<span class="tok-kw">HAVING</span> <span class="tok-kw">AVG</span>(o.total_amount) &gt; ga.aov
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> customer_aov <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result (global AOV = <code class="inline-code">8761.58</code>):</strong> <code class="inline-code">Ankit Sharma</code> (<code class="inline-code">VIP1000</code>, avg <code class="inline-code">15562.50</code>), <code class="inline-code">Priya Menon</code> (<code class="inline-code">VIP1000</code>, avg <code class="inline-code">14217.50</code>), <code class="inline-code">Sana Khan</code> (<code class="inline-code">SAVE300</code>, avg <code class="inline-code">12700.00</code>).</li></ul>
+<hr />
+<h3 id="q24-customers-who-bought-from-every-category-relational-division"><code class="inline-code">Q24</code> — Customers Who Bought From EVERY Category (Relational Division) <a class="anchor" href="#q24-customers-who-bought-from-every-category-relational-division" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    c.customer_id,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    <span class="tok-kw">COUNT</span>(<span class="tok-kw">DISTINCT</span> p.category_id) <span class="tok-kw">AS</span> categories_bought
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERS o
+    <span class="tok-kw">ON</span> o.customer_id = c.customer_id
+   <span class="tok-kw">AND</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.order_id = o.order_id
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.product_id = od.product_id
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> c.customer_id, c.first_name, c.last_name
+<span class="tok-kw">HAVING</span> <span class="tok-kw">COUNT</span>(<span class="tok-kw">DISTINCT</span> p.category_id) = (<span class="tok-kw">SELECT</span> <span class="tok-kw">COUNT</span>(*) <span class="tok-kw">FROM</span> CATEGORIES)
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> c.customer_id;</code></pre></div>
+<ul><li><strong>Verified result (2 rows):</strong> <code class="inline-code">Ankit Sharma</code> (<code class="inline-code">5</code> categories), <code class="inline-code">Priya Menon</code> (<code class="inline-code">5</code> categories).</li><li><strong>Edge case:</strong> Using <code class="inline-code">COUNT(DISTINCT p.category_id)</code> is crucial — buying 5 items in <code class="inline-code">Electronics</code> alone gives <code class="inline-code">COUNT(*) = 5</code> but <code class="inline-code">COUNT(DISTINCT category_id) = 1</code>.</li></ul>
+<hr />
+<h2 id="6-section-c-window-functions-comparisons-q25q32">6. Section C — Window Functions &amp; Comparisons (<code class="inline-code">Q25</code>–<code class="inline-code">Q32</code>) <a class="anchor" href="#6-section-c-window-functions-comparisons-q25q32" aria-label="Link to section">#</a></h2>
+<h3 id="q25-top-3-products-per-category"><code class="inline-code">Q25</code> — Top 3 Products per Category <a class="anchor" href="#q25-top-3-products-per-category" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> product_revenue <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        cat.category_name,
+        p.product_name,
+        <span class="tok-kw">COALESCE</span>(<span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> o.order_id <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">THEN</span> od.line_total <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>), <span class="tok-num">0.00</span>) <span class="tok-kw">AS</span> revenue
+    <span class="tok-kw">FROM</span> CATEGORIES cat
+    <span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> PRODUCTS p <span class="tok-kw">ON</span> p.category_id = cat.category_id
+    <span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERDETAILS od <span class="tok-kw">ON</span> od.product_id = p.product_id
+    <span class="tok-kw">LEFT</span> <span class="tok-kw">JOIN</span> ORDERS o
+        <span class="tok-kw">ON</span> o.order_id = od.order_id
+       <span class="tok-kw">AND</span> o.order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> cat.category_id, cat.category_name, p.product_id, p.product_name
+),
+ranked_products <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        category_name,
+        product_name,
+        revenue,
+        <span class="tok-kw">DENSE_RANK</span>() <span class="tok-kw">OVER</span> (<span class="tok-kw">PARTITION</span> <span class="tok-kw">BY</span> category_name <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> revenue <span class="tok-kw">DESC</span>) <span class="tok-kw">AS</span> rank_in_category
+    <span class="tok-kw">FROM</span> product_revenue
+)
+<span class="tok-kw">SELECT</span> category_name, rank_in_category, product_name, revenue
+<span class="tok-kw">FROM</span> ranked_products
+<span class="tok-kw">WHERE</span> rank_in_category &lt;= <span class="tok-num">3</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> category_name, rank_in_category, product_name;</code></pre></div>
+<ul><li><strong>Interview note:</strong> Contrast <code class="inline-code">DENSE_RANK()</code> (keeps ties within top 3) vs <code class="inline-code">ROW_NUMBER()</code> (strictly 3 rows per category).</li></ul>
+<hr />
+<h3 id="q26-customers-whose-total-spend-average-customer-spend"><code class="inline-code">Q26</code> — Customers Whose Total Spend &gt; Average Customer Spend <a class="anchor" href="#q26-customers-whose-total-spend-average-customer-spend" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> customer_spend <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        customer_id,
+        <span class="tok-kw">SUM</span>(total_amount) <span class="tok-kw">AS</span> total_spent
+    <span class="tok-kw">FROM</span> ORDERS
+    <span class="tok-kw">WHERE</span> customer_id <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>
+      <span class="tok-kw">AND</span> order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> customer_id
+)
+<span class="tok-kw">SELECT</span>
+    c.customer_id,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    cs.total_spent,
+    <span class="tok-kw">ROUND</span>((<span class="tok-kw">SELECT</span> <span class="tok-kw">AVG</span>(total_spent) <span class="tok-kw">FROM</span> customer_spend), <span class="tok-num">2</span>) <span class="tok-kw">AS</span> avg_customer_spend
+<span class="tok-kw">FROM</span> customer_spend cs
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> CUSTOMERS c <span class="tok-kw">ON</span> c.customer_id = cs.customer_id
+<span class="tok-kw">WHERE</span> cs.total_spent &gt; (<span class="tok-kw">SELECT</span> <span class="tok-kw">AVG</span>(total_spent) <span class="tok-kw">FROM</span> customer_spend)
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> cs.total_spent <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result (avg customer spend = <code class="inline-code">18396.67</code>):</strong> <code class="inline-code">Ankit Sharma</code> (<code class="inline-code">62250.00</code>), <code class="inline-code">Priya Menon</code> (<code class="inline-code">56870.00</code>).</li></ul>
+<hr />
+<h3 id="q27-running-cumulative-monthly-revenue"><code class="inline-code">Q27</code> — Running Cumulative Monthly Revenue <a class="anchor" href="#q27-running-cumulative-monthly-revenue" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> monthly_revenue <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        <span class="tok-kw">DATE_FORMAT</span>(order_date, <span class="tok-str">&#x27;%Y-%m&#x27;</span>) <span class="tok-kw">AS</span> order_month,
+        <span class="tok-kw">SUM</span>(total_amount) <span class="tok-kw">AS</span> monthly_rev
+    <span class="tok-kw">FROM</span> ORDERS
+    <span class="tok-kw">WHERE</span> order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> <span class="tok-kw">DATE_FORMAT</span>(order_date, <span class="tok-str">&#x27;%Y-%m&#x27;</span>)
+)
+<span class="tok-kw">SELECT</span>
+    order_month,
+    monthly_rev,
+    <span class="tok-kw">SUM</span>(monthly_rev) <span class="tok-kw">OVER</span> (
+        <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> order_month
+        <span class="tok-kw">ROWS</span> <span class="tok-kw">BETWEEN</span> <span class="tok-kw">UNBOUNDED</span> <span class="tok-kw">PRECEDING</span> <span class="tok-kw">AND</span> <span class="tok-kw">CURRENT</span> <span class="tok-kw">ROW</span>
+    ) <span class="tok-kw">AS</span> cumulative_revenue
+<span class="tok-kw">FROM</span> monthly_revenue
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> order_month;</code></pre></div>
+<ul><li><strong>Verified result:</strong> Starts <code class="inline-code">2025-08</code> (<code class="inline-code">45950.00</code> -&gt; <code class="inline-code">45950.00</code>), ends <code class="inline-code">2026-06</code> (<code class="inline-code">4900.00</code> -&gt; <strong><code class="inline-code">166470.00</code></strong>).</li><li><strong>Tip:</strong> Explicitly writing <code class="inline-code">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> prevents subtle <code class="inline-code">RANGE</code> frame behavior if duplicate sort keys ever exist.</li></ul>
+<hr />
+<h3 id="q28-month-over-month-mom-revenue-growth-with-lag"><code class="inline-code">Q28</code> — Month-over-Month (MoM) Revenue Growth with <code class="inline-code">LAG()</code> <a class="anchor" href="#q28-month-over-month-mom-revenue-growth-with-lag" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> monthly_revenue <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        <span class="tok-kw">DATE_FORMAT</span>(order_date, <span class="tok-str">&#x27;%Y-%m&#x27;</span>) <span class="tok-kw">AS</span> order_month,
+        <span class="tok-kw">SUM</span>(total_amount) <span class="tok-kw">AS</span> monthly_rev
+    <span class="tok-kw">FROM</span> ORDERS
+    <span class="tok-kw">WHERE</span> order_status <span class="tok-kw">NOT</span> <span class="tok-kw">IN</span> (<span class="tok-str">&#x27;Cancelled&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>)
+    <span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> <span class="tok-kw">DATE_FORMAT</span>(order_date, <span class="tok-str">&#x27;%Y-%m&#x27;</span>)
+),
+mom_calc <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        order_month,
+        monthly_rev,
+        <span class="tok-kw">LAG</span>(monthly_rev) <span class="tok-kw">OVER</span> (<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> order_month) <span class="tok-kw">AS</span> prev_month_rev
+    <span class="tok-kw">FROM</span> monthly_revenue
+)
+<span class="tok-kw">SELECT</span>
+    order_month,
+    monthly_rev,
+    prev_month_rev,
+    <span class="tok-kw">ROUND</span>(
+        <span class="tok-num">100.0</span> * (monthly_rev - prev_month_rev) / <span class="tok-kw">NULLIF</span>(prev_month_rev, <span class="tok-num">0</span>),
+        <span class="tok-num">2</span>
+    ) <span class="tok-kw">AS</span> mom_growth_pct
+<span class="tok-kw">FROM</span> mom_calc
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> order_month;</code></pre></div>
+<ul><li><strong>Edge case:</strong> First month (<code class="inline-code">2025-08</code>) returns <code class="inline-code">NULL</code> for <code class="inline-code">prev_month_rev</code> and <code class="inline-code">mom_growth_pct</code>. Always wrap denominator in <code class="inline-code">NULLIF(..., 0)</code> to avoid division-by-zero errors.</li></ul>
+<hr />
+<h3 id="q29-second-most-recent-order-per-customer"><code class="inline-code">Q29</code> — Second Most Recent Order per Customer <a class="anchor" href="#q29-second-most-recent-order-per-customer" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> ranked_orders <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        o.customer_id,
+        <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+        o.order_id,
+        o.order_date,
+        o.total_amount,
+        <span class="tok-kw">ROW_NUMBER</span>() <span class="tok-kw">OVER</span> (
+            <span class="tok-kw">PARTITION</span> <span class="tok-kw">BY</span> o.customer_id
+            <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> o.order_date <span class="tok-kw">DESC</span>, o.order_id <span class="tok-kw">DESC</span>
+        ) <span class="tok-kw">AS</span> recency_rank
+    <span class="tok-kw">FROM</span> ORDERS o
+    <span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> CUSTOMERS c <span class="tok-kw">ON</span> c.customer_id = o.customer_id
+)
+<span class="tok-kw">SELECT</span> customer_id, customer_name, order_id, order_date, total_amount
+<span class="tok-kw">FROM</span> ranked_orders
+<span class="tok-kw">WHERE</span> recency_rank = <span class="tok-num">2</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> customer_id;</code></pre></div>
+<ul><li><strong>Verified result (6 rows):</strong> Customers with only 1 order (<code class="inline-code">4, 7, 12</code>) are naturally excluded. Adding <code class="inline-code">o.order_id DESC</code> breaks same-timestamp ties deterministically.</li></ul>
+<hr />
+<h3 id="q30-days-gap-between-consecutive-orders-per-customer"><code class="inline-code">Q30</code> — Days Gap Between Consecutive Orders per Customer <a class="anchor" href="#q30-days-gap-between-consecutive-orders-per-customer" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> order_gaps <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        customer_id,
+        order_id,
+        <span class="tok-kw">DATE</span>(order_date) <span class="tok-kw">AS</span> order_date,
+        <span class="tok-kw">LAG</span>(<span class="tok-kw">DATE</span>(order_date)) <span class="tok-kw">OVER</span> (
+            <span class="tok-kw">PARTITION</span> <span class="tok-kw">BY</span> customer_id
+            <span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> order_date <span class="tok-kw">ASC</span>, order_id <span class="tok-kw">ASC</span>
+        ) <span class="tok-kw">AS</span> prev_order_date
+    <span class="tok-kw">FROM</span> ORDERS
+    <span class="tok-kw">WHERE</span> customer_id <span class="tok-kw">IS</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>
+)
+<span class="tok-kw">SELECT</span>
+    customer_id,
+    order_id,
+    prev_order_date,
+    order_date,
+    <span class="tok-kw">DATEDIFF</span>(order_date, prev_order_date) <span class="tok-kw">AS</span> days_since_prev_order
+<span class="tok-kw">FROM</span> order_gaps
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> customer_id, order_date, order_id;</code></pre></div>
+<ul><li><strong>MySQL 8.0 note:</strong> <code class="inline-code">DATEDIFF(later_date, earlier_date)</code> returns positive days (e.g. <code class="inline-code">Ankit</code>'s gap between <code class="inline-code">2025-08-15</code> and <code class="inline-code">2025-12-22</code> = <strong><code class="inline-code">129</code> days</strong>). First order per customer returns <code class="inline-code">NULL</code>.</li></ul>
+<hr />
+<h3 id="q31-customers-who-bought-in-2025-but-not-2026"><code class="inline-code">Q31</code> — Customers Who Bought in 2025 But NOT 2026 <a class="anchor" href="#q31-customers-who-bought-in-2025-but-not-2026" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">SELECT</span>
+    c.customer_id,
+    <span class="tok-kw">CONCAT</span>(c.first_name, <span class="tok-str">&#x27; &#x27;</span>, c.last_name) <span class="tok-kw">AS</span> customer_name,
+    <span class="tok-kw">MAX</span>(<span class="tok-kw">YEAR</span>(o.order_date)) <span class="tok-kw">AS</span> last_order_year
+<span class="tok-kw">FROM</span> CUSTOMERS c
+<span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> ORDERS o <span class="tok-kw">ON</span> o.customer_id = c.customer_id
+<span class="tok-kw">GROUP</span> <span class="tok-kw">BY</span> c.customer_id, c.first_name, c.last_name
+<span class="tok-kw">HAVING</span> <span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> o.order_date &gt;= <span class="tok-str">&#x27;2025-01-01&#x27;</span> <span class="tok-kw">AND</span> o.order_date &lt; <span class="tok-str">&#x27;2026-01-01&#x27;</span> <span class="tok-kw">THEN</span> <span class="tok-num">1</span> <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>) &gt; <span class="tok-num">0</span>
+   <span class="tok-kw">AND</span> <span class="tok-kw">SUM</span>(<span class="tok-kw">CASE</span> <span class="tok-kw">WHEN</span> o.order_date &gt;= <span class="tok-str">&#x27;2026-01-01&#x27;</span> <span class="tok-kw">AND</span> o.order_date &lt; <span class="tok-str">&#x27;2027-01-01&#x27;</span> <span class="tok-kw">THEN</span> <span class="tok-num">1</span> <span class="tok-kw">ELSE</span> <span class="tok-num">0</span> <span class="tok-kw">END</span>) = <span class="tok-num">0</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> c.customer_id;</code></pre></div>
+<ul><li><strong>Verified result (3 rows):</strong> <code class="inline-code">Rahul Verma</code> (<code class="inline-code">id = 4</code>), <code class="inline-code">Neha Kapoor</code> (<code class="inline-code">id = 5</code>), <code class="inline-code">Arjun Nair</code> (<code class="inline-code">id = 7</code>).</li><li><strong>Performance tip:</strong> Using half-open date ranges (<code class="inline-code">&gt;= &#x27;2025-01-01&#x27; AND &lt; &#x27;2026-01-01&#x27;</code>) is <strong>SARGable</strong> — unlike wrapping <code class="inline-code">order_date</code> in <code class="inline-code">YEAR(order_date)</code>, it allows MySQL to use indexes!</li></ul>
+<hr />
+<h3 id="q32-employees-earning-more-than-their-department-average-salary"><code class="inline-code">Q32</code> — Employees Earning More Than Their Department Average Salary <a class="anchor" href="#q32-employees-earning-more-than-their-department-average-salary" aria-label="Link to section">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-kw">WITH</span> emp_dept_avg <span class="tok-kw">AS</span> (
+    <span class="tok-kw">SELECT</span>
+        e.employee_id,
+        <span class="tok-kw">CONCAT</span>(e.first_name, <span class="tok-str">&#x27; &#x27;</span>, e.last_name) <span class="tok-kw">AS</span> employee_name,
+        d.department_name,
+        e.salary,
+        <span class="tok-kw">AVG</span>(e.salary) <span class="tok-kw">OVER</span> (<span class="tok-kw">PARTITION</span> <span class="tok-kw">BY</span> e.department_id) <span class="tok-kw">AS</span> dept_avg_salary
+    <span class="tok-kw">FROM</span> EMPLOYEES e
+    <span class="tok-kw">INNER</span> <span class="tok-kw">JOIN</span> DEPARTMENTS d <span class="tok-kw">ON</span> d.department_id = e.department_id
+)
+<span class="tok-kw">SELECT</span>
+    employee_id,
+    employee_name,
+    department_name,
+    salary,
+    <span class="tok-kw">ROUND</span>(dept_avg_salary, <span class="tok-num">2</span>) <span class="tok-kw">AS</span> dept_avg_salary,
+    <span class="tok-kw">ROUND</span>(salary - dept_avg_salary, <span class="tok-num">2</span>) <span class="tok-kw">AS</span> above_avg_by
+<span class="tok-kw">FROM</span> emp_dept_avg
+<span class="tok-kw">WHERE</span> salary &gt; dept_avg_salary
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> department_name, salary <span class="tok-kw">DESC</span>;</code></pre></div>
+<ul><li><strong>Verified result:</strong> Engineering (<code class="inline-code">Aarav</code>, <code class="inline-code">Rohan</code>, <code class="inline-code">Priya</code> &gt; <code class="inline-code">129000.00</code>), Sales (<code class="inline-code">Neha</code>, <code class="inline-code">Karan</code> &gt; <code class="inline-code">125000.00</code>), Operations (<code class="inline-code">Meera</code> &gt; <code class="inline-code">114000.00</code>), Support (<code class="inline-code">Pooja</code> &gt; <code class="inline-code">77500.00</code>). <code class="inline-code">Finance</code> has only <code class="inline-code">Siddharth</code> (<code class="inline-code">125000 = avg</code>), so strictly <code class="inline-code">&gt;</code> excludes him.</li></ul>
+<hr />
+<h2 id="7-section-d-rapid-fire-mysql-theory-cheatsheet">7. Section D — Rapid-Fire MySQL Theory Cheatsheet <a class="anchor" href="#7-section-d-rapid-fire-mysql-theory-cheatsheet" aria-label="Link to section">#</a></h2>
+<h3 id="71-sql-logical-execution-order">7.1 SQL Logical Execution Order <a class="anchor" href="#71-sql-logical-execution-order" aria-label="Link to section">#</a></h3>
+<blockquote class="callout"><p>Written order ≠ Execution order!</p></blockquote>
+<ol><li><code class="inline-code">FROM</code> / <code class="inline-code">JOIN</code> (build working dataset, apply <code class="inline-code">ON</code>)</li><li><code class="inline-code">WHERE</code> (filter individual rows — <strong>cannot</strong> use column aliases or aggregates)</li><li><code class="inline-code">GROUP BY</code> (collapse rows into groups)</li><li><code class="inline-code">HAVING</code> (filter groups — <strong>can</strong> use aggregates)</li><li>Window functions (<code class="inline-code">OVER (...)</code>)</li><li><code class="inline-code">SELECT</code> (evaluate expressions &amp; assign aliases)</li><li><code class="inline-code">DISTINCT</code> (deduplicate output rows)</li><li><code class="inline-code">ORDER BY</code> (sort — <strong>can</strong> use <code class="inline-code">SELECT</code> aliases)</li><li><code class="inline-code">LIMIT</code> / <code class="inline-code">OFFSET</code> (truncate output)</li></ol>
+<h3 id="72-where-vs-having">7.2 <code class="inline-code">WHERE</code> vs <code class="inline-code">HAVING</code> <a class="anchor" href="#72-where-vs-having" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Feature</th><th style="text-align:left"><code class="inline-code">WHERE</code></th><th style="text-align:left"><code class="inline-code">HAVING</code></th></tr></thead><tbody><tr><td style="text-align:left">Filters</td><td style="text-align:left">Individual rows <em>before</em> grouping</td><td style="text-align:left">Aggregated groups <em>after</em> <code class="inline-code">GROUP BY</code></td></tr><tr><td style="text-align:left">Aggregate functions (<code class="inline-code">SUM</code>, <code class="inline-code">COUNT</code>, <code class="inline-code">AVG</code>)</td><td style="text-align:left">❌ Not allowed</td><td style="text-align:left">✅ Allowed</td></tr><tr><td style="text-align:left">Works without <code class="inline-code">GROUP BY</code>?</td><td style="text-align:left">✅ Yes</td><td style="text-align:left">⚠️ Technically yes (treats whole result as 1 group)</td></tr><tr><td style="text-align:left">Performance tip</td><td style="text-align:left">Filter early in <code class="inline-code">WHERE</code> to shrink rows before grouping</td><td style="text-align:left">Keep only aggregate conditions in <code class="inline-code">HAVING</code></td></tr></tbody></table></div>
+<h3 id="73-rownumber-vs-rank-vs-denserank">7.3 <code class="inline-code">ROW_NUMBER()</code> vs <code class="inline-code">RANK()</code> vs <code class="inline-code">DENSE_RANK()</code> <a class="anchor" href="#73-rownumber-vs-rank-vs-denserank" aria-label="Link to section">#</a></h3>
+<p>For salaries <code class="inline-code">[180000, 140000, 140000, 130000]</code>:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">Salary</th><th style="text-align:right"><code class="inline-code">ROW_NUMBER()</code></th><th style="text-align:right"><code class="inline-code">RANK()</code></th><th style="text-align:right"><code class="inline-code">DENSE_RANK()</code></th></tr></thead><tbody><tr><td style="text-align:right"><code class="inline-code">180000</code></td><td style="text-align:right"><code class="inline-code">1</code></td><td style="text-align:right"><code class="inline-code">1</code></td><td style="text-align:right"><code class="inline-code">1</code></td></tr><tr><td style="text-align:right"><code class="inline-code">140000</code></td><td style="text-align:right"><code class="inline-code">2</code></td><td style="text-align:right"><code class="inline-code">2</code></td><td style="text-align:right"><code class="inline-code">2</code></td></tr><tr><td style="text-align:right"><code class="inline-code">140000</code></td><td style="text-align:right"><code class="inline-code">3</code></td><td style="text-align:right"><code class="inline-code">2</code></td><td style="text-align:right"><code class="inline-code">2</code></td></tr><tr><td style="text-align:right"><code class="inline-code">130000</code></td><td style="text-align:right"><code class="inline-code">4</code></td><td style="text-align:right"><strong><code class="inline-code">4</code></strong> (skips 3!)</td><td style="text-align:right"><strong><code class="inline-code">3</code></strong> (no gap!)</td></tr></tbody></table></div>
+<h3 id="74-delete-vs-truncate-vs-drop">7.4 <code class="inline-code">DELETE</code> vs <code class="inline-code">TRUNCATE</code> vs <code class="inline-code">DROP</code> <a class="anchor" href="#74-delete-vs-truncate-vs-drop" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Command</th><th style="text-align:left">Type</th><th style="text-align:left">Removes</th><th style="text-align:left">Rollbackable?</th><th style="text-align:left">Resets <code class="inline-code">AUTO_INCREMENT</code>?</th><th style="text-align:left">Fires <code class="inline-code">DELETE</code> Triggers?</th></tr></thead><tbody><tr><td style="text-align:left"><code class="inline-code">DELETE</code></td><td style="text-align:left">DML</td><td style="text-align:left">Matching rows (<code class="inline-code">WHERE</code>)</td><td style="text-align:left">✅ Yes (in transaction)</td><td style="text-align:left">❌ No</td><td style="text-align:left">✅ Yes</td></tr><tr><td style="text-align:left"><code class="inline-code">TRUNCATE</code></td><td style="text-align:left">DDL</td><td style="text-align:left">All rows (keeps structure)</td><td style="text-align:left">❌ Implicit commit in MySQL</td><td style="text-align:left">✅ Yes</td><td style="text-align:left">❌ No</td></tr><tr><td style="text-align:left"><code class="inline-code">DROP</code></td><td style="text-align:left">DDL</td><td style="text-align:left">Table + data + indexes + schema</td><td style="text-align:left">❌ Implicit commit</td><td style="text-align:left">N/A</td><td style="text-align:left">❌ No</td></tr></tbody></table></div>
+<h3 id="75-union-vs-union-all">7.5 <code class="inline-code">UNION</code> vs <code class="inline-code">UNION ALL</code> <a class="anchor" href="#75-union-vs-union-all" aria-label="Link to section">#</a></h3>
+<ul><li><strong><code class="inline-code">UNION</code></strong>: Removes duplicates (triggers an internal sort/hash -&gt; <strong>slower</strong>).</li><li><strong><code class="inline-code">UNION ALL</code></strong>: Keeps all rows including duplicates (<strong>faster</strong> — prefer by default when sets are disjoint!).</li><li>Both require the <strong>same number of columns</strong> and compatible data types.</li></ul>
+<h3 id="76-char-vs-varchar">7.6 <code class="inline-code">CHAR</code> vs <code class="inline-code">VARCHAR</code> <a class="anchor" href="#76-char-vs-varchar" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Type</th><th style="text-align:left">Storage</th><th style="text-align:left">Best For</th></tr></thead><tbody><tr><td style="text-align:left"><code class="inline-code">CHAR(n)</code></td><td style="text-align:left">Fixed length (padded with spaces)</td><td style="text-align:left">Fixed-size codes (<code class="inline-code">country_code</code>, <code class="inline-code">MD5</code> hash, <code class="inline-code">YN</code> flags)</td></tr><tr><td style="text-align:left"><code class="inline-code">VARCHAR(n)</code></td><td style="text-align:left">Variable length + 1–2 byte length prefix</td><td style="text-align:left">Emails, names, descriptions, variable strings</td></tr></tbody></table></div>
+<h3 id="77-leftmost-prefix-index-rule-composite-b-tree-indexes">7.7 Leftmost Prefix Index Rule (Composite B-Tree Indexes) <a class="anchor" href="#77-leftmost-prefix-index-rule-composite-b-tree-indexes" aria-label="Link to section">#</a></h3>
+<p>Our schema includes <code class="inline-code">INDEX idx_orders_cust_date (customer_id, order_date)</code> on <code class="inline-code">ORDERS</code>:</p>
+<ul><li>✅ <code class="inline-code">WHERE customer_id = 1</code> — <strong>uses index</strong></li><li>✅ <code class="inline-code">WHERE customer_id = 1 AND order_date &gt;= &#x27;2026-01-01&#x27;</code> — <strong>uses both columns</strong></li><li>✅ <code class="inline-code">WHERE customer_id = 1 ORDER BY order_date DESC</code> — <strong>uses index for filter + sort</strong></li><li>❌ <code class="inline-code">WHERE order_date &gt;= &#x27;2026-01-01&#x27;</code> — <strong>cannot use this index</strong> (missing leftmost column <code class="inline-code">customer_id</code>!)</li><li>Range condition caveat: once a column uses a range (<code class="inline-code">&gt;</code>, <code class="inline-code">&lt;</code>, <code class="inline-code">BETWEEN</code>), MySQL stops using subsequent columns in the index for lookups.</li></ul>
+<h3 id="78-reading-explain-output">7.8 Reading <code class="inline-code">EXPLAIN</code> Output <a class="anchor" href="#78-reading-explain-output" aria-label="Link to section">#</a></h3>
+<p>Prefix any query with <code class="inline-code">EXPLAIN</code> (or <code class="inline-code">EXPLAIN ANALYZE</code> in MySQL 8.0.18+):</p>
+<ul><li><strong><code class="inline-code">type</code></strong> (best -&gt; worst): <code class="inline-code">const</code> -&gt; <code class="inline-code">eq_ref</code> -&gt; <code class="inline-code">ref</code> -&gt; <code class="inline-code">range</code> -&gt; <code class="inline-code">index</code> -&gt; <strong><code class="inline-code">ALL</code> (full table scan ⚠️)</strong></li><li><strong><code class="inline-code">key</code></strong>: Which index MySQL actually chose (<code class="inline-code">NULL</code> means none used).</li><li><strong><code class="inline-code">rows</code></strong>: Estimated rows examined (lower is better).</li><li><strong><code class="inline-code">Extra</code></strong>:</li><li>✅ <code class="inline-code">Using index</code> — <strong>covering index</strong> (satisfied purely from index, no table lookup!).</li><li>⚠️ <code class="inline-code">Using filesort</code> — extra sort pass (may need composite index matching <code class="inline-code">ORDER BY</code>).</li><li>⚠️ <code class="inline-code">Using temporary</code> — temporary table created (often <code class="inline-code">GROUP BY</code>/<code class="inline-code">DISTINCT</code> mismatch).</li></ul>
+<h3 id="79-normalization-1nf-3nf">7.9 Normalization (<code class="inline-code">1NF</code> -&gt; <code class="inline-code">3NF</code>) <a class="anchor" href="#79-normalization-1nf-3nf" aria-label="Link to section">#</a></h3>
+<ul><li><strong><code class="inline-code">1NF</code> (Atomic values):</strong> No repeating groups or comma-separated lists in a column. <em>(e.g. <code class="inline-code">ORDERDETAILS</code> stores one row per product, never <code class="inline-code">&quot;laptop,mouse&quot;</code> in <code class="inline-code">ORDERS</code>.)</em></li><li><strong><code class="inline-code">2NF</code> (No partial dependencies):</strong> In <code class="inline-code">1NF</code>, and every non-key attribute depends on the <strong>entire</strong> composite PK. <em>(e.g. <code class="inline-code">product_name</code> lives in <code class="inline-code">PRODUCTS</code>, not repeated in <code class="inline-code">ORDERDETAILS</code>.)</em></li><li><strong><code class="inline-code">3NF</code> (No transitive dependencies):</strong> In <code class="inline-code">2NF</code>, and no non-key attribute depends on another non-key attribute. <em>(e.g. <code class="inline-code">department_name</code> &amp; <code class="inline-code">location</code> live in <code class="inline-code">DEPARTMENTS</code>, not in <code class="inline-code">EMPLOYEES</code>.)</em></li><li><strong>Intentional denormalization note:</strong> <code class="inline-code">ORDERDETAILS.unit_price</code> duplicates <code class="inline-code">PRODUCTS.unit_price</code> <em>at purchase time</em> intentionally so future price changes don't rewrite historical invoices!</li></ul>
+<h3 id="710-acid-properties-e-commerce-checkout-example">7.10 <code class="inline-code">ACID</code> Properties (E-Commerce Checkout Example) <a class="anchor" href="#710-acid-properties-e-commerce-checkout-example" aria-label="Link to section">#</a></h3>
+<ul><li><strong>Atomicity:</strong> All-or-nothing. Placing an order inserts <code class="inline-code">ORDERS</code>, <code class="inline-code">ORDERDETAILS</code>, <code class="inline-code">PAYMENTS</code>, and decrements <code class="inline-code">INVENTORY</code> — if payment fails, <code class="inline-code">ROLLBACK</code> undoes everything.</li><li><strong>Consistency:</strong> Transactions move the DB from one valid state to another (FKs, <code class="inline-code">CHECK (quantity_on_hand &gt;= 0)</code>, reconciled totals).</li><li><strong>Isolation:</strong> Concurrent checkouts don't oversell the last <code class="inline-code">Mechanical Keyboard</code> (InnoDB MVCC + row locks / <code class="inline-code">SELECT ... FOR UPDATE</code>).</li><li><strong>Durability:</strong> Once <code class="inline-code">COMMIT</code> succeeds, changes survive a crash via InnoDB redo log.</li></ul>
+<h3 id="711-auditlogs-usage-note">7.11 <code class="inline-code">AUDITLOGS</code> Usage Note <a class="anchor" href="#711-auditlogs-usage-note" aria-label="Link to section">#</a></h3>
+<p><code class="inline-code">AUDITLOGS</code> stores immutable change records using MySQL 8.0's native <code class="inline-code">JSON</code> columns (<code class="inline-code">old_value</code>, <code class="inline-code">new_value</code>).</p>
+<ul><li><strong>How it's populated:</strong> Either from application middleware (so you have real <code class="inline-code">changed_by</code> user IDs) or <code class="inline-code">AFTER INSERT / UPDATE / DELETE</code> triggers.</li><li><strong>Querying JSON fields in MySQL 8.0:</strong> <code class="inline-code">sql SELECT log_id, table_name, record_id, old_value-&gt;&gt;&#x27;$.salary&#x27; AS old_salary, new_value-&gt;&gt;&#x27;$.salary&#x27; AS new_salary, changed_by, changed_at FROM AUDITLOGS WHERE table_name = &#x27;EMPLOYEES&#x27; AND action_type = &#x27;UPDATE&#x27; ORDER BY changed_at DESC; </code></li><li><strong>Production tip:</strong> <code class="inline-code">AUDITLOGS</code> grows fastest — partition by month (<code class="inline-code">changed_at</code>), archive cold rows, and keep <code class="inline-code">idx_audit_table_time (table_name, changed_at)</code> for fast incident lookups.</li></ul>
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-card prev" href="./README_START_HERE.html"><span class="pager-label">&#8592; Start Guide</span><span class="pager-title">README_START_HERE.md</span></a><a class="pager-card next" href="./study_tracker.html"><span class="pager-label">Dashboard &#8594;</span><span class="pager-title">study_tracker.html</span></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="lvl-2"><a href="#table-of-contents">Table of Contents</a></li><li class="lvl-2"><a href="#1-25-table-schema-inventory">1. 25-Table Schema Inventory</a></li><li class="lvl-3"><a href="#11-organization-people-4-tables">1.1 Organization &amp; People (4 Tables)</a></li><li class="lvl-3"><a href="#12-catalog-supply-chain-5-tables">1.2 Catalog &amp; Supply Chain (5 Tables)</a></li><li class="lvl-3"><a href="#13-orders-discounts-payments-fulfillment-9-tables">1.3 Orders, Discounts, Payments &amp; Fulfillment (9 Tables)</a></li><li class="lvl-3"><a href="#14-pre-purchase-post-purchase-audit-7-tables">1.4 Pre-Purchase, Post-Purchase &amp; Audit (7 Tables)</a></li><li class="lvl-2"><a href="#2-mermaid-er-diagram-all-25-tables">2. Mermaid ER Diagram (All 25 Tables)</a></li><li class="lvl-2"><a href="#3-seed-data-built-in-interview-edge-cases">3. Seed Data &amp; Built-in Interview Edge Cases</a></li><li class="lvl-2"><a href="#4-section-a-core-6-interview-queries-q01q06">4. Section A — Core 6 Interview Queries (Q01–Q06)</a></li><li class="lvl-3"><a href="#q01-second-highest-salary-employees">Q01 — Second Highest Salary (EMPLOYEES)</a></li><li class="lvl-3"><a href="#q02-duplicate-emails-customers">Q02 — Duplicate Emails (CUSTOMERS)</a></li><li class="lvl-3"><a href="#q03-customer-who-placed-the-largest-number-of-orders-customers-orders">Q03 — Customer Who Placed the Largest Number of Orders (CUSTOMERS, ORDERS)</a></li><li class="lvl-3"><a href="#q04-department-highest-salary-departments-employees">Q04 — Department Highest Salary (DEPARTMENTS, EMPLOYEES)</a></li><li class="lvl-3"><a href="#q05-customers-who-never-ordered-customers-orders">Q05 — Customers Who Never Ordered (CUSTOMERS, ORDERS)</a></li><li class="lvl-3"><a href="#q06-customer-order-greater-than-5000-name-customers-orders">Q06 — Customer Order Greater Than 5000 Name (CUSTOMERS, ORDERS)</a></li><li class="lvl-2"><a href="#5-section-b-25-table-multi-join-queries-q07q24">5. Section B — 25-Table Multi-Join Queries (Q07–Q24)</a></li><li class="lvl-3"><a href="#q07-category-revenue">Q07 — Category Revenue</a></li><li class="lvl-3"><a href="#q08-unordered-products">Q08 — Unordered Products</a></li><li class="lvl-3"><a href="#q09-best-selling-product-by-units-revenue">Q09 — Best-Selling Product (by Units &amp; Revenue)</a></li><li class="lvl-3"><a href="#q10-city-average-order-value-aov-using-addresses">Q10 — City Average Order Value (AOV) using ADDRESSES</a></li><li class="lvl-3"><a href="#q11-employees-earning-more-than-their-manager-self-join">Q11 — Employees Earning More Than Their Manager (Self-Join)</a></li><li class="lvl-3"><a href="#q12-payment-status-summary">Q12 — Payment Status Summary</a></li><li class="lvl-3"><a href="#q13-underpaid-orders">Q13 — Underpaid Orders</a></li><li class="lvl-3"><a href="#q14-promotion-discount-revenue-promotions-orderpromotion">Q14 — Promotion Discount &amp; Revenue (PROMOTIONS, ORDERPROMOTION)</a></li><li class="lvl-3"><a href="#q15-abandoned-cart-value-cart-cartitems">Q15 — Abandoned Cart Value (CART, CARTITEMS)</a></li><li class="lvl-3"><a href="#q16-wishlisted-but-not-bought-wishlist">Q16 — Wishlisted But Not Bought (WISHLIST)</a></li><li class="lvl-3"><a href="#q17-top-rated-products-with-3-reviews-review">Q17 — Top-Rated Products with &gt;= 3 Reviews (REVIEW)</a></li><li class="lvl-3"><a href="#q18-shipper-late-deliveries-shippers-shipments">Q18 — Shipper Late Deliveries (SHIPPERS, SHIPMENTS)</a></li><li class="lvl-3"><a href="#q19-low-stock-across-warehouses-inventory-warehouses">Q19 — Low Stock Across Warehouses (INVENTORY, WAREHOUSES)</a></li><li class="lvl-3"><a href="#q20-5-table-order-invoice-customers-orders-orderdetails-products-payments">Q20 — 5-Table Order Invoice (CUSTOMERS, ORDERS, ORDERDETAILS, PRODUCTS, PAYMENTS)</a></li><li class="lvl-3"><a href="#q21-most-returned-products-refunds-returns-refunds">Q21 — Most-Returned Products &amp; Refunds (RETURNS, REFUNDS)</a></li><li class="lvl-3"><a href="#q22-suppliers-generating-over-50000-revenue-suppliers">Q22 — Suppliers Generating Over 50,000 Revenue (SUPPLIERS)</a></li><li class="lvl-3"><a href="#q23-coupon-users-with-above-aov-spending-coupons-customercoupons">Q23 — Coupon Users with Above-AOV Spending (COUPONS, CUSTOMERCOUPONS)</a></li><li class="lvl-3"><a href="#q24-customers-who-bought-from-every-category-relational-division">Q24 — Customers Who Bought From EVERY Category (Relational Division)</a></li><li class="lvl-2"><a href="#6-section-c-window-functions-comparisons-q25q32">6. Section C — Window Functions &amp; Comparisons (Q25–Q32)</a></li><li class="lvl-3"><a href="#q25-top-3-products-per-category">Q25 — Top 3 Products per Category</a></li><li class="lvl-3"><a href="#q26-customers-whose-total-spend-average-customer-spend">Q26 — Customers Whose Total Spend &gt; Average Customer Spend</a></li><li class="lvl-3"><a href="#q27-running-cumulative-monthly-revenue">Q27 — Running Cumulative Monthly Revenue</a></li><li class="lvl-3"><a href="#q28-month-over-month-mom-revenue-growth-with-lag">Q28 — Month-over-Month (MoM) Revenue Growth with LAG()</a></li><li class="lvl-3"><a href="#q29-second-most-recent-order-per-customer">Q29 — Second Most Recent Order per Customer</a></li><li class="lvl-3"><a href="#q30-days-gap-between-consecutive-orders-per-customer">Q30 — Days Gap Between Consecutive Orders per Customer</a></li><li class="lvl-3"><a href="#q31-customers-who-bought-in-2025-but-not-2026">Q31 — Customers Who Bought in 2025 But NOT 2026</a></li><li class="lvl-3"><a href="#q32-employees-earning-more-than-their-department-average-salary">Q32 — Employees Earning More Than Their Department Average Salary</a></li><li class="lvl-2"><a href="#7-section-d-rapid-fire-mysql-theory-cheatsheet">7. Section D — Rapid-Fire MySQL Theory Cheatsheet</a></li><li class="lvl-3"><a href="#71-sql-logical-execution-order">7.1 SQL Logical Execution Order</a></li><li class="lvl-3"><a href="#72-where-vs-having">7.2 WHERE vs HAVING</a></li><li class="lvl-3"><a href="#73-rownumber-vs-rank-vs-denserank">7.3 ROW_NUMBER() vs RANK() vs DENSE_RANK()</a></li><li class="lvl-3"><a href="#74-delete-vs-truncate-vs-drop">7.4 DELETE vs TRUNCATE vs DROP</a></li><li class="lvl-3"><a href="#75-union-vs-union-all">7.5 UNION vs UNION ALL</a></li><li class="lvl-3"><a href="#76-char-vs-varchar">7.6 CHAR vs VARCHAR</a></li><li class="lvl-3"><a href="#77-leftmost-prefix-index-rule-composite-b-tree-indexes">7.7 Leftmost Prefix Index Rule (Composite B-Tree Indexes)</a></li><li class="lvl-3"><a href="#78-reading-explain-output">7.8 Reading EXPLAIN Output</a></li><li class="lvl-3"><a href="#79-normalization-1nf-3nf">7.9 Normalization (1NF -&gt; 3NF)</a></li><li class="lvl-3"><a href="#710-acid-properties-e-commerce-checkout-example">7.10 ACID Properties (E-Commerce Checkout Example)</a></li><li class="lvl-3"><a href="#711-auditlogs-usage-note">7.11 AUDITLOGS Usage Note</a></li></ul></aside>
+</div>
+<script>
+(() => {
+  const TRACKER_KEY = "mysql_python_sprint_tracker_v1";
+  const DOC_CHECK_KEY = "mysql_python_doc_checks_v1";
+
+  function readTheme() {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.theme === "light" || parsed.theme === "dark")) return parsed.theme;
+      }
+    } catch (_) {}
+    return "dark";
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    const sun = document.getElementById("themeIconSun");
+    const moon = document.getElementById("themeIconMoon");
+    if (sun && moon) {
+      sun.style.display = t === "dark" ? "none" : "block";
+      moon.style.display = t === "dark" ? "block" : "none";
+    }
+  }
+
+  function saveTheme(t) {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.theme = t;
+      localStorage.setItem(TRACKER_KEY, JSON.stringify(parsed));
+    } catch (_) {}
+  }
+
+  applyTheme(readTheme());
+
+  const toggleBtn = document.getElementById("themeToggle");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      saveTheme(next);
+    });
+  }
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".code-card");
+      const codeEl = card ? card.querySelector("pre code") : null;
+      if (!codeEl) return;
+      const text = codeEl.textContent || "";
+      const done = () => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove("copied");
+        }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  // Interactive doc checklist persistence
+  let checks = {};
+  try {
+    const raw = localStorage.getItem(DOC_CHECK_KEY);
+    checks = raw ? JSON.parse(raw) : {};
+  } catch (_) {}
+
+  document.querySelectorAll(".doc-check").forEach((inp) => {
+    const id = inp.getAttribute("data-check-id");
+    if (id && Object.prototype.hasOwnProperty.call(checks, id)) {
+      inp.checked = !!checks[id];
+    }
+    inp.addEventListener("change", () => {
+      if (!id) return;
+      checks[id] = inp.checked;
+      try { localStorage.setItem(DOC_CHECK_KEY, JSON.stringify(checks)); } catch (_) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>

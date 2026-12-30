@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>25-Table E-Commerce Schema Map &amp; ER Diagram — MySQL &amp; Python Prep</title>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition: 0.18s ease;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-card: #15120E;
+  --bg-elev: #252019;
+  --bg-input: #100E0B;
+  --border: #3A3024;
+  --border-strong: #59452B;
+  --text: #E8DDC8;
+  --text-muted: #A69B89;
+  --text-faint: #82796B;
+  --accent: #C9A66B;
+  --accent-hover: #DEC18D;
+  --accent-soft: rgba(201, 166, 107, 0.12);
+  --accent-border: rgba(201, 166, 107, 0.36);
+  --accent-ink: #100E0B;
+  --selection-bg: #59452B;
+  --header-bg: rgba(0, 0, 0, 0.90);
+  --python: #9CA986;
+  --python-soft: rgba(156, 169, 134, 0.12);
+  --python-border: rgba(156, 169, 134, 0.34);
+  --amber: #D1A054;
+  --tok-kw: #C9A66B;
+  --tok-str: #9CA986;
+  --tok-bi: #DEC18D;
+  --tok-num: #D1A054;
+  --tok-id: #E8DDC8;
+  --tok-cm: #82796B;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F1E7;
+  --bg-card: #FCF9F2;
+  --bg-elev: #EFE8D9;
+  --bg-input: #F3ECE0;
+  --border: #D9CEBA;
+  --border-strong: #C2B094;
+  --text: #1B1611;
+  --text-muted: #5C5246;
+  --text-faint: #786B5B;
+  --accent: #8E6A30;
+  --accent-hover: #735422;
+  --accent-soft: rgba(142, 106, 48, 0.10);
+  --accent-border: rgba(142, 106, 48, 0.30);
+  --accent-ink: #FCF9F2;
+  --selection-bg: rgba(142, 106, 48, 0.24);
+  --header-bg: rgba(246, 241, 231, 0.92);
+  --python: #536243;
+  --python-soft: rgba(83, 98, 67, 0.10);
+  --python-border: rgba(83, 98, 67, 0.30);
+  --amber: #9E6822;
+  --tok-kw: #8E6A30;
+  --tok-str: #536243;
+  --tok-bi: #735422;
+  --tok-num: #9E6822;
+  --tok-id: #1B1611;
+  --tok-cm: #786B5B;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+::selection { background: var(--selection-bg); color: var(--text); }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--border-strong) var(--bg);
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+a { color: var(--accent); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sticky Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.nav-pill:hover {
+  background: var(--bg-elev);
+  color: var(--text);
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+.nav-pill.home {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.nav-pill.home:hover {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.nav-pill.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.nav-pill.py.active {
+  background: var(--python);
+  color: var(--accent-ink);
+  border-color: var(--python);
+}
+.day-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 180px;
+}
+.day-strip::-webkit-scrollbar { display: none; }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.icon-btn:hover { background: var(--bg-elev); border-color: var(--accent-border); }
+
+/* Main Layout */
+.layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 20px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 28px;
+  align-items: start;
+}
+.layout.no-toc {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 960px;
+}
+
+.article-shell {
+  min-width: 0;
+}
+.meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.crumbs .sep { color: var(--text-faint); }
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+/* Folder File Strip */
+.folder-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.folder-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.folder-file:hover {
+  background: var(--bg-elev);
+  border-color: var(--border-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+.folder-file.current {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Typography inside rendered article */
+.doc h1 {
+  font-size: clamp(1.55rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 14px;
+}
+.doc h2 {
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 30px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 76px;
+}
+.doc h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 22px 0 8px;
+  scroll-margin-top: 76px;
+}
+.doc h4, .doc h5, .doc h6 {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 16px 0 6px;
+  scroll-margin-top: 76px;
+}
+.doc p { margin: 0 0 12px; color: var(--text); }
+.doc strong { color: var(--text); font-weight: 600; }
+.doc em { color: var(--text-muted); }
+.doc hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 26px 0;
+}
+.anchor {
+  opacity: 0;
+  color: var(--text-faint);
+  font-weight: 400;
+  font-size: 0.85em;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: opacity var(--transition);
+}
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
+
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--accent-hover);
+}
+
+/* Lists & interactive task checkboxes */
+.doc ul, .doc ol { margin: 0 0 14px; padding-left: 22px; }
+.doc li { margin-bottom: 6px; color: var(--text); }
+.doc li::marker { color: var(--accent); }
+.doc ul.task-list { list-style: none; padding-left: 4px; }
+.task-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item label:hover { background: var(--bg-elev); border-color: var(--border-strong); }
+.task-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-input);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.task-item input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 1.5px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.task-item input[type="checkbox"]:checked + span {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+/* Callouts */
+.callout {
+  margin: 14px 0 18px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.callout p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.8px;
+}
+thead th {
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(201, 166, 107, 0.04); }
+
+/* Code Cards */
+.code-card {
+  margin: 14px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.copy-btn {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.copy-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.copy-btn.copied {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.code-pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--text);
+  tab-size: 4;
+}
+.mermaid-note {
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tok-kw { color: var(--tok-kw); font-weight: 500; }
+.tok-str { color: var(--tok-str); }
+.tok-bi { color: var(--tok-bi); }
+.tok-num { color: var(--tok-num); }
+.tok-id { color: var(--tok-id); }
+.tok-cm { color: var(--tok-cm); font-style: italic; }
+
+/* Collapsible Show Answer Cards */
+details.answer-card {
+  margin: 12px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  overflow: hidden;
+  transition: border-color var(--transition);
+}
+details.answer-card[open] {
+  border-color: var(--accent-border);
+}
+details.answer-card > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition), color var(--transition);
+}
+details.answer-card > summary::-webkit-details-marker { display: none; }
+details.answer-card > summary:hover { color: var(--accent-hover); }
+details.answer-card > summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--accent);
+  line-height: 1;
+}
+details.answer-card[open] > summary::after { content: "\2212"; }
+details.answer-card[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.answer-body {
+  padding: 14px 16px 6px;
+}
+
+/* Raw Code Viewer Header */
+.raw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.btn-accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+/* Prev / Next Footer */
+.pager {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pager-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition);
+}
+.pager-card:hover {
+  background: var(--bg-elev);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.pager-card.next { text-align: right; }
+.pager-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
+.pager-title { font-size: 13.5px; font-weight: 500; color: var(--accent); word-break: break-word; }
+
+/* TOC Sidebar */
+.toc {
+  position: sticky;
+  top: 74px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+.toc-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin: 0 0 10px;
+}
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { margin-bottom: 5px; line-height: 1.35; }
+.toc li.lvl-3 { padding-left: 12px; }
+.toc a {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--accent); text-decoration: none; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; max-height: none; order: -1; }
+}
+@media (max-width: 600px) {
+  .layout { padding: 18px 14px 48px; }
+  .topbar-inner { padding: 8px 12px; }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager-card.next { text-align: left; }
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="nav-pill home" href="../study_tracker.html">&#8592; Tracker</a><a class="nav-pill" href="../README_START_HERE.html">Start Guide</a><nav class="day-strip" aria-label="Day switcher"><a class="nav-pill active" href="./START_HERE_TODAY.html">Day 1</a><a class="nav-pill" href="../Day%202/START_HERE_TODAY.html">Day 2</a><a class="nav-pill" href="../Day%203/START_HERE_TODAY.html">Day 3</a><a class="nav-pill" href="../Day%204/START_HERE_TODAY.html">Day 4</a><a class="nav-pill" href="../Day%205/START_HERE_TODAY.html">Day 5</a><a class="nav-pill py" href="../Day%206/START_HERE_TODAY.html">Day 6</a><a class="nav-pill py" href="../Day%207/START_HERE_TODAY.html">Day 7</a></nav><div class="topbar-right"><a class="nav-pill" href="./02_schema_map_and_er.md" target="_blank" rel="noopener">Raw File</a><button type="button" class="icon-btn" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle dark/light theme"><svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div></div></header>
+<div class="layout">
+  <main class="article-shell">
+    <div class="meta-bar">
+      <div class="crumbs"><a href="../study_tracker.html">Tracker</a><span class="sep">/</span><a href="./START_HERE_TODAY.html">Day 1</a><span class="sep">/</span><span>02_schema_map_and_er.md</span></div>
+      <span class="file-badge">Day 1/02_schema_map_and_er.md</span>
+    </div>
+    <div class="folder-strip" aria-label="Day 1 files"><a class="folder-file" href="./START_HERE_TODAY.html">START_HERE_TODAY.md</a><a class="folder-file" href="./01_schema_25tables.sql.html">01_schema_25tables.sql</a><a class="folder-file current" href="./02_schema_map_and_er.html">02_schema_map_and_er.md</a><a class="folder-file" href="./03_day1_joins_practice.html">03_day1_joins_practice.md</a></div>
+    <article class="doc">
+      <h1 id="25-table-e-commerce-schema-map-er-diagram">25-Table E-Commerce Schema Map &amp; ER Diagram <a class="anchor" href="#25-table-e-commerce-schema-map-er-diagram" aria-label="Link to section">#</a></h1>
+<p>Everything in Days 1–5 runs on <strong>exact 25 tables</strong> from <a href="./01_schema_25tables.sql.html">01_schema_25tables.sql</a>: <strong>14 user-named tables</strong> + <strong>11 companion tables</strong>.</p>
+<hr />
+<h2 id="1-the-25-tables-grouped-simply">1. The 25 Tables Grouped Simply <a class="anchor" href="#1-the-25-tables-grouped-simply" aria-label="Link to section">#</a></h2>
+<h3 id="group-1-people-organization-4-tables">Group 1 — People &amp; Organization (4 tables) <a class="anchor" href="#group-1-people-organization-4-tables" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Table</th><th style="text-align:left">Type</th><th style="text-align:left">PK</th><th style="text-align:left">Connects To</th></tr></thead><tbody><tr><td style="text-align:left"><code class="inline-code">DEPARTMENTS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">department_id</code></td><td style="text-align:left">5 departments (<code class="inline-code">Engineering</code>, <code class="inline-code">Sales</code>, <code class="inline-code">Operations</code>, <code class="inline-code">Finance</code>, <code class="inline-code">Support</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">EMPLOYEES</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">employee_id</code></td><td style="text-align:left"><code class="inline-code">department_id</code> → <code class="inline-code">DEPARTMENTS</code>; self-FK <code class="inline-code">manager_id</code> → <code class="inline-code">EMPLOYEES</code> (<code class="inline-code">NULL</code> for CEO)</td></tr><tr><td style="text-align:left"><code class="inline-code">CUSTOMERS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">customer_id</code></td><td style="text-align:left"><code class="inline-code">email</code> is intentionally <strong>not UNIQUE</strong> (for <code class="inline-code">Q02</code> duplicates)</td></tr><tr><td style="text-align:left"><code class="inline-code">ADDRESSES</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">address_id</code></td><td style="text-align:left"><code class="inline-code">customer_id</code> → <code class="inline-code">CUSTOMERS</code> (customers can have <code class="inline-code">Home</code> &amp; <code class="inline-code">Work</code> rows)</td></tr></tbody></table></div>
+<h3 id="group-2-catalog-supply-chain-5-tables">Group 2 — Catalog &amp; Supply Chain (5 tables) <a class="anchor" href="#group-2-catalog-supply-chain-5-tables" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Table</th><th style="text-align:left">Type</th><th style="text-align:left">PK</th><th style="text-align:left">Connects To</th></tr></thead><tbody><tr><td style="text-align:left"><code class="inline-code">CATEGORIES</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">category_id</code></td><td style="text-align:left">Self-FK <code class="inline-code">parent_category_id</code> → <code class="inline-code">CATEGORIES</code> (5 categories)</td></tr><tr><td style="text-align:left"><code class="inline-code">SUPPLIERS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">supplier_id</code></td><td style="text-align:left">5 suppliers (<code class="inline-code">TechNova Distributors</code> &gt; 50,000 revenue)</td></tr><tr><td style="text-align:left"><code class="inline-code">PRODUCTS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">product_id</code></td><td style="text-align:left"><code class="inline-code">category_id</code> → <code class="inline-code">CATEGORIES</code>, <code class="inline-code">supplier_id</code> → <code class="inline-code">SUPPLIERS</code></td></tr><tr><td style="text-align:left"><code class="inline-code">WAREHOUSES</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">warehouse_id</code></td><td style="text-align:left">3 hubs (<code class="inline-code">West Hub</code>, <code class="inline-code">South Hub</code>, <code class="inline-code">North Hub</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">INVENTORY</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">inventory_id</code></td><td style="text-align:left"><code class="inline-code">warehouse_id</code> → <code class="inline-code">WAREHOUSES</code>, <code class="inline-code">product_id</code> → <code class="inline-code">PRODUCTS</code> (unique pair)</td></tr></tbody></table></div>
+<h3 id="group-3-orders-discounts-payments-shipping-9-tables">Group 3 — Orders, Discounts, Payments &amp; Shipping (9 tables) <a class="anchor" href="#group-3-orders-discounts-payments-shipping-9-tables" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Table</th><th style="text-align:left">Type</th><th style="text-align:left">PK</th><th style="text-align:left">Connects To</th></tr></thead><tbody><tr><td style="text-align:left"><code class="inline-code">PROMOTIONS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">promotion_id</code></td><td style="text-align:left">Campaign codes (<code class="inline-code">NEWYEAR26</code>, <code class="inline-code">FLAT500</code>, <code class="inline-code">TECH15</code>, unused <code class="inline-code">MONSOON20</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">COUPONS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">coupon_id</code></td><td style="text-align:left">Coupon definitions (<code class="inline-code">discount_amount</code>, <code class="inline-code">min_order_amount</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">CUSTOMERCOUPONS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">customer_coupon_id</code></td><td style="text-align:left"><code class="inline-code">customer_id</code> → <code class="inline-code">CUSTOMERS</code>, <code class="inline-code">coupon_id</code> → <code class="inline-code">COUPONS</code></td></tr><tr><td style="text-align:left"><code class="inline-code">ORDERS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">order_id</code></td><td style="text-align:left"><code class="inline-code">customer_id</code> → <code class="inline-code">CUSTOMERS</code> (<strong>NULLable!</strong>), <code class="inline-code">shipping_address_id</code> → <code class="inline-code">ADDRESSES</code>, <code class="inline-code">handled_by_employee_id</code> → <code class="inline-code">EMPLOYEES</code></td></tr><tr><td style="text-align:left"><code class="inline-code">ORDERDETAILS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">order_detail_id</code></td><td style="text-align:left"><code class="inline-code">order_id</code> → <code class="inline-code">ORDERS</code>, <code class="inline-code">product_id</code> → <code class="inline-code">PRODUCTS</code> (line items)</td></tr><tr><td style="text-align:left"><code class="inline-code">ORDERPROMOTION</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">order_promotion_id</code></td><td style="text-align:left"><code class="inline-code">order_id</code> → <code class="inline-code">ORDERS</code>, <code class="inline-code">promotion_id</code> → <code class="inline-code">PROMOTIONS</code></td></tr><tr><td style="text-align:left"><code class="inline-code">PAYMENTS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">payment_id</code></td><td style="text-align:left"><code class="inline-code">order_id</code> → <code class="inline-code">ORDERS</code> (1 order can have multiple attempts!)</td></tr><tr><td style="text-align:left"><code class="inline-code">SHIPPERS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">shipper_id</code></td><td style="text-align:left">3 carriers (<code class="inline-code">BlueDart Express</code>, <code class="inline-code">Delhivery Air</code>, <code class="inline-code">SwiftPost Cargo</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">SHIPMENTS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">shipment_id</code></td><td style="text-align:left"><code class="inline-code">order_id</code> → <code class="inline-code">ORDERS</code>, <code class="inline-code">shipper_id</code> → <code class="inline-code">SHIPPERS</code>, <code class="inline-code">warehouse_id</code> → <code class="inline-code">WAREHOUSES</code></td></tr></tbody></table></div>
+<h3 id="group-4-pre-purchase-post-purchase-audit-7-tables">Group 4 — Pre-Purchase, Post-Purchase &amp; Audit (7 tables) <a class="anchor" href="#group-4-pre-purchase-post-purchase-audit-7-tables" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Table</th><th style="text-align:left">Type</th><th style="text-align:left">PK</th><th style="text-align:left">Connects To</th></tr></thead><tbody><tr><td style="text-align:left"><code class="inline-code">CART</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">cart_id</code></td><td style="text-align:left"><code class="inline-code">customer_id</code> → <code class="inline-code">CUSTOMERS</code> (<code class="inline-code">Active</code>, <code class="inline-code">Abandoned</code>, <code class="inline-code">Converted</code>)</td></tr><tr><td style="text-align:left"><code class="inline-code">CARTITEMS</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">cart_item_id</code></td><td style="text-align:left"><code class="inline-code">cart_id</code> → <code class="inline-code">CART</code>, <code class="inline-code">product_id</code> → <code class="inline-code">PRODUCTS</code></td></tr><tr><td style="text-align:left"><code class="inline-code">WISHLIST</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">wishlist_id</code></td><td style="text-align:left"><code class="inline-code">customer_id</code> → <code class="inline-code">CUSTOMERS</code>, <code class="inline-code">product_id</code> → <code class="inline-code">PRODUCTS</code></td></tr><tr><td style="text-align:left"><code class="inline-code">REVIEW</code></td><td style="text-align:left"><strong>User-named</strong></td><td style="text-align:left"><code class="inline-code">review_id</code></td><td style="text-align:left"><code class="inline-code">product_id</code> → <code class="inline-code">PRODUCTS</code>, <code class="inline-code">customer_id</code> → <code class="inline-code">CUSTOMERS</code> (<code class="inline-code">rating</code> 1–5)</td></tr><tr><td style="text-align:left"><code class="inline-code">RETURNS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">return_id</code></td><td style="text-align:left"><code class="inline-code">order_id</code> → <code class="inline-code">ORDERS</code>, <code class="inline-code">product_id</code> → <code class="inline-code">PRODUCTS</code></td></tr><tr><td style="text-align:left"><code class="inline-code">REFUNDS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">refund_id</code></td><td style="text-align:left"><code class="inline-code">return_id</code> → <code class="inline-code">RETURNS</code>, <code class="inline-code">payment_id</code> → <code class="inline-code">PAYMENTS</code></td></tr><tr><td style="text-align:left"><code class="inline-code">AUDITLOGS</code></td><td style="text-align:left">Companion</td><td style="text-align:left"><code class="inline-code">log_id</code></td><td style="text-align:left">Standalone JSON audit history (<code class="inline-code">table_name</code>, <code class="inline-code">old_value</code>, <code class="inline-code">new_value</code>)</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-mermaid-er-diagram">2. Mermaid ER Diagram <a class="anchor" href="#2-mermaid-er-diagram" aria-label="Link to section">#</a></h2>
+<div class="code-card mermaid-card"><div class="code-head"><span class="code-lang">mermaid · ER diagram source</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code>erDiagram
+    DEPARTMENTS ||--o{ EMPLOYEES : &quot;has&quot;
+    EMPLOYEES |o--o{ EMPLOYEES : &quot;manages&quot;
+    CUSTOMERS ||--o{ ADDRESSES : &quot;has&quot;
+    CUSTOMERS ||--o{ ORDERS : &quot;places&quot;
+    ADDRESSES ||--o{ ORDERS : &quot;ships_to&quot;
+    EMPLOYEES |o--o{ ORDERS : &quot;handles&quot;
+    CATEGORIES |o--o{ CATEGORIES : &quot;parent_of&quot;
+    CATEGORIES ||--o{ PRODUCTS : &quot;contains&quot;
+    SUPPLIERS ||--o{ PRODUCTS : &quot;supplies&quot;
+    WAREHOUSES ||--o{ INVENTORY : &quot;stores&quot;
+    PRODUCTS ||--o{ INVENTORY : &quot;stocked_as&quot;
+    CUSTOMERS ||--o{ CUSTOMERCOUPONS : &quot;receives&quot;
+    COUPONS ||--o{ CUSTOMERCOUPONS : &quot;assigned_via&quot;
+    ORDERS ||--o{ ORDERDETAILS : &quot;contains&quot;
+    PRODUCTS ||--o{ ORDERDETAILS : &quot;sold_in&quot;
+    ORDERS ||--o{ ORDERPROMOTION : &quot;applies&quot;
+    PROMOTIONS ||--o{ ORDERPROMOTION : &quot;used_in&quot;
+    ORDERS ||--o{ PAYMENTS : &quot;paid_by&quot;
+    ORDERS ||--o{ SHIPMENTS : &quot;fulfilled_by&quot;
+    SHIPPERS ||--o{ SHIPMENTS : &quot;delivers&quot;
+    WAREHOUSES ||--o{ SHIPMENTS : &quot;dispatches&quot;
+    CUSTOMERS ||--o{ CART : &quot;owns&quot;
+    CART ||--o{ CARTITEMS : &quot;holds&quot;
+    PRODUCTS ||--o{ CARTITEMS : &quot;added_to&quot;
+    CUSTOMERS ||--o{ WISHLIST : &quot;saves&quot;
+    PRODUCTS ||--o{ WISHLIST : &quot;saved_in&quot;
+    CUSTOMERS ||--o{ REVIEW : &quot;writes&quot;
+    PRODUCTS ||--o{ REVIEW : &quot;receives&quot;
+    ORDERS ||--o{ RETURNS : &quot;initiates&quot;
+    PRODUCTS ||--o{ RETURNS : &quot;returned_in&quot;
+    RETURNS ||--o{ REFUNDS : &quot;triggers&quot;
+    PAYMENTS ||--o{ REFUNDS : &quot;refunded_from&quot;</code></pre><p class="mermaid-note">Offline viewer: paste this diagram into GitHub or mermaid.live for an interactive graph, or follow the FK Cheat Sheet table below.</p></div>
+<hr />
+<h2 id="3-quick-fk-join-cheat-sheet-memorize-these-6-paths">3. Quick FK Join Cheat Sheet (Memorize These 6 Paths) <a class="anchor" href="#3-quick-fk-join-cheat-sheet-memorize-these-6-paths" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Question Type</th><th style="text-align:left">Shortest Join Path</th></tr></thead><tbody><tr><td style="text-align:left">Customer order history</td><td style="text-align:left"><code class="inline-code">CUSTOMERS c</code> → <code class="inline-code">ORDERS o</code> ON <code class="inline-code">o.customer_id = c.customer_id</code></td></tr><tr><td style="text-align:left">Revenue by category</td><td style="text-align:left"><code class="inline-code">CATEGORIES cat</code> → <code class="inline-code">PRODUCTS p</code> → <code class="inline-code">ORDERDETAILS od</code> → <code class="inline-code">ORDERS o</code></td></tr><tr><td style="text-align:left">City AOV (no duplicates!)</td><td style="text-align:left"><code class="inline-code">ORDERS o</code> → <code class="inline-code">ADDRESSES a</code> ON <strong><code class="inline-code">o.shipping_address_id = a.address_id</code></strong></td></tr><tr><td style="text-align:left">Employee vs manager</td><td style="text-align:left"><code class="inline-code">EMPLOYEES e</code> → <code class="inline-code">EMPLOYEES m</code> ON <code class="inline-code">e.manager_id = m.employee_id</code></td></tr><tr><td style="text-align:left">Full invoice</td><td style="text-align:left"><code class="inline-code">ORDERS</code> + <code class="inline-code">CUSTOMERS</code> + <code class="inline-code">ORDERDETAILS</code> + <code class="inline-code">PRODUCTS</code> + <code class="inline-code">PAYMENTS</code> (aggregate payments first!)</td></tr><tr><td style="text-align:left">Returns &amp; refunds</td><td style="text-align:left"><code class="inline-code">RETURNS r</code> → <code class="inline-code">PRODUCTS p</code> + <code class="inline-code">LEFT JOIN REFUNDS rf</code> ON <code class="inline-code">rf.return_id = r.return_id</code></td></tr></tbody></table></div>
+<hr />
+<h2 id="4-seed-data-edge-cases-built-in-why-queries-feel-realistic">4. Seed Data Edge Cases Built In (Why Queries Feel Realistic) <a class="anchor" href="#4-seed-data-edge-cases-built-in-why-queries-feel-realistic" aria-label="Link to section">#</a></h2>
+<ul><li><strong><code class="inline-code">EMPLOYEES</code> (13 rows):</strong> CEO <code class="inline-code">Aarav</code> has <code class="inline-code">manager_id = NULL</code>; <strong>3-way tie for 2nd highest salary (<code class="inline-code">140000</code>)</strong>; <strong>Sales tie for highest (<code class="inline-code">140000</code>)</strong>; <strong>2 employees earn &gt; their manager</strong> (<code class="inline-code">Rohan &gt; Priya</code>, <code class="inline-code">Meera &gt; Dev</code>).</li><li><strong><code class="inline-code">CUSTOMERS</code> (12 rows):</strong> 2 duplicate emails (<code class="inline-code">rahul.verma@example.com</code>, <code class="inline-code">neha.kapoor@example.com</code>), <strong>3 never ordered</strong> (<code class="inline-code">ids 6, 10, 11</code>), <strong>2 tied max orders</strong> (<code class="inline-code">Ankit</code>, <code class="inline-code">Priya</code> = 4 each), <strong>3 bought 2025 only</strong> (<code class="inline-code">ids 4, 5, 7</code>), <strong>2 bought all 5 categories</strong> (<code class="inline-code">Ankit</code>, <code class="inline-code">Priya</code>).</li><li><strong><code class="inline-code">ORDERS</code> (20 rows):</strong> Aug 2025–Jun 2026. <strong><code class="inline-code">order_id = 20</code> has <code class="inline-code">customer_id = NULL</code></strong> (guest checkout — demonstrates the <code class="inline-code">NOT IN</code> NULL trap!). Valid net total = <code class="inline-code">166,470.00</code>, valid AOV = <code class="inline-code">8,761.58</code>.</li><li><strong><code class="inline-code">PRODUCTS</code> (16 rows):</strong> <strong>2 unordered</strong> (<code class="inline-code">Winter Trench Coat</code>, <code class="inline-code">Smart Rowing Machine</code>).</li><li><strong><code class="inline-code">PAYMENTS</code> (21 rows):</strong> <code class="inline-code">Completed</code> / <code class="inline-code">Failed</code> / <code class="inline-code">Pending</code> / <code class="inline-code">Refunded</code>; <strong>2 underpaid orders</strong> (<code class="inline-code">18</code> partial, <code class="inline-code">19</code> failed + pending).</li><li><strong>Other highlights:</strong> 1 unused promo (<code class="inline-code">MONSOON20</code>), 3 abandoned carts, 5 wishlisted-not-bought items, 3 products with ≥ 3 reviews, 6 late + 1 delayed shipments, 8 low/zero-stock inventory rows, 1 supplier &gt; 50k (<code class="inline-code">TechNova Distributors</code> = <code class="inline-code">107,200.00</code>).</li></ul>
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-card prev" href="./01_schema_25tables.sql.html"><span class="pager-label">&#8592; Previous in Day 1</span><span class="pager-title">01_schema_25tables.sql</span></a><a class="pager-card next" href="./03_day1_joins_practice.html"><span class="pager-label">Next in Day 1 &#8594;</span><span class="pager-title">03_day1_joins_practice.md</span></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="lvl-2"><a href="#1-the-25-tables-grouped-simply">1. The 25 Tables Grouped Simply</a></li><li class="lvl-3"><a href="#group-1-people-organization-4-tables">Group 1 — People &amp; Organization (4 tables)</a></li><li class="lvl-3"><a href="#group-2-catalog-supply-chain-5-tables">Group 2 — Catalog &amp; Supply Chain (5 tables)</a></li><li class="lvl-3"><a href="#group-3-orders-discounts-payments-shipping-9-tables">Group 3 — Orders, Discounts, Payments &amp; Shipping (9 tables)</a></li><li class="lvl-3"><a href="#group-4-pre-purchase-post-purchase-audit-7-tables">Group 4 — Pre-Purchase, Post-Purchase &amp; Audit (7 tables)</a></li><li class="lvl-2"><a href="#2-mermaid-er-diagram">2. Mermaid ER Diagram</a></li><li class="lvl-2"><a href="#3-quick-fk-join-cheat-sheet-memorize-these-6-paths">3. Quick FK Join Cheat Sheet (Memorize These 6 Paths)</a></li><li class="lvl-2"><a href="#4-seed-data-edge-cases-built-in-why-queries-feel-realistic">4. Seed Data Edge Cases Built In (Why Queries Feel Realistic)</a></li></ul></aside>
+</div>
+<script>
+(() => {
+  const TRACKER_KEY = "mysql_python_sprint_tracker_v1";
+  const DOC_CHECK_KEY = "mysql_python_doc_checks_v1";
+
+  function readTheme() {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.theme === "light" || parsed.theme === "dark")) return parsed.theme;
+      }
+    } catch (_) {}
+    return "dark";
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    const sun = document.getElementById("themeIconSun");
+    const moon = document.getElementById("themeIconMoon");
+    if (sun && moon) {
+      sun.style.display = t === "dark" ? "none" : "block";
+      moon.style.display = t === "dark" ? "block" : "none";
+    }
+  }
+
+  function saveTheme(t) {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.theme = t;
+      localStorage.setItem(TRACKER_KEY, JSON.stringify(parsed));
+    } catch (_) {}
+  }
+
+  applyTheme(readTheme());
+
+  const toggleBtn = document.getElementById("themeToggle");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      saveTheme(next);
+    });
+  }
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".code-card");
+      const codeEl = card ? card.querySelector("pre code") : null;
+      if (!codeEl) return;
+      const text = codeEl.textContent || "";
+      const done = () => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove("copied");
+        }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  // Interactive doc checklist persistence
+  let checks = {};
+  try {
+    const raw = localStorage.getItem(DOC_CHECK_KEY);
+    checks = raw ? JSON.parse(raw) : {};
+  } catch (_) {}
+
+  document.querySelectorAll(".doc-check").forEach((inp) => {
+    const id = inp.getAttribute("data-check-id");
+    if (id && Object.prototype.hasOwnProperty.call(checks, id)) {
+      inp.checked = !!checks[id];
+    }
+    inp.addEventListener("change", () => {
+      if (!id) return;
+      checks[id] = inp.checked;
+      try { localStorage.setItem(DOC_CHECK_KEY, JSON.stringify(checks)); } catch (_) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>

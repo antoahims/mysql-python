@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MySQL (75%) &amp; Python (25%) — 7-Day Full-Time Interview Prep Timetable + Maintenance Plan — MySQL &amp; Python Prep</title>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition: 0.18s ease;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-card: #15120E;
+  --bg-elev: #252019;
+  --bg-input: #100E0B;
+  --border: #3A3024;
+  --border-strong: #59452B;
+  --text: #E8DDC8;
+  --text-muted: #A69B89;
+  --text-faint: #82796B;
+  --accent: #C9A66B;
+  --accent-hover: #DEC18D;
+  --accent-soft: rgba(201, 166, 107, 0.12);
+  --accent-border: rgba(201, 166, 107, 0.36);
+  --accent-ink: #100E0B;
+  --selection-bg: #59452B;
+  --header-bg: rgba(0, 0, 0, 0.90);
+  --python: #9CA986;
+  --python-soft: rgba(156, 169, 134, 0.12);
+  --python-border: rgba(156, 169, 134, 0.34);
+  --amber: #D1A054;
+  --tok-kw: #C9A66B;
+  --tok-str: #9CA986;
+  --tok-bi: #DEC18D;
+  --tok-num: #D1A054;
+  --tok-id: #E8DDC8;
+  --tok-cm: #82796B;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F1E7;
+  --bg-card: #FCF9F2;
+  --bg-elev: #EFE8D9;
+  --bg-input: #F3ECE0;
+  --border: #D9CEBA;
+  --border-strong: #C2B094;
+  --text: #1B1611;
+  --text-muted: #5C5246;
+  --text-faint: #786B5B;
+  --accent: #8E6A30;
+  --accent-hover: #735422;
+  --accent-soft: rgba(142, 106, 48, 0.10);
+  --accent-border: rgba(142, 106, 48, 0.30);
+  --accent-ink: #FCF9F2;
+  --selection-bg: rgba(142, 106, 48, 0.24);
+  --header-bg: rgba(246, 241, 231, 0.92);
+  --python: #536243;
+  --python-soft: rgba(83, 98, 67, 0.10);
+  --python-border: rgba(83, 98, 67, 0.30);
+  --amber: #9E6822;
+  --tok-kw: #8E6A30;
+  --tok-str: #536243;
+  --tok-bi: #735422;
+  --tok-num: #9E6822;
+  --tok-id: #1B1611;
+  --tok-cm: #786B5B;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+::selection { background: var(--selection-bg); color: var(--text); }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--border-strong) var(--bg);
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+a { color: var(--accent); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sticky Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.nav-pill:hover {
+  background: var(--bg-elev);
+  color: var(--text);
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+.nav-pill.home {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.nav-pill.home:hover {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.nav-pill.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.nav-pill.py.active {
+  background: var(--python);
+  color: var(--accent-ink);
+  border-color: var(--python);
+}
+.day-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 180px;
+}
+.day-strip::-webkit-scrollbar { display: none; }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.icon-btn:hover { background: var(--bg-elev); border-color: var(--accent-border); }
+
+/* Main Layout */
+.layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 20px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 28px;
+  align-items: start;
+}
+.layout.no-toc {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 960px;
+}
+
+.article-shell {
+  min-width: 0;
+}
+.meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.crumbs .sep { color: var(--text-faint); }
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+/* Folder File Strip */
+.folder-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.folder-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.folder-file:hover {
+  background: var(--bg-elev);
+  border-color: var(--border-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+.folder-file.current {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Typography inside rendered article */
+.doc h1 {
+  font-size: clamp(1.55rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 14px;
+}
+.doc h2 {
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 30px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 76px;
+}
+.doc h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 22px 0 8px;
+  scroll-margin-top: 76px;
+}
+.doc h4, .doc h5, .doc h6 {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 16px 0 6px;
+  scroll-margin-top: 76px;
+}
+.doc p { margin: 0 0 12px; color: var(--text); }
+.doc strong { color: var(--text); font-weight: 600; }
+.doc em { color: var(--text-muted); }
+.doc hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 26px 0;
+}
+.anchor {
+  opacity: 0;
+  color: var(--text-faint);
+  font-weight: 400;
+  font-size: 0.85em;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: opacity var(--transition);
+}
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
+
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--accent-hover);
+}
+
+/* Lists & interactive task checkboxes */
+.doc ul, .doc ol { margin: 0 0 14px; padding-left: 22px; }
+.doc li { margin-bottom: 6px; color: var(--text); }
+.doc li::marker { color: var(--accent); }
+.doc ul.task-list { list-style: none; padding-left: 4px; }
+.task-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item label:hover { background: var(--bg-elev); border-color: var(--border-strong); }
+.task-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-input);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.task-item input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 1.5px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.task-item input[type="checkbox"]:checked + span {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+/* Callouts */
+.callout {
+  margin: 14px 0 18px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.callout p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.8px;
+}
+thead th {
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(201, 166, 107, 0.04); }
+
+/* Code Cards */
+.code-card {
+  margin: 14px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.copy-btn {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.copy-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.copy-btn.copied {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.code-pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--text);
+  tab-size: 4;
+}
+.mermaid-note {
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tok-kw { color: var(--tok-kw); font-weight: 500; }
+.tok-str { color: var(--tok-str); }
+.tok-bi { color: var(--tok-bi); }
+.tok-num { color: var(--tok-num); }
+.tok-id { color: var(--tok-id); }
+.tok-cm { color: var(--tok-cm); font-style: italic; }
+
+/* Collapsible Show Answer Cards */
+details.answer-card {
+  margin: 12px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  overflow: hidden;
+  transition: border-color var(--transition);
+}
+details.answer-card[open] {
+  border-color: var(--accent-border);
+}
+details.answer-card > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition), color var(--transition);
+}
+details.answer-card > summary::-webkit-details-marker { display: none; }
+details.answer-card > summary:hover { color: var(--accent-hover); }
+details.answer-card > summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--accent);
+  line-height: 1;
+}
+details.answer-card[open] > summary::after { content: "\2212"; }
+details.answer-card[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.answer-body {
+  padding: 14px 16px 6px;
+}
+
+/* Raw Code Viewer Header */
+.raw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.btn-accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+/* Prev / Next Footer */
+.pager {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pager-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition);
+}
+.pager-card:hover {
+  background: var(--bg-elev);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.pager-card.next { text-align: right; }
+.pager-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
+.pager-title { font-size: 13.5px; font-weight: 500; color: var(--accent); word-break: break-word; }
+
+/* TOC Sidebar */
+.toc {
+  position: sticky;
+  top: 74px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+.toc-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin: 0 0 10px;
+}
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { margin-bottom: 5px; line-height: 1.35; }
+.toc li.lvl-3 { padding-left: 12px; }
+.toc a {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--accent); text-decoration: none; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; max-height: none; order: -1; }
+}
+@media (max-width: 600px) {
+  .layout { padding: 18px 14px 48px; }
+  .topbar-inner { padding: 8px 12px; }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager-card.next { text-align: left; }
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="nav-pill home" href="./study_tracker.html">&#8592; Tracker</a><a class="nav-pill" href="./README_START_HERE.html">Start Guide</a><nav class="day-strip" aria-label="Day switcher"><a class="nav-pill" href="./Day%201/START_HERE_TODAY.html">Day 1</a><a class="nav-pill" href="./Day%202/START_HERE_TODAY.html">Day 2</a><a class="nav-pill" href="./Day%203/START_HERE_TODAY.html">Day 3</a><a class="nav-pill" href="./Day%204/START_HERE_TODAY.html">Day 4</a><a class="nav-pill" href="./Day%205/START_HERE_TODAY.html">Day 5</a><a class="nav-pill py" href="./Day%206/START_HERE_TODAY.html">Day 6</a><a class="nav-pill py" href="./Day%207/START_HERE_TODAY.html">Day 7</a></nav><div class="topbar-right"><a class="nav-pill" href="./mysql_python_timetable.md" target="_blank" rel="noopener">Raw File</a><button type="button" class="icon-btn" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle dark/light theme"><svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div></div></header>
+<div class="layout">
+  <main class="article-shell">
+    <div class="meta-bar">
+      <div class="crumbs"><a href="./study_tracker.html">Tracker</a><span class="sep">/</span><span>mysql_python_timetable.md</span></div>
+      <span class="file-badge">mysql_python_timetable.md</span>
+    </div>
+    
+    <article class="doc">
+      <h1 id="mysql-75-python-25-7-day-full-time-interview-prep-timetable-maintenance-plan">MySQL (75%) &amp; Python (25%) — 7-Day Full-Time Interview Prep Timetable + Maintenance Plan <a class="anchor" href="#mysql-75-python-25-7-day-full-time-interview-prep-timetable-maintenance-plan" aria-label="Link to section">#</a></h1>
+<blockquote class="callout"><p><strong>Sprint Goal:</strong> Finish <strong>100% of MySQL first (Days 1–5)</strong>, refresh and complete <strong>all 44 Python programs strictly in official curriculum order (Days 6–7)</strong>, submit applications on <strong>Day 7</strong>, and stay interview-sharp with the <strong>Days 8–10+ repeating maintenance cycle</strong> until your interview date is scheduled.</p></blockquote>
+<hr />
+<h2 id="1-sprint-profile-exact-allocation">1. Sprint Profile &amp; Exact Allocation <a class="anchor" href="#1-sprint-profile-exact-allocation" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Parameter</th><th style="text-align:left">Plan</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Exam Split Target</strong></td><td style="text-align:left"><strong>75% MySQL / 25% Python</strong></td></tr><tr><td style="text-align:left"><strong>Execution Sequence</strong></td><td style="text-align:left"><strong>ALL MySQL first (Days 1–5)</strong> → <strong>ALL Python + Integrated Mock (Days 6–7)</strong></td></tr><tr><td style="text-align:left"><strong>Application Timeline</strong></td><td style="text-align:left">Applying in <strong>1 week</strong> (end of Day 7); interview date unknown</td></tr><tr><td style="text-align:left"><strong>Daily Capacity</strong></td><td style="text-align:left"><strong>5.0–6.0 hrs/day</strong> (full-time sprint)</td></tr><tr><td style="text-align:left"><strong>Starting Baseline</strong></td><td style="text-align:left">Knows MySQL basics · Learned Python basics 1 yr ago &amp; forgot (needs fast refresher first)</td></tr><tr><td style="text-align:left"><strong>SQL Scope</strong></td><td style="text-align:left"><strong>25-table e-commerce schema</strong> (14 named + 11 companion tables) · <strong>32 solved queries (<code class="inline-code">Q01</code>–<code class="inline-code">Q32</code>)</strong> · Theory cheatsheet</td></tr><tr><td style="text-align:left"><strong>Python Scope</strong></td><td style="text-align:left"><strong>Official curriculum order</strong> (NOT photo batch order) · <strong>9 Priority (<code class="inline-code">*</code>)</strong> + Batch 1 (18) + Batch 2 (17) + Batch 3 (16) = <strong>44 programs (<code class="inline-code">P01</code>–<code class="inline-code">P44</code>)</strong></td></tr><tr><td style="text-align:left"><strong>7-Day Sprint Total</strong></td><td style="text-align:left"><strong>40.0 hrs</strong> = <strong>29.5 hrs MySQL (73.75%)</strong> + <strong>10.5 hrs Python (26.25%)</strong> <em>(see Day 7 note below)</em></td></tr></tbody></table></div>
+<blockquote class="callout"><p><strong>Effective 75/25 Split Note:</strong> By day allocation, Days 1–5 = <strong>29.5 hrs MySQL (73.75%)</strong> and Days 6–7 = <strong>10.5 hrs Python + Mock (26.25%)</strong>. Because Day 7 includes the <strong>90-min Final Integrated Mock (60m SQL / 20m Python / 10m review)</strong>, actual study time inside the 40.0 hrs is <strong>30.5 hrs SQL (76.25%)</strong>, <strong>9.33 hrs Python (23.33%)</strong>, and <strong>0.17 hrs review (0.42%)</strong> — dead-on the 75/25 target.</p></blockquote>
+<h3 id="7-day-overview-table">7-Day Overview Table <a class="anchor" href="#7-day-overview-table" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Day</th><th style="text-align:left">Phase</th><th style="text-align:left">Primary Focus</th><th style="text-align:right">Hours</th><th style="text-align:right">% of 40.0h</th><th style="text-align:left">Key IDs Covered</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Day 1</strong></td><td style="text-align:left">MySQL</td><td style="text-align:left">Basics refresher, execution order, 25-table schema, all joins, 4–5 table joins, closed-book recall</td><td style="text-align:right"><strong>6.0</strong></td><td style="text-align:right"><strong>15.00%</strong></td><td style="text-align:left"><code class="inline-code">Q05</code>, <code class="inline-code">Q07</code>, <code class="inline-code">Q08</code>, <code class="inline-code">Q10</code>, <code class="inline-code">Q11</code>, <code class="inline-code">Q12</code>, <code class="inline-code">Q20</code></td></tr><tr><td style="text-align:left"><strong>Day 2</strong></td><td style="text-align:left">MySQL</td><td style="text-align:left">Aggregates, <code class="inline-code">GROUP BY</code> / <code class="inline-code">ONLY_FULL_GROUP_BY</code>, <code class="inline-code">WHERE</code> vs <code class="inline-code">HAVING</code>, <code class="inline-code">Q06</code> nuance, duplicates, <code class="inline-code">CASE WHEN</code>, paper drill</td><td style="text-align:right"><strong>6.0</strong></td><td style="text-align:right"><strong>15.00%</strong></td><td style="text-align:left"><code class="inline-code">Q02</code>, <code class="inline-code">Q03</code>, <code class="inline-code">Q06</code>, <code class="inline-code">Q07</code>, <code class="inline-code">Q09</code>, <code class="inline-code">Q10</code>, <code class="inline-code">Q12</code>, <code class="inline-code">Q13</code></td></tr><tr><td style="text-align:left"><strong>Day 3</strong></td><td style="text-align:left">MySQL</td><td style="text-align:left">Subqueries, <code class="inline-code">NOT IN</code> NULL trap, <code class="inline-code">EXISTS</code>/<code class="inline-code">NOT EXISTS</code>, Core 6 mastery, CTEs, <code class="inline-code">UNION</code>, NULL helpers, 30m speed test</td><td style="text-align:right"><strong>6.0</strong></td><td style="text-align:right"><strong>15.00%</strong></td><td style="text-align:left"><code class="inline-code">Q01</code>–<code class="inline-code">Q06</code>, <code class="inline-code">Q23</code>, <code class="inline-code">Q24</code>, <code class="inline-code">Q26</code>, <code class="inline-code">Q31</code>, <code class="inline-code">Q32</code></td></tr><tr><td style="text-align:left"><strong>Day 4</strong></td><td style="text-align:left">MySQL</td><td style="text-align:left">Window functions, <code class="inline-code">LAG</code>/<code class="inline-code">LEAD</code>, running totals, date/string fns, returns/inventory/suppliers/coupons, verbal drill</td><td style="text-align:right"><strong>6.0</strong></td><td style="text-align:right"><strong>15.00%</strong></td><td style="text-align:left"><code class="inline-code">Q19</code>, <code class="inline-code">Q21</code>–<code class="inline-code">Q25</code>, <code class="inline-code">Q27</code>–<code class="inline-code">Q30</code>, <code class="inline-code">Q32</code></td></tr><tr><td style="text-align:left"><strong>Day 5</strong></td><td style="text-align:left">MySQL</td><td style="text-align:left">Remaining 25-table domains, theory/indexing/normalization/ACID, 75m SQL mock, review &amp; Python env setup</td><td style="text-align:right"><strong>5.5</strong></td><td style="text-align:right"><strong>13.75%</strong></td><td style="text-align:left"><code class="inline-code">Q14</code>–<code class="inline-code">Q18</code> + full <code class="inline-code">Q01</code>–<code class="inline-code">Q32</code> mock/audit</td></tr><tr><td style="text-align:left"><strong>Day 6</strong></td><td style="text-align:left">Python</td><td style="text-align:left">Module 0 Refresher → Mod 1 (<code class="inline-code">P01</code>) → Mod 2 (<code class="inline-code">P02</code>) → Mod 3 (<code class="inline-code">P03</code>–<code class="inline-code">P05</code>) → Mod 4A (<code class="inline-code">P06</code>–<code class="inline-code">P12</code>) → Mod 4B (<code class="inline-code">P13</code>–<code class="inline-code">P23</code>)</td><td style="text-align:right"><strong>5.5</strong></td><td style="text-align:right"><strong>13.75%</strong></td><td style="text-align:left"><code class="inline-code">P01</code>–<code class="inline-code">P23</code> (7 of 9 Priority <code class="inline-code">*</code> items)</td></tr><tr><td style="text-align:left"><strong>Day 7</strong></td><td style="text-align:left">Python + Mock</td><td style="text-align:left">Mod 5 Lists (<code class="inline-code">P24</code>–<code class="inline-code">P36</code>) → Mod 6 Dicts/Sets (<code class="inline-code">P37</code>–<code class="inline-code">P39</code>) → Mod 7 Fns/Recursion (<code class="inline-code">P40</code>–<code class="inline-code">P44</code>) → Final Mock → Apply</td><td style="text-align:right"><strong>5.0</strong></td><td style="text-align:right"><strong>12.50%</strong></td><td style="text-align:left"><code class="inline-code">P24</code>–<code class="inline-code">P44</code> (2 of 9 Priority <code class="inline-code">*</code> items) + Integrated Mock</td></tr><tr><td style="text-align:left"><strong>MySQL Total (Days 1–5)</strong></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:right"><strong>29.5</strong></td><td style="text-align:right"><strong>73.75%</strong></td><td style="text-align:left">All <code class="inline-code">Q01</code>–<code class="inline-code">Q32</code> + Section D Theory</td></tr><tr><td style="text-align:left"><strong>Python + Mock Total (Days 6–7)</strong></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:right"><strong>10.5</strong></td><td style="text-align:right"><strong>26.25%</strong></td><td style="text-align:left">All <code class="inline-code">P01</code>–<code class="inline-code">P44</code> + Final Mock</td></tr><tr><td style="text-align:left"><strong>Grand Total</strong></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:right"><strong>40.0</strong></td><td style="text-align:right"><strong>100.00%</strong></td><td style="text-align:left"><strong>76 Master Topics (<code class="inline-code">32 SQL + 44 Python</code>)</strong></td></tr></tbody></table></div>
+<div class="code-card mermaid-card"><div class="code-head"><span class="code-lang">mermaid · ER diagram source</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code>xychart-beta
+    title &quot;7-Day Full-Time Sprint Hours (Total = 40.0 hrs)&quot;
+    x-axis [&quot;Day 1 (SQL)&quot;, &quot;Day 2 (SQL)&quot;, &quot;Day 3 (SQL)&quot;, &quot;Day 4 (SQL)&quot;, &quot;Day 5 (SQL)&quot;, &quot;Day 6 (Py)&quot;, &quot;Day 7 (Py+Mock)&quot;]
+    y-axis &quot;Hours&quot; 0 --&gt; 7
+    bar [6.0, 6.0, 6.0, 6.0, 5.5, 5.5, 5.0]</code></pre><p class="mermaid-note">Offline viewer: paste this diagram into GitHub or mermaid.live for an interactive graph, or follow the FK Cheat Sheet table below.</p></div>
+<hr />
+<h2 id="2-companion-files-open-side-by-side">2. Companion Files (Open Side-by-Side) <a class="anchor" href="#2-companion-files-open-side-by-side" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">File</th><th style="text-align:left">Purpose</th><th style="text-align:left">When to Use</th></tr></thead><tbody><tr><td style="text-align:left"><a href="./schema_25tables.sql.html">schema_25tables.sql</a></td><td style="text-align:left">Pure runnable MySQL 8.0 DDL + seed <code class="inline-code">INSERT</code>s for all 25 tables</td><td style="text-align:left">Day 1 setup + Days 1–5 query verification</td></tr><tr><td style="text-align:left"><a href="./mysql_25table_schema_and_qa.html">mysql_25table_schema_and_qa.md</a></td><td style="text-align:left">Schema guide, Mermaid ER diagram, <code class="inline-code">Q01</code>–<code class="inline-code">Q32</code> solutions &amp; edge cases, Section D theory cheatsheet</td><td style="text-align:left">Days 1–5 primary reference + Day 8/10 review</td></tr><tr><td style="text-align:left"><a href="./python_solved_official_order.html">python_solved_official_order.md</a></td><td style="text-align:left">Module 0 refresher, traceability matrix, <code class="inline-code">P01</code>–<code class="inline-code">P44</code> manual + Pythonic solutions &amp; complexity</td><td style="text-align:left">Days 6–7 primary reference + Day 9/10 review</td></tr><tr><td style="text-align:left"><a href="./python_44_programs.py.html">python_44_programs.py</a></td><td style="text-align:left">Runnable Python 3 file with all 44 functions + <code class="inline-code">assert</code> self-test suite</td><td style="text-align:left">Day 5 sanity check + Days 6–7 coding/testing</td></tr><tr><td style="text-align:left"><a href="./study_tracker.html">study_tracker.html</a></td><td style="text-align:left">Offline interactive tracker (progress bars, focus timer, topic filters, Error Notebook)</td><td style="text-align:left">Every single day alongside your editor</td></tr></tbody></table></div>
+<hr />
+<h2 id="3-daily-operating-loop-read-hide-write">3. Daily Operating Loop: <strong>Read → Hide → Write</strong> <a class="anchor" href="#3-daily-operating-loop-read-hide-write" aria-label="Link to section">#</a></h2>
+<p>Use this loop on <strong>every</strong> query (<code class="inline-code">Q01</code>–<code class="inline-code">Q32</code>) and <strong>every</strong> program (<code class="inline-code">P01</code>–<code class="inline-code">P44</code>). Passive reading creates false confidence; interviews test blank-editor recall.</p>
+<div class="code-card mermaid-card"><div class="code-head"><span class="code-lang">mermaid · ER diagram source</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code>flowchart LR
+    A[&quot;1. Read (25% time)&lt;br/&gt;Understand grain, trap, or manual logic&quot;] --&gt; B[&quot;2. Hide (5 sec)&lt;br/&gt;Close markdown / turn paper over&quot;]
+    B --&gt; C[&quot;3. Write (55% time)&lt;br/&gt;Code from blank editor or paper + test edge cases&quot;]
+    C --&gt; D[&quot;4. Verify &amp; Log (20% time)&lt;br/&gt;Compare output, log 1-line rule if wrong&quot;]
+    D --&gt;|Missed or &gt;8 min| B</code></pre><p class="mermaid-note">Offline viewer: paste this diagram into GitHub or mermaid.live for an interactive graph, or follow the FK Cheat Sheet table below.</p></div>
+<ul><li><strong>Timer Rhythm:</strong> Use the built-in tracker timer: <strong>50m deep focus → 10m break</strong> (or <strong>25m Pomodoro → 5m break</strong> when fatigued).</li><li><strong>No-Autocomplete Rule:</strong> On drill blocks, disable Copilot/AI suggestions and write SQL/Python raw.</li><li><strong>Edge-Case Habit:</strong> Before declaring a solution "done," mentally test:</li><li><strong>SQL:</strong> <code class="inline-code">NULL</code> values, ties in rankings, duplicate rows, zero-row results (empty set), <code class="inline-code">0</code> denominator.</li><li><strong>Python:</strong> empty input <code class="inline-code">&quot;&quot;</code>/<code class="inline-code">[]</code>, single element, duplicates/ties, negatives, <code class="inline-code">0</code>/<code class="inline-code">1</code>, mixed case, extra spaces, punctuation.</li></ul>
+<hr />
+<h2 id="4-hour-by-hour-7-day-timetable">4. Hour-by-Hour 7-Day Timetable <a class="anchor" href="#4-hour-by-hour-7-day-timetable" aria-label="Link to section">#</a></h2>
+<p><em>(Recommended daily window: start at 09:00 with a 50/10 break cadence plus one 30–45 min meal break. Times below are net <strong>study minutes</strong>.)</em></p>
+<h3 id="day-1-mysql-refresher-schema-all-joins-60-hrs-360-min-1500">Day 1 — MySQL: Refresher, Schema &amp; All Joins (<code class="inline-code">6.0 hrs</code> / <code class="inline-code">360 min</code> · <code class="inline-code">15.00%</code>) <a class="anchor" href="#day-1-mysql-refresher-schema-all-joins-60-hrs-360-min-1500" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Time Block</th><th style="text-align:right">Duration</th><th style="text-align:left">Topic &amp; Concrete Tasks</th><th style="text-align:left">IDs</th><th style="text-align:left">Exit Criterion</th></tr></thead><tbody><tr><td style="text-align:left"><strong>1.1</strong> <code class="inline-code">0:00–0:45</code></td><td style="text-align:right"><code class="inline-code">45m (0.75h)</code></td><td style="text-align:left"><strong>SQL Environment + Basics Refresher:</strong> Load <code class="inline-code">schema_25tables.sql</code> (or inspect DDL). Review <code class="inline-code">SELECT</code>, <code class="inline-code">DISTINCT</code>, <code class="inline-code">WHERE</code>, <code class="inline-code">AND/OR/NOT</code>, <code class="inline-code">BETWEEN</code>, <code class="inline-code">IN</code>, <code class="inline-code">LIKE</code>, <code class="inline-code">IS NULL</code>, <code class="inline-code">ORDER BY</code>, <code class="inline-code">LIMIT/OFFSET</code>.</td><td style="text-align:left">—</td><td style="text-align:left">Can write 5 quick filter queries without syntax lookup</td></tr><tr><td style="text-align:left"><strong>1.2</strong> <code class="inline-code">0:45–1:30</code></td><td style="text-align:right"><code class="inline-code">45m (0.75h)</code></td><td style="text-align:left"><strong>Logical SQL Execution Order:</strong> Memorize <code class="inline-code">FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT</code>. Understand why <code class="inline-code">SELECT</code> aliases fail in <code class="inline-code">WHERE</code> and why <code class="inline-code">WHERE</code> filters before <code class="inline-code">LEFT JOIN</code> traps turn outer joins into inner joins.</td><td style="text-align:left">—</td><td style="text-align:left">Can recite order + explain the <code class="inline-code">LEFT JOIN</code> <code class="inline-code">WHERE</code> trap in 60s</td></tr><tr><td style="text-align:left"><strong>1.3</strong> <code class="inline-code">1:30–2:30</code></td><td style="text-align:right"><code class="inline-code">60m (1.00h)</code></td><td style="text-align:left"><strong>25-Table Schema Mapping:</strong> Read the ER diagram in <code class="inline-code">mysql_25table_schema_and_qa.md</code>. Map PK→FK chains across all 14 user-named tables (<code class="inline-code">CUSTOMERS</code>, <code class="inline-code">ORDERS</code>, <code class="inline-code">ORDERPROMOTION</code>, <code class="inline-code">ORDERDETAILS</code>, <code class="inline-code">PROMOTIONS</code>, <code class="inline-code">PRODUCTS</code>, <code class="inline-code">PAYMENTS</code>, <code class="inline-code">CART</code>, <code class="inline-code">CARTITEMS</code>, <code class="inline-code">REVIEW</code>, <code class="inline-code">WISHLIST</code>, <code class="inline-code">SHIPPERS</code>, <code class="inline-code">EMPLOYEES</code>, <code class="inline-code">CATEGORIES</code>) and 11 companion tables (<code class="inline-code">DEPARTMENTS</code>, <code class="inline-code">ADDRESSES</code>, <code class="inline-code">SUPPLIERS</code>, <code class="inline-code">WAREHOUSES</code>, <code class="inline-code">INVENTORY</code>, <code class="inline-code">SHIPMENTS</code>, <code class="inline-code">RETURNS</code>, <code class="inline-code">REFUNDS</code>, <code class="inline-code">COUPONS</code>, <code class="inline-code">CUSTOMERCOUPONS</code>, <code class="inline-code">AUDITLOGS</code>).</td><td style="text-align:left">—</td><td style="text-align:left">Sketch all 5 business domains &amp; core FK links on 1 sheet</td></tr><tr><td style="text-align:left"><strong>1.4</strong> <code class="inline-code">2:30–3:45</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>Join Types &amp; Anti-Join Pattern:</strong> Practice <code class="inline-code">INNER</code>, <code class="inline-code">LEFT</code>, <code class="inline-code">RIGHT</code>, <code class="inline-code">CROSS</code>, and MySQL <code class="inline-code">FULL OUTER JOIN</code> emulation (<code class="inline-code">LEFT UNION RIGHT</code>). Master <code class="inline-code">LEFT JOIN ... WHERE right.pk IS NULL</code>.</td><td style="text-align:left"><code class="inline-code">Q05</code>, <code class="inline-code">Q08</code>, <code class="inline-code">Q12</code></td><td style="text-align:left">All 3 solved cleanly; <code class="inline-code">Q05</code> &amp; <code class="inline-code">Q08</code> verified against non-ordering customers/products</td></tr><tr><td style="text-align:left"><strong>1.5</strong> <code class="inline-code">3:45–5:00</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>Self-Join &amp; 4–5 Table Joins:</strong> Trace join grain to prevent row-multiplication (fan-out) bugs when joining <code class="inline-code">ORDERDETAILS</code> + <code class="inline-code">PAYMENTS</code> + <code class="inline-code">ADDRESSES</code>. Solve employee-manager self-join, 5-table invoice, category revenue, and city AOV.</td><td style="text-align:left"><code class="inline-code">Q07</code>, <code class="inline-code">Q10</code>, <code class="inline-code">Q11</code>, <code class="inline-code">Q20</code></td><td style="text-align:left">Explain the output grain of every join; 0 duplicated totals</td></tr><tr><td style="text-align:left"><strong>1.6</strong> <code class="inline-code">5:00–6:00</code></td><td style="text-align:right"><code class="inline-code">60m (1.00h)</code></td><td style="text-align:left"><strong>Closed-Book Recall + Error Notebook:</strong> Hide notes. Rewrite schema join paths plus <code class="inline-code">Q05</code>, <code class="inline-code">Q08</code>, <code class="inline-code">Q11</code>, <code class="inline-code">Q20</code> from scratch. Log every missed FK or join-condition mistake.</td><td style="text-align:left"><code class="inline-code">Q05</code>, <code class="inline-code">Q08</code>, <code class="inline-code">Q11</code>, <code class="inline-code">Q20</code></td><td style="text-align:left">≥ 3/4 correct on first cold pass; errors logged</td></tr></tbody></table></div>
+<p><strong>Day 1 Check:</strong> <code class="inline-code">0.75 + 0.75 + 1.00 + 1.25 + 1.25 + 1.00 = 6.00 hrs</code></p>
+<hr />
+<h3 id="day-2-mysql-aggregates-group-by-having-q06-nuance-case-when-60-hrs-360-min-1500">Day 2 — MySQL: Aggregates, <code class="inline-code">GROUP BY</code>, <code class="inline-code">HAVING</code>, <code class="inline-code">Q06</code> Nuance &amp; <code class="inline-code">CASE WHEN</code> (<code class="inline-code">6.0 hrs</code> / <code class="inline-code">360 min</code> · <code class="inline-code">15.00%</code>) <a class="anchor" href="#day-2-mysql-aggregates-group-by-having-q06-nuance-case-when-60-hrs-360-min-1500" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Time Block</th><th style="text-align:right">Duration</th><th style="text-align:left">Topic &amp; Concrete Tasks</th><th style="text-align:left">IDs</th><th style="text-align:left">Exit Criterion</th></tr></thead><tbody><tr><td style="text-align:left"><strong>2.1</strong> <code class="inline-code">0:00–0:45</code></td><td style="text-align:right"><code class="inline-code">45m (0.75h)</code></td><td style="text-align:left"><strong>Aggregates &amp; <code class="inline-code">ONLY_FULL_GROUP_BY</code>:</strong> Master <code class="inline-code">COUNT(*)</code> vs <code class="inline-code">COUNT(col)</code> vs <code class="inline-code">COUNT(DISTINCT col)</code>, <code class="inline-code">SUM</code>, <code class="inline-code">AVG</code> (ignores <code class="inline-code">NULL</code>!), <code class="inline-code">MIN</code>, <code class="inline-code">MAX</code>. Practice writing queries compliant with MySQL 8's <code class="inline-code">ONLY_FULL_GROUP_BY</code> mode.</td><td style="text-align:left">—</td><td style="text-align:left">Explain <code class="inline-code">COUNT(*)</code> vs <code class="inline-code">COUNT(col)</code> &amp; fix an invalid <code class="inline-code">GROUP BY</code></td></tr><tr><td style="text-align:left"><strong>2.2</strong> <code class="inline-code">0:45–1:30</code></td><td style="text-align:right"><code class="inline-code">45m (0.75h)</code></td><td style="text-align:left"><strong><code class="inline-code">WHERE</code> vs <code class="inline-code">HAVING</code> Drill:</strong> Compare pre-aggregation vs post-aggregation filtering, aggregate restrictions, and performance (filter early in <code class="inline-code">WHERE</code>, keep aggregate predicates in <code class="inline-code">HAVING</code>).</td><td style="text-align:left">—</td><td style="text-align:left">Convert 3 buggy <code class="inline-code">WHERE SUM(...)</code> queries cleanly</td></tr><tr><td style="text-align:left"><strong>2.3</strong> <code class="inline-code">1:30–2:30</code></td><td style="text-align:right"><code class="inline-code">60m (1.00h)</code></td><td style="text-align:left"><strong>Duplicates &amp; Top Order Count:</strong> Solve duplicate emails (<code class="inline-code">GROUP BY ... HAVING COUNT(*) &gt; 1</code>, fetch full duplicate rows, safe deduplication <code class="inline-code">DELETE</code>). Solve customer with largest # of orders (<code class="inline-code">LIMIT 1</code> vs tie-safe <code class="inline-code">DENSE_RANK()</code> / <code class="inline-code">HAVING COUNT(*) = MAX</code>).</td><td style="text-align:left"><code class="inline-code">Q02</code>, <code class="inline-code">Q03</code></td><td style="text-align:left">Handle email duplicates + tied max order counts cleanly</td></tr><tr><td style="text-align:left"><strong>2.4</strong> <code class="inline-code">2:30–3:30</code></td><td style="text-align:right"><code class="inline-code">60m (1.00h)</code></td><td style="text-align:left"><strong><code class="inline-code">Q06</code> Interview Nuance Mastery (<code class="inline-code">&gt; 5000</code>):</strong> Contrast all 3 readings of <em>"customer order greater than 5000 name"</em>: <strong>(A)</strong> <code class="inline-code">HAVING SUM(...) &gt; 5000</code> (all customers &gt;5k total), <strong>(B)</strong> <code class="inline-code">HAVING SUM(...) &gt; 5000 ORDER BY total_spent DESC LIMIT 1</code> (single highest spender &gt;5k), <strong>(C)</strong> <code class="inline-code">WHERE total_amount &gt; 5000</code> (single order &gt;5k). Practice the exact clarifying question to ask interviewers.</td><td style="text-align:left"><code class="inline-code">Q06</code></td><td style="text-align:left">Write A, B, and C from memory &amp; state when each applies</td></tr><tr><td style="text-align:left"><strong>2.5</strong> <code class="inline-code">3:30–4:45</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>Conditional Aggregation (<code class="inline-code">CASE WHEN</code>) + Multi-Table Totals:</strong> Build pivot-style status counts with <code class="inline-code">SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code>. Re-solve &amp; verify revenue/AOV/payment queries including underpaid orders.</td><td style="text-align:left"><code class="inline-code">Q07</code>, <code class="inline-code">Q09</code>, <code class="inline-code">Q10</code>, <code class="inline-code">Q12</code>, <code class="inline-code">Q13</code></td><td style="text-align:left"><code class="inline-code">Q09</code> compares qty vs revenue; <code class="inline-code">Q13</code> isolates underpaid orders</td></tr><tr><td style="text-align:left"><strong>2.6</strong> <code class="inline-code">4:45–6:00</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>Pen-and-Paper Drill + Audit:</strong> Hand-write <code class="inline-code">Q02</code>, <code class="inline-code">Q03</code>, <code class="inline-code">Q06</code> (A/B/C), <code class="inline-code">Q09</code>, <code class="inline-code">Q12</code>, <code class="inline-code">Q13</code> with zero autocomplete. Type into SQL to verify, then log bugs in Error Notebook.</td><td style="text-align:left"><code class="inline-code">Q02</code>, <code class="inline-code">Q03</code>, <code class="inline-code">Q06</code>, <code class="inline-code">Q09</code>, <code class="inline-code">Q12</code>, <code class="inline-code">Q13</code></td><td style="text-align:left">Zero syntax typos on paper-to-editor transfer</td></tr></tbody></table></div>
+<p><strong>Day 2 Check:</strong> <code class="inline-code">0.75 + 0.75 + 1.00 + 1.00 + 1.25 + 1.25 = 6.00 hrs</code></p>
+<hr />
+<h3 id="day-3-mysql-subqueries-not-in-trap-core-6-mastery-ctes-speed-test-60-hrs-360-min-1500">Day 3 — MySQL: Subqueries, <code class="inline-code">NOT IN</code> Trap, Core 6 Mastery, CTEs &amp; Speed Test (<code class="inline-code">6.0 hrs</code> / <code class="inline-code">360 min</code> · <code class="inline-code">15.00%</code>) <a class="anchor" href="#day-3-mysql-subqueries-not-in-trap-core-6-mastery-ctes-speed-test-60-hrs-360-min-1500" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Time Block</th><th style="text-align:right">Duration</th><th style="text-align:left">Topic &amp; Concrete Tasks</th><th style="text-align:left">IDs</th><th style="text-align:left">Exit Criterion</th></tr></thead><tbody><tr><td style="text-align:left"><strong>3.1</strong> <code class="inline-code">0:00–1:00</code></td><td style="text-align:right"><code class="inline-code">60m (1.00h)</code></td><td style="text-align:left"><strong>Subqueries &amp; The <code class="inline-code">NOT IN</code> NULL Trap:</strong> Scalar, multi-row, derived-table, and correlated subqueries. Prove why <strong>one <code class="inline-code">NULL</code></strong> inside <code class="inline-code">NOT IN (...)</code> returns <strong>0 rows</strong>; fix with <code class="inline-code">IS NOT NULL</code> or prefer <code class="inline-code">NOT EXISTS</code>. Re-solve <code class="inline-code">Q05</code> via all 3 methods (<code class="inline-code">LEFT JOIN ... IS NULL</code>, <code class="inline-code">NOT EXISTS</code>, safe <code class="inline-code">NOT IN</code>).</td><td style="text-align:left"><code class="inline-code">Q05</code></td><td style="text-align:left">Explain the NULL trap in 30s + write all 3 <code class="inline-code">Q05</code> methods</td></tr><tr><td style="text-align:left"><strong>3.2</strong> <code class="inline-code">1:00–2:15</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>Core 6 Multi-Method Mastery (<code class="inline-code">Q01</code>, <code class="inline-code">Q04</code>):</strong> <code class="inline-code">Q01</code> 2nd highest salary via (1) <code class="inline-code">&lt; (SELECT MAX(...))</code>, (2) <code class="inline-code">DISTINCT ... LIMIT 1 OFFSET 1</code> wrapped in <code class="inline-code">IFNULL(...)</code> to return <code class="inline-code">NULL</code> if missing, (3) <code class="inline-code">DENSE_RANK()</code>. <code class="inline-code">Q04</code> dept highest salary via (1) multi-column <code class="inline-code">(dept_id, salary) IN</code>, (2) correlated subquery, (3) <code class="inline-code">DENSE_RANK() PARTITION BY</code>.</td><td style="text-align:left"><code class="inline-code">Q01</code>, <code class="inline-code">Q04</code></td><td style="text-align:left">All 3 methods for <code class="inline-code">Q01</code> and ≥ 2 methods for <code class="inline-code">Q04</code> working with ties</td></tr><tr><td style="text-align:left"><strong>3.3</strong> <code class="inline-code">2:15–3:30</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>CTEs (<code class="inline-code">WITH</code>) &amp; Relational Division:</strong> Break multi-step logic into readable named CTEs. Solve spend &gt; avg customer spend, employees &gt; dept avg salary (correlated vs CTE+join), coupon + above-AOV customers, and relational division (customers who bought from <strong>every</strong> category).</td><td style="text-align:left"><code class="inline-code">Q23</code>, <code class="inline-code">Q24</code>, <code class="inline-code">Q26</code>, <code class="inline-code">Q32</code></td><td style="text-align:left"><code class="inline-code">Q24</code> solved via <code class="inline-code">COUNT(DISTINCT)</code> + double <code class="inline-code">NOT EXISTS</code> note</td></tr><tr><td style="text-align:left"><strong>3.4</strong> <code class="inline-code">3:30–4:30</code></td><td style="text-align:right"><code class="inline-code">60m (1.00h)</code></td><td style="text-align:left"><strong>Set Ops &amp; <code class="inline-code">NULL</code> Helpers:</strong> <code class="inline-code">UNION</code> (dedup/sort) vs <code class="inline-code">UNION ALL</code> (faster, preserves dupes), simulating <code class="inline-code">INTERSECT</code>/<code class="inline-code">EXCEPT</code> in MySQL, <code class="inline-code">COALESCE</code>, <code class="inline-code">IFNULL</code>, and <code class="inline-code">NULLIF</code> (divide-by-zero shield). Solve customers who bought in 2025 but NOT 2026 (<code class="inline-code">Q31</code>).</td><td style="text-align:left"><code class="inline-code">Q31</code></td><td style="text-align:left">Solve <code class="inline-code">Q31</code> 2 ways (<code class="inline-code">NOT EXISTS</code> + conditional <code class="inline-code">HAVING</code>)</td></tr><tr><td style="text-align:left"><strong>3.5</strong> <code class="inline-code">4:30–5:00</code></td><td style="text-align:right"><code class="inline-code">30m (0.50h)</code></td><td style="text-align:left"><strong>⏱️ 30-Min Core 6 Speed Test:</strong> Closed-book, blank editor. Write <code class="inline-code">Q01</code>, <code class="inline-code">Q02</code>, <code class="inline-code">Q03</code>, <code class="inline-code">Q04</code>, <code class="inline-code">Q05</code>, and <code class="inline-code">Q06</code> (state nuance A/B/C) strictly in 30 minutes (5 min/query cap).</td><td style="text-align:left"><code class="inline-code">Q01</code>–<code class="inline-code">Q06</code></td><td style="text-align:left">All 6 completed inside 30:00</td></tr><tr><td style="text-align:left"><strong>3.6</strong> <code class="inline-code">5:00–6:00</code></td><td style="text-align:right"><code class="inline-code">60m (1.00h)</code></td><td style="text-align:left"><strong>Speed Test Grading &amp; Repair:</strong> Test ties, <code class="inline-code">NULL</code>s, duplicates, and empty-set cases. Re-write any slow or flawed query from scratch. Update Error Notebook.</td><td style="text-align:left"><code class="inline-code">Q01</code>–<code class="inline-code">Q06</code></td><td style="text-align:left">6/6 Core queries interview-solid</td></tr></tbody></table></div>
+<p><strong>Day 3 Check:</strong> <code class="inline-code">1.00 + 1.25 + 1.25 + 1.00 + 0.50 + 1.00 = 6.00 hrs</code></p>
+<hr />
+<h3 id="day-4-mysql-window-functions-datesstrings-ops-queries-verbal-drill-60-hrs-360-min-1500">Day 4 — MySQL: Window Functions, Dates/Strings, Ops Queries &amp; Verbal Drill (<code class="inline-code">6.0 hrs</code> / <code class="inline-code">360 min</code> · <code class="inline-code">15.00%</code>) <a class="anchor" href="#day-4-mysql-window-functions-datesstrings-ops-queries-verbal-drill-60-hrs-360-min-1500" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Time Block</th><th style="text-align:right">Duration</th><th style="text-align:left">Topic &amp; Concrete Tasks</th><th style="text-align:left">IDs</th><th style="text-align:left">Exit Criterion</th></tr></thead><tbody><tr><td style="text-align:left"><strong>4.1</strong> <code class="inline-code">0:00–1:15</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>Ranking Windows (<code class="inline-code">ROW_NUMBER</code>, <code class="inline-code">RANK</code>, <code class="inline-code">DENSE_RANK</code>, <code class="inline-code">NTILE</code>):</strong> Master <code class="inline-code">PARTITION BY</code> + <code class="inline-code">ORDER BY</code>, tie behavior (<code class="inline-code">1,2,3,4</code> vs <code class="inline-code">1,1,3,4</code> vs <code class="inline-code">1,1,2,3</code>), and why window functions cannot go directly inside <code class="inline-code">WHERE</code> (wrap in CTE/subquery). Solve top-3 products/category and 2nd most recent order/customer.</td><td style="text-align:left"><code class="inline-code">Q25</code>, <code class="inline-code">Q29</code></td><td style="text-align:left">Pick the exact right ranking function for ties vs strict top-N</td></tr><tr><td style="text-align:left"><strong>4.2</strong> <code class="inline-code">1:15–2:30</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>Frames, Running Totals, <code class="inline-code">LAG()</code> &amp; <code class="inline-code">LEAD()</code>:</strong> Practice <code class="inline-code">SUM(...) OVER (ORDER BY ... ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code> vs <code class="inline-code">RANGE</code> duplicate-date trap. Solve running cumulative revenue and MoM revenue growth using <code class="inline-code">LAG()</code> + <code class="inline-code">NULLIF(..., 0)</code>.</td><td style="text-align:left"><code class="inline-code">Q27</code>, <code class="inline-code">Q28</code></td><td style="text-align:left">Correctly handle first-month <code class="inline-code">NULL</code> &amp; zero prior-month revenue</td></tr><tr><td style="text-align:left"><strong>4.3</strong> <code class="inline-code">2:30–3:30</code></td><td style="text-align:right"><code class="inline-code">60m (1.00h)</code></td><td style="text-align:left"><strong>Date &amp; String Functions:</strong> Review <code class="inline-code">DATEDIFF</code>, <code class="inline-code">TIMESTAMPDIFF</code>, <code class="inline-code">DATE_FORMAT</code>, <code class="inline-code">DATE_ADD</code>/<code class="inline-code">DATE_SUB</code>, <code class="inline-code">YEAR</code>/<code class="inline-code">MONTH</code>, <code class="inline-code">CONCAT</code>, <code class="inline-code">SUBSTRING</code>, <code class="inline-code">TRIM</code>, <code class="inline-code">LOWER</code>/<code class="inline-code">UPPER</code>, <code class="inline-code">REPLACE</code>. Note <strong>sargable</strong> date filters (<code class="inline-code">&gt;= &#x27;2025-01-01&#x27; AND &lt; &#x27;2026-01-01&#x27;</code> beats <code class="inline-code">YEAR(col) = 2025</code> for indexes). Solve order-gap days query.</td><td style="text-align:left"><code class="inline-code">Q30</code></td><td style="text-align:left"><code class="inline-code">Q30</code> handles each customer's first order (<code class="inline-code">NULL</code> gap) cleanly</td></tr><tr><td style="text-align:left"><strong>4.4</strong> <code class="inline-code">3:30–4:45</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>Returns, Inventory, Suppliers &amp; Coupons Queries:</strong> Practice real-world multi-table analytics: low stock across warehouses (<code class="inline-code">INVENTORY</code> + <code class="inline-code">WAREHOUSES</code>), most-returned products &amp; refunds (<code class="inline-code">RETURNS</code> + <code class="inline-code">REFUNDS</code>), suppliers &gt; 50k (<code class="inline-code">SUPPLIERS</code>), and revisit coupon + above-AOV (<code class="inline-code">COUPONS</code> + <code class="inline-code">CUSTOMERCOUPONS</code>).</td><td style="text-align:left"><code class="inline-code">Q19</code>, <code class="inline-code">Q21</code>, <code class="inline-code">Q22</code>, <code class="inline-code">Q23</code></td><td style="text-align:left">Verify aggregation grain (no double-counting refunds or order details)</td></tr><tr><td style="text-align:left"><strong>4.5</strong> <code class="inline-code">4:45–5:30</code></td><td style="text-align:right"><code class="inline-code">45m (0.75h)</code></td><td style="text-align:left"><strong>Verbal Explanation Drill:</strong> Speak aloud for 2 min per query covering: <em>(1) grain, (2) trap avoided, (3) why window vs <code class="inline-code">GROUP BY</code>, (4) index hint</em>.</td><td style="text-align:left"><code class="inline-code">Q24</code>, <code class="inline-code">Q25</code>, <code class="inline-code">Q27</code>, <code class="inline-code">Q28</code>, <code class="inline-code">Q29</code>, <code class="inline-code">Q30</code>, <code class="inline-code">Q32</code></td><td style="text-align:left">Clear, calm, concise explanation on all 7 queries</td></tr><tr><td style="text-align:left"><strong>4.6</strong> <code class="inline-code">5:30–6:00</code></td><td style="text-align:right"><code class="inline-code">30m (0.50h)</code></td><td style="text-align:left"><strong>Closed-Book Mini-Drill:</strong> Rewrite <code class="inline-code">Q25</code> and <code class="inline-code">Q28</code> from blank screen. Log frame/partition/NULL slips in Error Notebook.</td><td style="text-align:left"><code class="inline-code">Q25</code>, <code class="inline-code">Q28</code></td><td style="text-align:left">Both pass first attempt without peeking</td></tr></tbody></table></div>
+<p><strong>Day 4 Check:</strong> <code class="inline-code">1.25 + 1.25 + 1.00 + 1.25 + 0.75 + 0.50 = 6.00 hrs</code></p>
+<hr />
+<h3 id="day-5-mysql-remaining-tables-theory-75-min-mock-python-prep-55-hrs-330-min-1375">Day 5 — MySQL: Remaining Tables, Theory, 75-Min Mock &amp; Python Prep (<code class="inline-code">5.5 hrs</code> / <code class="inline-code">330 min</code> · <code class="inline-code">13.75%</code>) <a class="anchor" href="#day-5-mysql-remaining-tables-theory-75-min-mock-python-prep-55-hrs-330-min-1375" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Time Block</th><th style="text-align:right">Duration</th><th style="text-align:left">Topic &amp; Concrete Tasks</th><th style="text-align:left">IDs</th><th style="text-align:left">Exit Criterion</th></tr></thead><tbody><tr><td style="text-align:left"><strong>5.1</strong> <code class="inline-code">0:00–1:15</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>Remaining 25-Table Domains:</strong> Cover <code class="inline-code">CART</code>, <code class="inline-code">CARTITEMS</code>, <code class="inline-code">WISHLIST</code>, <code class="inline-code">REVIEW</code>, <code class="inline-code">PROMOTIONS</code>, <code class="inline-code">ORDERPROMOTION</code>, <code class="inline-code">SHIPPERS</code>, <code class="inline-code">SHIPMENTS</code>, plus brief <code class="inline-code">AUDITLOGS</code> usage note. Solve promo discount/revenue, abandoned cart value, wishlisted-not-bought, top-rated ≥3 reviews, and shipper late deliveries.</td><td style="text-align:left"><code class="inline-code">Q14</code>, <code class="inline-code">Q15</code>, <code class="inline-code">Q16</code>, <code class="inline-code">Q17</code>, <code class="inline-code">Q18</code></td><td style="text-align:left">Every single one of the 25 tables touched at least once across Days 1–5</td></tr><tr><td style="text-align:left"><strong>5.2</strong> <code class="inline-code">1:15–2:30</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>MySQL Theory Cheatsheet (Section D):</strong> Master SQL execution order, <code class="inline-code">WHERE</code> vs <code class="inline-code">HAVING</code>, <code class="inline-code">RANK</code>/<code class="inline-code">DENSE_RANK</code>/<code class="inline-code">ROW_NUMBER</code>, <code class="inline-code">DELETE</code> vs <code class="inline-code">TRUNCATE</code> vs <code class="inline-code">DROP</code>, <code class="inline-code">UNION</code> vs <code class="inline-code">UNION ALL</code>, <code class="inline-code">CHAR</code> vs <code class="inline-code">VARCHAR</code>, B-Tree <strong>leftmost prefix index rule</strong>, <code class="inline-code">EXPLAIN</code> (<code class="inline-code">type</code>, <code class="inline-code">key</code>, <code class="inline-code">rows</code>, <code class="inline-code">Extra</code>), <strong>1NF–3NF</strong> normalization, and <strong>ACID</strong> properties.</td><td style="text-align:left">Theory</td><td style="text-align:left">Answer 10 rapid-fire theory questions aloud in &lt; 60s each</td></tr><tr><td style="text-align:left"><strong>5.3</strong> <code class="inline-code">2:30–3:45</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>⏱️ 75-Min Timed SQL Mock Exam:</strong> Closed-book, no AI. Solve 10 queries covering every tier: 1 ranking (<code class="inline-code">Q01</code>/<code class="inline-code">Q04</code>), 1 dup/count (<code class="inline-code">Q02</code>/<code class="inline-code">Q03</code>), 1 anti-join (<code class="inline-code">Q05</code>/<code class="inline-code">Q16</code>), 1 <code class="inline-code">Q06</code> nuance, 1 self-join (<code class="inline-code">Q11</code>), 1 revenue/promo/underpaid (<code class="inline-code">Q13</code>/<code class="inline-code">Q14</code>), 1 late/return (<code class="inline-code">Q18</code>/<code class="inline-code">Q21</code>), 1 division (<code class="inline-code">Q24</code>), 1 top-N window (<code class="inline-code">Q25</code>/<code class="inline-code">Q29</code>), 1 MoM/gap (<code class="inline-code">Q28</code>/<code class="inline-code">Q30</code>) + 3 theory Qs.</td><td style="text-align:left">Mock (<code class="inline-code">Q01</code>–<code class="inline-code">Q32</code>)</td><td style="text-align:left">Complete all 10 queries + 3 theory prompts inside 75:00</td></tr><tr><td style="text-align:left"><strong>5.4</strong> <code class="inline-code">3:45–4:45</code></td><td style="text-align:right"><code class="inline-code">60m (1.00h)</code></td><td style="text-align:left"><strong>Mock Grading &amp; Weak-Query Repair:</strong> Check every line against <code class="inline-code">mysql_25table_schema_and_qa.md</code>. Re-write any query that exceeded 8 min or had a bug. Update Error Notebook.</td><td style="text-align:left">Mock Review</td><td style="text-align:left">Target ≥ 8/10 clean queries; weak spots flagged</td></tr><tr><td style="text-align:left"><strong>5.5</strong> <code class="inline-code">4:45–5:15</code></td><td style="text-align:right"><code class="inline-code">30m (0.50h)</code></td><td style="text-align:left"><strong>Full <code class="inline-code">Q01</code>–<code class="inline-code">Q32</code> Audit:</strong> Skim checklist in <code class="inline-code">study_tracker.html</code>; confirm all 32 queries checked off and tag your Top 5 hardest SQL queries for Days 8–10 maintenance.</td><td style="text-align:left"><code class="inline-code">Q01</code>–<code class="inline-code">Q32</code></td><td style="text-align:left">32/32 SQL queries accounted for</td></tr><tr><td style="text-align:left"><strong>5.6</strong> <code class="inline-code">5:15–5:30</code></td><td style="text-align:right"><code class="inline-code">15m (0.25h)</code></td><td style="text-align:left"><strong>Python Environment Setup:</strong> Check <code class="inline-code">python3 --version</code>, open <code class="inline-code">python_44_programs.py</code> and <code class="inline-code">python_solved_official_order.md</code>, run <code class="inline-code">python3 python_44_programs.py</code> once to confirm a green test run for Day 6. <strong><em>(MySQL Phase Complete!)</em></strong></td><td style="text-align:left">—</td><td style="text-align:left">Zero errors running self-test script</td></tr></tbody></table></div>
+<p><strong>Day 5 Check:</strong> <code class="inline-code">1.25 + 1.25 + 1.25 + 1.00 + 0.50 + 0.25 = 5.50 hrs</code></p>
+<hr />
+<h3 id="day-6-python-fast-1-year-gap-refresher-modules-14-p01p23-55-hrs-330-min-1375">Day 6 — Python: Fast 1-Year-Gap Refresher + Modules 1–4 (<code class="inline-code">P01</code>–<code class="inline-code">P23</code>) (<code class="inline-code">5.5 hrs</code> / <code class="inline-code">330 min</code> · <code class="inline-code">13.75%</code>) <a class="anchor" href="#day-6-python-fast-1-year-gap-refresher-modules-14-p01p23-55-hrs-330-min-1375" aria-label="Link to section">#</a></h3>
+<blockquote class="callout"><p><strong>Order Rule:</strong> Strictly <strong>official Python curriculum order</strong> (NOT photo batch order). Priority items are marked <strong><code class="inline-code">*</code></strong>. Write <strong>manual interview logic first</strong>, then inspect the Pythonic shortcut.</p></blockquote>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Time Block</th><th style="text-align:right">Duration</th><th style="text-align:left">Module &amp; Concrete Programs</th><th style="text-align:left">IDs</th><th style="text-align:left">Exit Criterion</th></tr></thead><tbody><tr><td style="text-align:left"><strong>6.1</strong> <code class="inline-code">0:00–1:00</code></td><td style="text-align:right"><code class="inline-code">60m (1.00h)</code></td><td style="text-align:left"><strong>Module 0 — Fast 1-Year-Gap Syntax Refresher:</strong> Variables/types, f-strings, <code class="inline-code">if/elif/else</code>, <code class="inline-code">for</code>/<code class="inline-code">while</code>, <code class="inline-code">range(start, stop, step)</code>, slicing (<code class="inline-code">[::-1]</code>), <code class="inline-code">list</code>/<code class="inline-code">dict</code>/<code class="inline-code">set</code> idioms, <code class="inline-code">ord()</code>/<code class="inline-code">chr()</code> ASCII (<code class="inline-code">&#x27;A&#x27;=65</code>, <code class="inline-code">&#x27;a&#x27;=97</code>, diff <code class="inline-code">32</code>), comprehensions, functions, recursion base cases, common gotchas (<code class="inline-code">//</code> vs <code class="inline-code">/</code>, mutable defaults).</td><td style="text-align:left">Mod 0</td><td style="text-align:left">Write a tiny loop + dict count + slice snippet without lookup</td></tr><tr><td style="text-align:left"><strong>6.2</strong> <code class="inline-code">1:00–1:30</code></td><td style="text-align:right"><code class="inline-code">30m (0.50h)</code></td><td style="text-align:left"><strong>Module 1 — Variables &amp; Swapping</strong> (<code class="inline-code">P01</code>: swap 2 nums — temp var, arithmetic, tuple unpacking) + <strong>Module 2 — Conditionals</strong> (<code class="inline-code">P02</code>: greatest of 3 <strong><code class="inline-code">*</code></strong> — <code class="inline-code">if/elif/else</code> handling ties + <code class="inline-code">max()</code>).</td><td style="text-align:left"><code class="inline-code">P01</code>, <code class="inline-code">P02*</code></td><td style="text-align:left">Both pass tie &amp; negative test cases</td></tr><tr><td style="text-align:left"><strong>6.3</strong> <code class="inline-code">1:30–2:15</code></td><td style="text-align:right"><code class="inline-code">45m (0.75h)</code></td><td style="text-align:left"><strong>Module 3 — Loops &amp; Math:</strong> <code class="inline-code">P03</code> prime check (loop to <code class="inline-code">√n</code>, guard <code class="inline-code">&lt;=1</code> and <code class="inline-code">2</code>), <code class="inline-code">P04</code> factorial loop (<code class="inline-code">0! = 1</code>, negative guard), <code class="inline-code">P05</code> Fibonacci loop (<code class="inline-code">n = 0, 1, 2</code>).</td><td style="text-align:left"><code class="inline-code">P03</code>–<code class="inline-code">P05</code></td><td style="text-align:left">All 3 written without recursion + edge cases tested</td></tr><tr><td style="text-align:left"><strong>6.4</strong> <code class="inline-code">2:15–3:30</code></td><td style="text-align:right"><code class="inline-code">75m (1.25h)</code></td><td style="text-align:left"><strong>Module 4A — Strings Core:</strong> <code class="inline-code">P06</code> string length w/o <code class="inline-code">len()</code>, <code class="inline-code">P07</code> reverse string <strong><code class="inline-code">*</code></strong> (manual loop vs <code class="inline-code">[::-1]</code>), <code class="inline-code">P08</code> palindrome, <code class="inline-code">P09</code> remove spaces <strong><code class="inline-code">*</code></strong>, <code class="inline-code">P10</code> upper/lower <strong><code class="inline-code">*</code></strong>, <code class="inline-code">P11</code> capital → small via ASCII <code class="inline-code">ord</code>/<code class="inline-code">chr</code> <strong><code class="inline-code">*</code></strong>, <code class="inline-code">P12</code> capitalize first letter.</td><td style="text-align:left"><code class="inline-code">P06</code>–<code class="inline-code">P12</code></td><td style="text-align:left">Explain <code class="inline-code">ord(&#x27;A&#x27;)=65</code>, <code class="inline-code">ord(&#x27;a&#x27;)=97</code>, <code class="inline-code">+32</code> shift without peeking</td></tr><tr><td style="text-align:left"><strong>6.5</strong> <code class="inline-code">3:30–5:00</code></td><td style="text-align:right"><code class="inline-code">90m (1.50h)</code></td><td style="text-align:left"><strong>Module 4B — Strings Counts &amp; Checks:</strong> <code class="inline-code">P13</code> count vowels <strong><code class="inline-code">*</code></strong>, <code class="inline-code">P14</code> count consonants, <code class="inline-code">P15</code> count words <strong><code class="inline-code">*</code></strong> (multi-space &amp; trim edge case!), <code class="inline-code">P16</code> count chars, <code class="inline-code">P17</code> count upper/lower, <code class="inline-code">P18</code> char exists, <code class="inline-code">P19</code> count occurrence, <code class="inline-code">P20</code> replace word, <code class="inline-code">P21</code> only alphabets, <code class="inline-code">P22</code> check special chars, <code class="inline-code">P23</code> longest word.</td><td style="text-align:left"><code class="inline-code">P13</code>–<code class="inline-code">P23</code></td><td style="text-align:left"><code class="inline-code">P15</code> passes <code class="inline-code">&quot;  hi   there  &quot; → 2</code>; <code class="inline-code">P14</code> skips digits/spaces</td></tr><tr><td style="text-align:left"><strong>6.6</strong> <code class="inline-code">5:00–5:30</code></td><td style="text-align:right"><code class="inline-code">30m (0.50h)</code></td><td style="text-align:left"><strong>Closed-Book Priority Sprint:</strong> Hide notes. Rewrite all <strong>7 Day-6 Priority items</strong> (<code class="inline-code">P02*</code>, <code class="inline-code">P07*</code>, <code class="inline-code">P09*</code>, <code class="inline-code">P10*</code>, <code class="inline-code">P11*</code>, <code class="inline-code">P13*</code>, <code class="inline-code">P15*</code>) from blank editor. Log mistakes in Error Notebook.</td><td style="text-align:left"><code class="inline-code">P02*</code>, <code class="inline-code">P07*</code>, <code class="inline-code">P09*</code>, <code class="inline-code">P10*</code>, <code class="inline-code">P11*</code>, <code class="inline-code">P13*</code>, <code class="inline-code">P15*</code></td><td style="text-align:left">≥ 6/7 bug-free on cold run</td></tr></tbody></table></div>
+<p><strong>Day 6 Check:</strong> <code class="inline-code">1.00 + 0.50 + 0.75 + 1.25 + 1.50 + 0.50 = 5.50 hrs</code></p>
+<hr />
+<h3 id="day-7-python-modules-57-p24p44-final-integrated-mock-apply-50-hrs-300-min-1250">Day 7 — Python Modules 5–7 (<code class="inline-code">P24</code>–<code class="inline-code">P44</code>), Final Integrated Mock &amp; Apply (<code class="inline-code">5.0 hrs</code> / <code class="inline-code">300 min</code> · <code class="inline-code">12.50%</code>) <a class="anchor" href="#day-7-python-modules-57-p24p44-final-integrated-mock-apply-50-hrs-300-min-1250" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Time Block</th><th style="text-align:right">Duration</th><th style="text-align:left">Module &amp; Concrete Programs</th><th style="text-align:left">IDs</th><th style="text-align:left">Exit Criterion</th></tr></thead><tbody><tr><td style="text-align:left"><strong>7.1</strong> <code class="inline-code">0:00–1:30</code></td><td style="text-align:right"><code class="inline-code">90m (1.50h)</code></td><td style="text-align:left"><strong>Module 5 — Lists (<code class="inline-code">P24</code>–<code class="inline-code">P36</code>):</strong> <code class="inline-code">P24</code> list len w/o <code class="inline-code">len()</code>, <code class="inline-code">P25</code> sum w/o <code class="inline-code">sum()</code> <strong><code class="inline-code">*</code></strong> &amp; multiply all, <code class="inline-code">P26</code> average, <code class="inline-code">P27</code> min &amp; max, <code class="inline-code">P28</code> 2nd largest (handle dupes &amp; <code class="inline-code">&lt;2</code> distinct!), <code class="inline-code">P29</code> swap 1st/last, <code class="inline-code">P30</code> reverse list (in-place two-pointer), <code class="inline-code">P31</code> sort asc/desc <strong><code class="inline-code">*</code></strong> (bubble/selection sort, state <code class="inline-code">O(n²)</code>), <code class="inline-code">P32</code> merge 2 lists, <code class="inline-code">P33</code> even/odd count, <code class="inline-code">P34</code> count occurrences, <code class="inline-code">P35</code> missing num (<code class="inline-code">n(n+1)//2</code>), <code class="inline-code">P36</code> remove duplicates preserving order.</td><td style="text-align:left"><code class="inline-code">P24</code>–<code class="inline-code">P36</code></td><td style="text-align:left">Zero forbidden shortcuts (<code class="inline-code">sum()</code>, <code class="inline-code">.sort()</code>, <code class="inline-code">len()</code>) in manual solutions</td></tr><tr><td style="text-align:left"><strong>7.2</strong> <code class="inline-code">1:30–2:15</code></td><td style="text-align:right"><code class="inline-code">45m (0.75h)</code></td><td style="text-align:left"><strong>Module 6 — Dicts &amp; Sets (<code class="inline-code">P37</code>–<code class="inline-code">P39</code>):</strong> <code class="inline-code">P37</code> char frequency, repeated &amp; first non-repeated char, <code class="inline-code">P38</code> anagram (freq dict vs <code class="inline-code">sorted()</code>, normalize case/spaces), <code class="inline-code">P39</code> common elements between lists/strings (set intersection &amp; order-preserving).</td><td style="text-align:left"><code class="inline-code">P37</code>–<code class="inline-code">P39</code></td><td style="text-align:left">Explain <code class="inline-code">O(n)</code> hash lookup advantage over nested <code class="inline-code">O(n²)</code> loops</td></tr><tr><td style="text-align:left"><strong>7.3</strong> <code class="inline-code">2:15–3:00</code></td><td style="text-align:right"><code class="inline-code">45m (0.75h)</code></td><td style="text-align:left"><strong>Module 7 — Functions &amp; Recursion (<code class="inline-code">P40</code>–<code class="inline-code">P44</code>):</strong> <code class="inline-code">P40</code> square fn, <code class="inline-code">P41</code> prime fn, <code class="inline-code">P42</code> recursive factorial (base case <code class="inline-code">0/1</code>), <code class="inline-code">P43</code> recursive Fibonacci (note exponential <code class="inline-code">O(2^n)</code> + memoization tip), <code class="inline-code">P44</code> count vowels fn. Run <code class="inline-code">python3 python_44_programs.py</code> and verify all assertions pass.</td><td style="text-align:left"><code class="inline-code">P40</code>–<code class="inline-code">P44</code></td><td style="text-align:left">44/44 Python programs implemented &amp; self-test passes with exit 0</td></tr><tr><td style="text-align:left"><strong>7.4</strong> <code class="inline-code">3:00–4:30</code></td><td style="text-align:right"><code class="inline-code">90m (1.50h)</code></td><td style="text-align:left"><strong>⏱️ Final Integrated Mock Exam:</strong><br>• <strong>60m SQL:</strong> 6 mixed queries (e.g., <code class="inline-code">Q01</code>/<code class="inline-code">Q04</code>, <code class="inline-code">Q06</code> nuance, <code class="inline-code">Q14</code>/<code class="inline-code">Q18</code>, <code class="inline-code">Q24</code>, <code class="inline-code">Q25</code>/<code class="inline-code">Q28</code>, <code class="inline-code">Q30</code>) + 2 theory Qs.<br>• <strong>20m Python:</strong> 3 live problems (e.g., <code class="inline-code">P11*</code>, <code class="inline-code">P15*</code>, <code class="inline-code">P28</code>/<code class="inline-code">P31*</code>/<code class="inline-code">P37</code>).<br>• <strong>10m Review:</strong> Grade strictly; log final gaps in Error Notebook.</td><td style="text-align:left">Mock (<code class="inline-code">Q01</code>–<code class="inline-code">Q32</code>, <code class="inline-code">P01</code>–<code class="inline-code">P44</code>)</td><td style="text-align:left">Feel interview-ready under clock pressure</td></tr><tr><td style="text-align:left"><strong>7.5</strong> <code class="inline-code">4:30–5:00</code></td><td style="text-align:right"><code class="inline-code">30m (0.50h)</code></td><td style="text-align:left"><strong>Apply-Ready Checklist &amp; Submit Applications:</strong> Walk through Section 8 below, verify resume SQL/Python keywords match what you practiced, <strong>submit applications</strong>, and switch to the Days 8–10+ maintenance loop!</td><td style="text-align:left">—</td><td style="text-align:left">Applications submitted + Day 8 scheduled</td></tr></tbody></table></div>
+<p><strong>Day 7 Check:</strong> <code class="inline-code">1.50 + 0.75 + 0.75 + 1.50 + 0.50 = 5.00 hrs</code></p>
+<hr />
+<h2 id="5-days-810-post-application-maintenance-plan">5. Days 8–10+ Post-Application Maintenance Plan <a class="anchor" href="#5-days-810-post-application-maintenance-plan" aria-label="Link to section">#</a></h2>
+<p>Because your interview date isn't fixed yet, <strong>do not stop studying after applying</strong> — but drop from sprint intensity (<code class="inline-code">5–6h</code>) to sustainable sharpness (<code class="inline-code">1.5–1.75h/day</code>) on a repeating 3-day rotation.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Day</th><th style="text-align:right">Duration</th><th style="text-align:left">Split</th><th style="text-align:left">Exact Activities</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Day 8 — SQL Sharpness</strong></td><td style="text-align:right"><strong><code class="inline-code">1.75 hrs</code> (105m)</strong></td><td style="text-align:left">MySQL Focus</td><td style="text-align:left">• <code class="inline-code">45m</code> Cold rewrite of 3 weak/Error-Notebook SQL queries (rotate <code class="inline-code">Q01</code>, <code class="inline-code">Q04</code>, <code class="inline-code">Q06</code>, <code class="inline-code">Q13</code>, <code class="inline-code">Q21</code>, <code class="inline-code">Q24</code>).<br>• <code class="inline-code">30m</code> Window-function refresher (<code class="inline-code">Q25</code>, <code class="inline-code">Q28</code>, <code class="inline-code">Q29</code>, <code class="inline-code">Q30</code>).<br>• <code class="inline-code">15m</code> Rapid-fire Section D theory (leftmost index prefix, <code class="inline-code">EXPLAIN</code>, 1NF–3NF, ACID).<br>• <code class="inline-code">15m</code> Update Error Notebook + verify 1-line rules.</td></tr><tr><td style="text-align:left"><strong>Day 9 — Python Sharpness</strong></td><td style="text-align:right"><strong><code class="inline-code">1.75 hrs</code> (105m)</strong></td><td style="text-align:left">Python Focus</td><td style="text-align:left">• <code class="inline-code">30m</code> Priority sprint (manual only, no shortcuts): <code class="inline-code">P02*</code>, <code class="inline-code">P07*</code>, <code class="inline-code">P09*</code>, <code class="inline-code">P10*</code>, <code class="inline-code">P11*</code>, <code class="inline-code">P13*</code>, <code class="inline-code">P15*</code>.<br>• <code class="inline-code">45m</code> Rotate 6–8 items from Lists/Dicts/Recursion (<code class="inline-code">P25*</code>, <code class="inline-code">P28</code>, <code class="inline-code">P31*</code>, <code class="inline-code">P35</code>, <code class="inline-code">P36</code>, <code class="inline-code">P37</code>, <code class="inline-code">P38</code>, <code class="inline-code">P42</code>, <code class="inline-code">P43</code>).<br>• <code class="inline-code">15m</code> Edge-case &amp; Big-O verbal drill (empty, ties, negatives, spaces).<br>• <code class="inline-code">15m</code> Run <code class="inline-code">python3 python_44_programs.py</code> + update Error Notebook.</td></tr><tr><td style="text-align:left"><strong>Day 10 — Mini Integrated Mock</strong></td><td style="text-align:right"><strong><code class="inline-code">1.50 hrs</code> (90m)</strong></td><td style="text-align:left">75/25 Mock</td><td style="text-align:left">• <code class="inline-code">45m</code> Timed SQL mini-mock (1 Core + 1 multi-join + 1 window + 1 <code class="inline-code">Q06</code>/division).<br>• <code class="inline-code">25m</code> Timed Python mini-mock (2 random from <code class="inline-code">P01</code>–<code class="inline-code">P44</code>, manual logic + test).<br>• <code class="inline-code">20m</code> Grade, trim Error Notebook, and reset cycle (<code class="inline-code">Day 11 → Day 8</code>).</td></tr></tbody></table></div>
+<blockquote class="callout"><p><strong>Day 11+ &amp; Busy-Day Floor:</strong> Repeat <strong>Day 8 → Day 9 → Day 10</strong> (<code class="inline-code">5.0 hrs</code> per 3-day cycle). On exhausting days, never break the chain — do a <strong>30-min minimum floor</strong> (1 SQL query + 1 Priority Python problem + 5-min Error Notebook read).</p>
+<p><strong>Once Your Interview Date Drops:</strong></p>
+<ul><li><strong>T-48 hrs:</strong> Run one full 90-min Integrated Mock (60m SQL / 20m Python / 10m review) + re-read all Error Notebook lines.</li><li><strong>T-24 hrs:</strong> Light review ONLY — skim ER diagram, <code class="inline-code">Q01</code>–<code class="inline-code">Q06</code>, <code class="inline-code">Q25</code>/<code class="inline-code">Q28</code>, 9 Python Priority patterns, Section D theory. Sleep well; do not cram brand-new tricks.</li></ul></blockquote>
+<hr />
+<h2 id="6-1-line-error-notebook-template">6. 1-Line Error Notebook Template <a class="anchor" href="#6-1-line-error-notebook-template" aria-label="Link to section">#</a></h2>
+<p>Keep this <strong>tight</strong> (1 line per mistake — full solutions already live in your markdown files). A copy also lives inside <a href="./study_tracker.html">study_tracker.html</a>.</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">markdown</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-markdown">| Date | Area | ID | Mistake (max 12 words) | Fix Rule (max 12 words) | Reviewed? |
+|---|---|---|---|---|---|
+| D1 | MySQL | Q05 | Used `NOT IN` on nullable `customer_id`, returned 0 rows | Prefer `NOT EXISTS` or add `WHERE col IS NOT NULL` | [ ] 1x [ ] 2x |
+| D2 | MySQL | Q06 | Assumed `&gt; 5000` meant single order, missed `HAVING` total | Ask interviewer: total spend vs top spender vs single order | [ ] 1x [ ] 2x |
+| D3 | MySQL | Q01 | `LIMIT 1 OFFSET 1` returned empty set instead of `NULL` | Wrap in `SELECT IFNULL((...), NULL)` or use `DENSE_RANK()` | [ ] 1x [ ] 2x |
+| D6 | Python | P11 | Shifted lowercase/digits with `+32` and corrupted characters | Guard `&#x27;A&#x27; &lt;= ch &lt;= &#x27;Z&#x27;` before `chr(ord(ch) + 32)` | [ ] 1x [ ] 2x |
+| D7 | Python | P28 | Duplicate max `[10, 10, 5]` returned `10` as 2nd largest | Track `val != first` and guard `&lt; 2` distinct items | [ ] 1x [ ] 2x |</code></pre></div>
+<p><strong>Rule:</strong> Any mistake logged twice automatically becomes <strong>Block 1</strong> of the next day's closed-book recall.</p>
+<hr />
+<h2 id="7-accountability-rules">7. Accountability Rules <a class="anchor" href="#7-accountability-rules" aria-label="Link to section">#</a></h2>
+<ol><li><strong>No Passive Bingeing:</strong> Never read &gt;15 minutes without writing a query or running Python code.</li><li><strong>MySQL Before Python (Strict):</strong> Do not jump ahead to Python on Days 1–5 (only the 15-min env sanity check at end of Day 5). Protect the 75% weight.</li><li><strong>Official Python Order Only:</strong> Follow <code class="inline-code">P01 → P44</code> (<code class="inline-code">Mod 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7</code>) — never jump randomly across photo batches.</li><li><strong>8-Minute Struggle Cap:</strong> On practice blocks, struggle cleanly for 8 minutes before peeking; log the gap in Error Notebook, then close the file and rewrite from scratch.</li><li><strong>Daily Done Gate:</strong> Never close a day without updating <a href="./study_tracker.html">study_tracker.html</a> checkboxes and writing at least 1 Error Notebook takeaway.</li><li><strong>Interview Clarity Over Ego:</strong> On ambiguous prompts (especially <code class="inline-code">Q06</code>, <code class="inline-code">Q09</code>, <code class="inline-code">Q25</code>), always state your assumption aloud before typing.</li><li><strong>Zero Zero-Days Post-Application:</strong> After Day 7, hold the Day 8–10 loop (or the 30-min floor) until the offer is signed.</li></ol>
+<hr />
+<h2 id="8-apply-ready-checklist-day-7-gate">8. Apply-Ready Checklist (Day 7 Gate) <a class="anchor" href="#8-apply-ready-checklist-day-7-gate" aria-label="Link to section">#</a></h2>
+<ul class="task-list"><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-mysql_python_timetable_md-0" /><span><strong>MySQL Schema:</strong> Can sketch core PK→FK links across the 14 user-named + 11 companion tables from memory.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-mysql_python_timetable_md-1" /><span><strong>Core 6 (<code class="inline-code">Q01</code>–<code class="inline-code">Q06</code>):</strong> All 6 pass cold inside <strong>30 minutes</strong>, including multi-method <code class="inline-code">Q01</code>/<code class="inline-code">Q04</code>, <code class="inline-code">NOT IN</code> NULL trap (<code class="inline-code">Q05</code>), and all 3 <code class="inline-code">Q06</code> nuances.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-mysql_python_timetable_md-2" /><span><strong>25-Table Multi-Join (<code class="inline-code">Q07</code>–<code class="inline-code">Q24</code>):</strong> All 18 practiced, output grains verified, relational division (<code class="inline-code">Q24</code>) understood.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-mysql_python_timetable_md-3" /><span><strong>Windows &amp; Comparisons (<code class="inline-code">Q25</code>–<code class="inline-code">Q32</code>):</strong> Comfortable with <code class="inline-code">ROW_NUMBER</code>/<code class="inline-code">RANK</code>/<code class="inline-code">DENSE_RANK</code>, <code class="inline-code">LAG</code>/<code class="inline-code">LEAD</code>, running totals, date gaps, and year-over-year anti-join (<code class="inline-code">Q31</code>).</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-mysql_python_timetable_md-4" /><span><strong>MySQL Theory (Section D):</strong> Can explain execution order, <code class="inline-code">WHERE</code> vs <code class="inline-code">HAVING</code>, <code class="inline-code">DELETE</code>/<code class="inline-code">TRUNCATE</code>/<code class="inline-code">DROP</code>, <code class="inline-code">UNION</code>/<code class="inline-code">UNION ALL</code>, <code class="inline-code">CHAR</code>/<code class="inline-code">VARCHAR</code>, leftmost index prefix, <code class="inline-code">EXPLAIN</code>, 1NF–3NF, and ACID.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-mysql_python_timetable_md-5" /><span><strong>Python Refresher + All 44 (<code class="inline-code">P01</code>–<code class="inline-code">P44</code>):</strong> <code class="inline-code">python3 python_44_programs.py</code> exits with code <strong>0</strong> and all assertions pass.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-mysql_python_timetable_md-6" /><span><strong>Python 9 Priority Items (<code class="inline-code">*</code>):</strong> <code class="inline-code">P02</code>, <code class="inline-code">P07</code>, <code class="inline-code">P09</code>, <code class="inline-code">P10</code>, <code class="inline-code">P11</code>, <code class="inline-code">P13</code>, <code class="inline-code">P15</code>, <code class="inline-code">P25</code>, <code class="inline-code">P31</code> written cleanly <strong>without shortcuts</strong> from a blank editor.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-mysql_python_timetable_md-7" /><span><strong>Integrated Mock Completed:</strong> Day 7 Final Mock (60m SQL / 20m Python / 10m review) finished &amp; graded.</span></label></li><li class="task-item"><label><input type="checkbox" class="doc-check" data-check-id="chk-mysql_python_timetable_md-8" /><span><strong>Applications Submitted:</strong> Resume reflects verified SQL/Python skills; applications sent; <strong>Day 8</strong> maintenance block on calendar.</span></label></li></ul>
+<hr />
+<h2 id="9-complete-id-coverage-index-q01q32-p01p44">9. Complete ID Coverage Index (<code class="inline-code">Q01</code>–<code class="inline-code">Q32</code> &amp; <code class="inline-code">P01</code>–<code class="inline-code">P44</code>) <a class="anchor" href="#9-complete-id-coverage-index-q01q32-p01p44" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Category</th><th style="text-align:left">Exact IDs Covered</th><th style="text-align:left">Primary Day(s)</th></tr></thead><tbody><tr><td style="text-align:left"><strong>MySQL Core 6</strong></td><td style="text-align:left"><code class="inline-code">Q01</code> (2nd highest salary), <code class="inline-code">Q02</code> (dup emails), <code class="inline-code">Q03</code> (largest # orders), <code class="inline-code">Q04</code> (dept highest salary), <code class="inline-code">Q05</code> (never ordered), <code class="inline-code">Q06</code> (order &gt; 5000 nuance)</td><td style="text-align:left">Days 1–3, Day 5 mock</td></tr><tr><td style="text-align:left"><strong>MySQL 25-Table (<code class="inline-code">Q07</code>–<code class="inline-code">Q24</code>)</strong></td><td style="text-align:left"><code class="inline-code">Q07</code> (category rev), <code class="inline-code">Q08</code> (unordered products), <code class="inline-code">Q09</code> (best-selling product), <code class="inline-code">Q10</code> (city AOV), <code class="inline-code">Q11</code> (emp &gt; mgr self-join), <code class="inline-code">Q12</code> (payment status), <code class="inline-code">Q13</code> (underpaid orders), <code class="inline-code">Q14</code> (promo discount &amp; rev), <code class="inline-code">Q15</code> (abandoned cart value), <code class="inline-code">Q16</code> (wishlisted not bought), <code class="inline-code">Q17</code> (top-rated ≥3 reviews), <code class="inline-code">Q18</code> (shipper late deliveries), <code class="inline-code">Q19</code> (low stock across warehouses), <code class="inline-code">Q20</code> (5-table invoice), <code class="inline-code">Q21</code> (most-returned &amp; refunds), <code class="inline-code">Q22</code> (suppliers &gt;50k), <code class="inline-code">Q23</code> (coupon + above-AOV), <code class="inline-code">Q24</code> (relational division — all categories)</td><td style="text-align:left">Days 1–5</td></tr><tr><td style="text-align:left"><strong>MySQL Window/Compare (<code class="inline-code">Q25</code>–<code class="inline-code">Q32</code>)</strong></td><td style="text-align:left"><code class="inline-code">Q25</code> (top-3/category), <code class="inline-code">Q26</code> (spend &gt; avg customer), <code class="inline-code">Q27</code> (running cumulative rev), <code class="inline-code">Q28</code> (MoM growth <code class="inline-code">LAG()</code>), <code class="inline-code">Q29</code> (2nd most recent order), <code class="inline-code">Q30</code> (days gap), <code class="inline-code">Q31</code> (bought 2025 not 2026), <code class="inline-code">Q32</code> (emp &gt; dept avg salary)</td><td style="text-align:left">Days 3–5</td></tr><tr><td style="text-align:left"><strong>Python Mod 1–3 (<code class="inline-code">P01</code>–<code class="inline-code">P05</code>)</strong></td><td style="text-align:left"><code class="inline-code">P01</code> (swap 2 nums), <code class="inline-code">P02*</code> (greatest of 3), <code class="inline-code">P03</code> (prime), <code class="inline-code">P04</code> (factorial loop), <code class="inline-code">P05</code> (fibonacci loop)</td><td style="text-align:left">Day 6</td></tr><tr><td style="text-align:left"><strong>Python Mod 4A Strings Core (<code class="inline-code">P06</code>–<code class="inline-code">P12</code>)</strong></td><td style="text-align:left"><code class="inline-code">P06</code> (len str), <code class="inline-code">P07*</code> (reverse str), <code class="inline-code">P08</code> (palindrome), <code class="inline-code">P09*</code> (remove spaces), <code class="inline-code">P10*</code> (upper/lower), <code class="inline-code">P11*</code> (cap→small ASCII), <code class="inline-code">P12</code> (capitalize first)</td><td style="text-align:left">Day 6</td></tr><tr><td style="text-align:left"><strong>Python Mod 4B Strings Counts (<code class="inline-code">P13</code>–<code class="inline-code">P23</code>)</strong></td><td style="text-align:left"><code class="inline-code">P13*</code> (vowels), <code class="inline-code">P14</code> (consonants), <code class="inline-code">P15*</code> (words), <code class="inline-code">P16</code> (chars), <code class="inline-code">P17</code> (count upper/lower), <code class="inline-code">P18</code> (char exists), <code class="inline-code">P19</code> (count occurrence), <code class="inline-code">P20</code> (replace word), <code class="inline-code">P21</code> (only alphabets), <code class="inline-code">P22</code> (special chars), <code class="inline-code">P23</code> (longest word)</td><td style="text-align:left">Day 6</td></tr><tr><td style="text-align:left"><strong>Python Mod 5 Lists (<code class="inline-code">P24</code>–<code class="inline-code">P36</code>)</strong></td><td style="text-align:left"><code class="inline-code">P24</code> (list len w/o <code class="inline-code">len()</code>), <code class="inline-code">P25*</code> (sum w/o <code class="inline-code">sum()</code> &amp; mul), <code class="inline-code">P26</code> (avg), <code class="inline-code">P27</code> (min &amp; max), <code class="inline-code">P28</code> (2nd largest), <code class="inline-code">P29</code> (swap 1st/last), <code class="inline-code">P30</code> (reverse list), <code class="inline-code">P31*</code> (sort asc/desc), <code class="inline-code">P32</code> (merge 2 lists), <code class="inline-code">P33</code> (even/odd count), <code class="inline-code">P34</code> (count occurrences), <code class="inline-code">P35</code> (missing num), <code class="inline-code">P36</code> (remove dupes preserving order)</td><td style="text-align:left">Day 7</td></tr><tr><td style="text-align:left"><strong>Python Mod 6 Dicts/Sets (<code class="inline-code">P37</code>–<code class="inline-code">P39</code>)</strong></td><td style="text-align:left"><code class="inline-code">P37</code> (char freq/repeated/non-repeated), <code class="inline-code">P38</code> (anagram), <code class="inline-code">P39</code> (common elements)</td><td style="text-align:left">Day 7</td></tr><tr><td style="text-align:left"><strong>Python Mod 7 Fns/Recursion (<code class="inline-code">P40</code>–<code class="inline-code">P44</code>)</strong></td><td style="text-align:left"><code class="inline-code">P40</code> (square fn), <code class="inline-code">P41</code> (prime fn), <code class="inline-code">P42</code> (recursive factorial), <code class="inline-code">P43</code> (recursive fibonacci), <code class="inline-code">P44</code> (count vowels fn)</td><td style="text-align:left">Day 7</td></tr><tr><td style="text-align:left"><strong>9 Python Priority Items (<code class="inline-code">*</code>)</strong></td><td style="text-align:left"><code class="inline-code">P02*</code>, <code class="inline-code">P07*</code>, <code class="inline-code">P09*</code>, <code class="inline-code">P10*</code>, <code class="inline-code">P11*</code>, <code class="inline-code">P13*</code>, <code class="inline-code">P15*</code>, <code class="inline-code">P25*</code>, <code class="inline-code">P31*</code></td><td style="text-align:left">Day 6 (7 items) + Day 7 (2 items) + Day 9 sprint</td></tr></tbody></table></div>
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-card prev" href="./README_START_HERE.html"><span class="pager-label">&#8592; Start Guide</span><span class="pager-title">README_START_HERE.md</span></a><a class="pager-card next" href="./study_tracker.html"><span class="pager-label">Dashboard &#8594;</span><span class="pager-title">study_tracker.html</span></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="lvl-2"><a href="#1-sprint-profile-exact-allocation">1. Sprint Profile &amp; Exact Allocation</a></li><li class="lvl-3"><a href="#7-day-overview-table">7-Day Overview Table</a></li><li class="lvl-2"><a href="#2-companion-files-open-side-by-side">2. Companion Files (Open Side-by-Side)</a></li><li class="lvl-2"><a href="#3-daily-operating-loop-read-hide-write">3. Daily Operating Loop: Read → Hide → Write</a></li><li class="lvl-2"><a href="#4-hour-by-hour-7-day-timetable">4. Hour-by-Hour 7-Day Timetable</a></li><li class="lvl-3"><a href="#day-1-mysql-refresher-schema-all-joins-60-hrs-360-min-1500">Day 1 — MySQL: Refresher, Schema &amp; All Joins (6.0 hrs / 360 min · 15.00%)</a></li><li class="lvl-3"><a href="#day-2-mysql-aggregates-group-by-having-q06-nuance-case-when-60-hrs-360-min-1500">Day 2 — MySQL: Aggregates, GROUP BY, HAVING, Q06 Nuance &amp; CASE WHEN (6.0 hrs / 360 min · 15.00%)</a></li><li class="lvl-3"><a href="#day-3-mysql-subqueries-not-in-trap-core-6-mastery-ctes-speed-test-60-hrs-360-min-1500">Day 3 — MySQL: Subqueries, NOT IN Trap, Core 6 Mastery, CTEs &amp; Speed Test (6.0 hrs / 360 min · 15.00%)</a></li><li class="lvl-3"><a href="#day-4-mysql-window-functions-datesstrings-ops-queries-verbal-drill-60-hrs-360-min-1500">Day 4 — MySQL: Window Functions, Dates/Strings, Ops Queries &amp; Verbal Drill (6.0 hrs / 360 min · 15.00%)</a></li><li class="lvl-3"><a href="#day-5-mysql-remaining-tables-theory-75-min-mock-python-prep-55-hrs-330-min-1375">Day 5 — MySQL: Remaining Tables, Theory, 75-Min Mock &amp; Python Prep (5.5 hrs / 330 min · 13.75%)</a></li><li class="lvl-3"><a href="#day-6-python-fast-1-year-gap-refresher-modules-14-p01p23-55-hrs-330-min-1375">Day 6 — Python: Fast 1-Year-Gap Refresher + Modules 1–4 (P01–P23) (5.5 hrs / 330 min · 13.75%)</a></li><li class="lvl-3"><a href="#day-7-python-modules-57-p24p44-final-integrated-mock-apply-50-hrs-300-min-1250">Day 7 — Python Modules 5–7 (P24–P44), Final Integrated Mock &amp; Apply (5.0 hrs / 300 min · 12.50%)</a></li><li class="lvl-2"><a href="#5-days-810-post-application-maintenance-plan">5. Days 8–10+ Post-Application Maintenance Plan</a></li><li class="lvl-2"><a href="#6-1-line-error-notebook-template">6. 1-Line Error Notebook Template</a></li><li class="lvl-2"><a href="#7-accountability-rules">7. Accountability Rules</a></li><li class="lvl-2"><a href="#8-apply-ready-checklist-day-7-gate">8. Apply-Ready Checklist (Day 7 Gate)</a></li><li class="lvl-2"><a href="#9-complete-id-coverage-index-q01q32-p01p44">9. Complete ID Coverage Index (Q01–Q32 &amp; P01–P44)</a></li></ul></aside>
+</div>
+<script>
+(() => {
+  const TRACKER_KEY = "mysql_python_sprint_tracker_v1";
+  const DOC_CHECK_KEY = "mysql_python_doc_checks_v1";
+
+  function readTheme() {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.theme === "light" || parsed.theme === "dark")) return parsed.theme;
+      }
+    } catch (_) {}
+    return "dark";
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    const sun = document.getElementById("themeIconSun");
+    const moon = document.getElementById("themeIconMoon");
+    if (sun && moon) {
+      sun.style.display = t === "dark" ? "none" : "block";
+      moon.style.display = t === "dark" ? "block" : "none";
+    }
+  }
+
+  function saveTheme(t) {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.theme = t;
+      localStorage.setItem(TRACKER_KEY, JSON.stringify(parsed));
+    } catch (_) {}
+  }
+
+  applyTheme(readTheme());
+
+  const toggleBtn = document.getElementById("themeToggle");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      saveTheme(next);
+    });
+  }
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".code-card");
+      const codeEl = card ? card.querySelector("pre code") : null;
+      if (!codeEl) return;
+      const text = codeEl.textContent || "";
+      const done = () => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove("copied");
+        }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  // Interactive doc checklist persistence
+  let checks = {};
+  try {
+    const raw = localStorage.getItem(DOC_CHECK_KEY);
+    checks = raw ? JSON.parse(raw) : {};
+  } catch (_) {}
+
+  document.querySelectorAll(".doc-check").forEach((inp) => {
+    const id = inp.getAttribute("data-check-id");
+    if (id && Object.prototype.hasOwnProperty.call(checks, id)) {
+      inp.checked = !!checks[id];
+    }
+    inp.addEventListener("change", () => {
+      if (!id) return;
+      checks[id] = inp.checked;
+      try { localStorage.setItem(DOC_CHECK_KEY, JSON.stringify(checks)); } catch (_) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>

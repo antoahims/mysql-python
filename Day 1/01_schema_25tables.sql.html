@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>01_schema_25tables.sql — MySQL &amp; Python Prep</title>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition: 0.18s ease;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-card: #15120E;
+  --bg-elev: #252019;
+  --bg-input: #100E0B;
+  --border: #3A3024;
+  --border-strong: #59452B;
+  --text: #E8DDC8;
+  --text-muted: #A69B89;
+  --text-faint: #82796B;
+  --accent: #C9A66B;
+  --accent-hover: #DEC18D;
+  --accent-soft: rgba(201, 166, 107, 0.12);
+  --accent-border: rgba(201, 166, 107, 0.36);
+  --accent-ink: #100E0B;
+  --selection-bg: #59452B;
+  --header-bg: rgba(0, 0, 0, 0.90);
+  --python: #9CA986;
+  --python-soft: rgba(156, 169, 134, 0.12);
+  --python-border: rgba(156, 169, 134, 0.34);
+  --amber: #D1A054;
+  --tok-kw: #C9A66B;
+  --tok-str: #9CA986;
+  --tok-bi: #DEC18D;
+  --tok-num: #D1A054;
+  --tok-id: #E8DDC8;
+  --tok-cm: #82796B;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F1E7;
+  --bg-card: #FCF9F2;
+  --bg-elev: #EFE8D9;
+  --bg-input: #F3ECE0;
+  --border: #D9CEBA;
+  --border-strong: #C2B094;
+  --text: #1B1611;
+  --text-muted: #5C5246;
+  --text-faint: #786B5B;
+  --accent: #8E6A30;
+  --accent-hover: #735422;
+  --accent-soft: rgba(142, 106, 48, 0.10);
+  --accent-border: rgba(142, 106, 48, 0.30);
+  --accent-ink: #FCF9F2;
+  --selection-bg: rgba(142, 106, 48, 0.24);
+  --header-bg: rgba(246, 241, 231, 0.92);
+  --python: #536243;
+  --python-soft: rgba(83, 98, 67, 0.10);
+  --python-border: rgba(83, 98, 67, 0.30);
+  --amber: #9E6822;
+  --tok-kw: #8E6A30;
+  --tok-str: #536243;
+  --tok-bi: #735422;
+  --tok-num: #9E6822;
+  --tok-id: #1B1611;
+  --tok-cm: #786B5B;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+::selection { background: var(--selection-bg); color: var(--text); }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--border-strong) var(--bg);
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+a { color: var(--accent); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sticky Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.nav-pill:hover {
+  background: var(--bg-elev);
+  color: var(--text);
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+.nav-pill.home {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.nav-pill.home:hover {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.nav-pill.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.nav-pill.py.active {
+  background: var(--python);
+  color: var(--accent-ink);
+  border-color: var(--python);
+}
+.day-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 180px;
+}
+.day-strip::-webkit-scrollbar { display: none; }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.icon-btn:hover { background: var(--bg-elev); border-color: var(--accent-border); }
+
+/* Main Layout */
+.layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 20px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 28px;
+  align-items: start;
+}
+.layout.no-toc {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 960px;
+}
+
+.article-shell {
+  min-width: 0;
+}
+.meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.crumbs .sep { color: var(--text-faint); }
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+/* Folder File Strip */
+.folder-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.folder-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.folder-file:hover {
+  background: var(--bg-elev);
+  border-color: var(--border-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+.folder-file.current {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Typography inside rendered article */
+.doc h1 {
+  font-size: clamp(1.55rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 14px;
+}
+.doc h2 {
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 30px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 76px;
+}
+.doc h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 22px 0 8px;
+  scroll-margin-top: 76px;
+}
+.doc h4, .doc h5, .doc h6 {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 16px 0 6px;
+  scroll-margin-top: 76px;
+}
+.doc p { margin: 0 0 12px; color: var(--text); }
+.doc strong { color: var(--text); font-weight: 600; }
+.doc em { color: var(--text-muted); }
+.doc hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 26px 0;
+}
+.anchor {
+  opacity: 0;
+  color: var(--text-faint);
+  font-weight: 400;
+  font-size: 0.85em;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: opacity var(--transition);
+}
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
+
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--accent-hover);
+}
+
+/* Lists & interactive task checkboxes */
+.doc ul, .doc ol { margin: 0 0 14px; padding-left: 22px; }
+.doc li { margin-bottom: 6px; color: var(--text); }
+.doc li::marker { color: var(--accent); }
+.doc ul.task-list { list-style: none; padding-left: 4px; }
+.task-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item label:hover { background: var(--bg-elev); border-color: var(--border-strong); }
+.task-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-input);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--transition), border-color var(--transition);
+}
+.task-item input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.task-item input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 1.5px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.task-item input[type="checkbox"]:checked + span {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+/* Callouts */
+.callout {
+  margin: 14px 0 18px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.callout p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.8px;
+}
+thead th {
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(201, 166, 107, 0.04); }
+
+/* Code Cards */
+.code-card {
+  margin: 14px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.copy-btn {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.copy-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.copy-btn.copied {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.code-pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--text);
+  tab-size: 4;
+}
+.mermaid-note {
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tok-kw { color: var(--tok-kw); font-weight: 500; }
+.tok-str { color: var(--tok-str); }
+.tok-bi { color: var(--tok-bi); }
+.tok-num { color: var(--tok-num); }
+.tok-id { color: var(--tok-id); }
+.tok-cm { color: var(--tok-cm); font-style: italic; }
+
+/* Collapsible Show Answer Cards */
+details.answer-card {
+  margin: 12px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  overflow: hidden;
+  transition: border-color var(--transition);
+}
+details.answer-card[open] {
+  border-color: var(--accent-border);
+}
+details.answer-card > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--bg-elev);
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition), color var(--transition);
+}
+details.answer-card > summary::-webkit-details-marker { display: none; }
+details.answer-card > summary:hover { color: var(--accent-hover); }
+details.answer-card > summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--accent);
+  line-height: 1;
+}
+details.answer-card[open] > summary::after { content: "\2212"; }
+details.answer-card[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.answer-body {
+  padding: 14px 16px 6px;
+}
+
+/* Raw Code Viewer Header */
+.raw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.btn-accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+/* Prev / Next Footer */
+.pager {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pager-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition);
+}
+.pager-card:hover {
+  background: var(--bg-elev);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.pager-card.next { text-align: right; }
+.pager-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
+.pager-title { font-size: 13.5px; font-weight: 500; color: var(--accent); word-break: break-word; }
+
+/* TOC Sidebar */
+.toc {
+  position: sticky;
+  top: 74px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+.toc-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin: 0 0 10px;
+}
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { margin-bottom: 5px; line-height: 1.35; }
+.toc li.lvl-3 { padding-left: 12px; }
+.toc a {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--accent); text-decoration: none; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; max-height: none; order: -1; }
+}
+@media (max-width: 600px) {
+  .layout { padding: 18px 14px 48px; }
+  .topbar-inner { padding: 8px 12px; }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager-card.next { text-align: left; }
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="nav-pill home" href="../study_tracker.html">&#8592; Tracker</a><a class="nav-pill" href="../README_START_HERE.html">Start Guide</a><nav class="day-strip" aria-label="Day switcher"><a class="nav-pill active" href="./START_HERE_TODAY.html">Day 1</a><a class="nav-pill" href="../Day%202/START_HERE_TODAY.html">Day 2</a><a class="nav-pill" href="../Day%203/START_HERE_TODAY.html">Day 3</a><a class="nav-pill" href="../Day%204/START_HERE_TODAY.html">Day 4</a><a class="nav-pill" href="../Day%205/START_HERE_TODAY.html">Day 5</a><a class="nav-pill py" href="../Day%206/START_HERE_TODAY.html">Day 6</a><a class="nav-pill py" href="../Day%207/START_HERE_TODAY.html">Day 7</a></nav><div class="topbar-right"><a class="nav-pill" href="./01_schema_25tables.sql" target="_blank" rel="noopener">Raw File</a><button type="button" class="icon-btn" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle dark/light theme"><svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div></div></header>
+<div class="layout no-toc">
+  <main class="article-shell">
+    <div class="meta-bar">
+      <div class="crumbs"><a href="../study_tracker.html">Tracker</a><span class="sep">/</span><a href="./START_HERE_TODAY.html">Day 1</a><span class="sep">/</span><span>01_schema_25tables.sql</span></div>
+      <span class="file-badge">Day 1/01_schema_25tables.sql</span>
+    </div>
+    <div class="folder-strip" aria-label="Day 1 files"><a class="folder-file" href="./START_HERE_TODAY.html">START_HERE_TODAY.md</a><a class="folder-file current" href="./01_schema_25tables.sql.html">01_schema_25tables.sql</a><a class="folder-file" href="./02_schema_map_and_er.html">02_schema_map_and_er.md</a><a class="folder-file" href="./03_day1_joins_practice.html">03_day1_joins_practice.md</a></div>
+    <article class="doc">
+      <h1>01_schema_25tables.sql</h1><p>MySQL 8.0 DDL &amp; reconciled seed script (25 tables). Download or copy to run in MySQL Workbench / CLI.</p><div class="raw-actions" style="margin-bottom:14px;"><a class="btn-accent" href="./01_schema_25tables.sql" download>Download 01_schema_25tables.sql</a><span class="file-badge">765 lines · SQL</span></div><div class="code-card"><div class="code-head"><span class="code-lang">sql</span><button type="button" class="copy-btn" data-copy>Copy</button></div><pre class="code-pre"><code class="lang-sql"><span class="tok-cm">-- ============================================================================</span>
+<span class="tok-cm">-- E-Commerce Interview Prep Schema — 25 Tables (MySQL 8.0+)</span>
+<span class="tok-cm">-- ============================================================================</span>
+<span class="tok-cm">-- 14 User-Named Tables:</span>
+<span class="tok-cm">--   CUSTOMERS, ORDERS, ORDERPROMOTION, ORDERDETAILS, PROMOTIONS, PRODUCTS,</span>
+<span class="tok-cm">--   PAYMENTS, CART, CARTITEMS, REVIEW, WISHLIST, SHIPPERS, EMPLOYEES,</span>
+<span class="tok-cm">--   CATEGORIES</span>
+<span class="tok-cm">-- 11 Companion Tables:</span>
+<span class="tok-cm">--   DEPARTMENTS, ADDRESSES, SUPPLIERS, WAREHOUSES, INVENTORY, SHIPMENTS,</span>
+<span class="tok-cm">--   RETURNS, REFUNDS, COUPONS, CUSTOMERCOUPONS, AUDITLOGS</span>
+<span class="tok-cm">--</span>
+<span class="tok-cm">-- Seed data intentionally exercises ALL interview edge cases:</span>
+<span class="tok-cm">--   - EMPLOYEES: CEO with NULL manager_id, salary ties, dept highest tie,</span>
+<span class="tok-cm">--     employees earning MORE than their manager</span>
+<span class="tok-cm">--   - CUSTOMERS: duplicate emails, never ordered, total spend &gt; 5000 from</span>
+<span class="tok-cm">--     small orders vs single order &gt; 5000, tied max order count, 2025-only</span>
+<span class="tok-cm">--     buyers, customers who bought from EVERY category (relational division)</span>
+<span class="tok-cm">--   - ORDERS: spans 2025 &amp; 2026 across 10+ months, includes 1 NULL</span>
+<span class="tok-cm">--     customer_id guest order to demonstrate the NOT IN NULL trap</span>
+<span class="tok-cm">--   - PAYMENTS: Completed/Pending/Failed/Refunded + underpaid orders</span>
+<span class="tok-cm">--   - PRODUCTS: 2 unordered products, high-revenue supplier &gt; 50,000</span>
+<span class="tok-cm">--   - PROMOTIONS/ORDERPROMOTION: active used promos + 1 unused promo</span>
+<span class="tok-cm">--   - CART/CARTITEMS: abandoned &amp; active carts</span>
+<span class="tok-cm">--   - WISHLIST: items wishlisted but never purchased</span>
+<span class="tok-cm">--   - REVIEW: &gt;= 3 reviews on top-rated products</span>
+<span class="tok-cm">--   - SHIPPERS/SHIPMENTS: on-time, late delivered, and overdue in-transit</span>
+<span class="tok-cm">--   - WAREHOUSES/INVENTORY: low-stock &amp; out-of-stock SKUs across warehouses</span>
+<span class="tok-cm">--   - RETURNS/REFUNDS: returned products with linked refunds</span>
+<span class="tok-cm">--   - COUPONS/CUSTOMERCOUPONS: redeemed &amp; unredeemed coupons</span>
+<span class="tok-cm">--   - AUDITLOGS: realistic JSON audit trail samples</span>
+<span class="tok-cm">-- ============================================================================</span>
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">DATABASE</span> <span class="tok-kw">IF</span> <span class="tok-kw">NOT</span> <span class="tok-kw">EXISTS</span> ecommerce_interview
+  <span class="tok-kw">DEFAULT</span> CHARACTER <span class="tok-kw">SET</span> utf8mb4
+  <span class="tok-kw">DEFAULT</span> <span class="tok-kw">COLLATE</span> utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">USE</span> ecommerce_interview;
+
+<span class="tok-kw">SET</span> FOREIGN_KEY_CHECKS = <span class="tok-num">0</span>;
+
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> AUDITLOGS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> REFUNDS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> <span class="tok-kw">RETURNS</span>;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> REVIEW;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> WISHLIST;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> CARTITEMS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> CART;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> SHIPMENTS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> SHIPPERS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> PAYMENTS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> ORDERPROMOTION;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> ORDERDETAILS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> ORDERS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> CUSTOMERCOUPONS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> COUPONS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> PROMOTIONS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> INVENTORY;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> WAREHOUSES;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> PRODUCTS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> SUPPLIERS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> CATEGORIES;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> ADDRESSES;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> CUSTOMERS;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> EMPLOYEES;
+<span class="tok-kw">DROP</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">IF</span> <span class="tok-kw">EXISTS</span> DEPARTMENTS;
+
+<span class="tok-kw">SET</span> FOREIGN_KEY_CHECKS = <span class="tok-num">1</span>;
+
+<span class="tok-cm">-- ============================================================================</span>
+<span class="tok-cm">-- GROUP 1: ORGANIZATION &amp; PEOPLE</span>
+<span class="tok-cm">-- ============================================================================</span>
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> DEPARTMENTS (
+    department_id   <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    department_name <span class="tok-kw">VARCHAR</span>(<span class="tok-num">100</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">UNIQUE</span>,
+    location        <span class="tok-kw">VARCHAR</span>(<span class="tok-num">100</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    budget          <span class="tok-kw">DECIMAL</span>(<span class="tok-num">12</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">0.00</span>,
+    created_at      <span class="tok-kw">DATETIME</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> CURRENT_TIMESTAMP
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> EMPLOYEES (
+    employee_id   <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    first_name    <span class="tok-kw">VARCHAR</span>(<span class="tok-num">60</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    last_name     <span class="tok-kw">VARCHAR</span>(<span class="tok-num">60</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    email         <span class="tok-kw">VARCHAR</span>(<span class="tok-num">150</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">UNIQUE</span>,
+    job_title     <span class="tok-kw">VARCHAR</span>(<span class="tok-num">100</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    department_id <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    manager_id    <span class="tok-kw">INT</span> <span class="tok-kw">NULL</span>,
+    salary        <span class="tok-kw">DECIMAL</span>(<span class="tok-num">10</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    hire_date     <span class="tok-kw">DATE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    is_active     <span class="tok-kw">TINYINT</span>(<span class="tok-num">1</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">1</span>,
+    <span class="tok-kw">CONSTRAINT</span> chk_employees_salary <span class="tok-kw">CHECK</span> (salary &gt; <span class="tok-num">0</span>),
+    <span class="tok-kw">CONSTRAINT</span> fk_employees_department
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (department_id) <span class="tok-kw">REFERENCES</span> DEPARTMENTS(department_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_employees_manager
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (manager_id) <span class="tok-kw">REFERENCES</span> EMPLOYEES(employee_id),
+    <span class="tok-kw">INDEX</span> idx_employees_dept_salary (department_id, salary)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> CUSTOMERS (
+    customer_id  <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    first_name   <span class="tok-kw">VARCHAR</span>(<span class="tok-num">60</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    last_name    <span class="tok-kw">VARCHAR</span>(<span class="tok-num">60</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    email        <span class="tok-kw">VARCHAR</span>(<span class="tok-num">150</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>, <span class="tok-cm">-- intentionally NOT UNIQUE for Q02</span>
+    phone        <span class="tok-kw">VARCHAR</span>(<span class="tok-num">30</span>) <span class="tok-kw">NULL</span>,
+    signup_date  <span class="tok-kw">DATE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    loyalty_tier <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;Bronze&#x27;</span>,<span class="tok-str">&#x27;Silver&#x27;</span>,<span class="tok-str">&#x27;Gold&#x27;</span>,<span class="tok-str">&#x27;Platinum&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-str">&#x27;Bronze&#x27;</span>,
+    is_active    <span class="tok-kw">TINYINT</span>(<span class="tok-num">1</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">1</span>,
+    <span class="tok-kw">INDEX</span> idx_customers_email (email)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> ADDRESSES (
+    address_id    <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    customer_id   <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    address_label <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;Home&#x27;</span>,<span class="tok-str">&#x27;Work&#x27;</span>,<span class="tok-str">&#x27;Billing&#x27;</span>,<span class="tok-str">&#x27;Other&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-str">&#x27;Home&#x27;</span>,
+    street_line1  <span class="tok-kw">VARCHAR</span>(<span class="tok-num">150</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    city          <span class="tok-kw">VARCHAR</span>(<span class="tok-num">80</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    state         <span class="tok-kw">VARCHAR</span>(<span class="tok-num">80</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    postal_code   <span class="tok-kw">VARCHAR</span>(<span class="tok-num">20</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    country       <span class="tok-kw">VARCHAR</span>(<span class="tok-num">60</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-str">&#x27;India&#x27;</span>,
+    is_default    <span class="tok-kw">TINYINT</span>(<span class="tok-num">1</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">0</span>,
+    <span class="tok-kw">CONSTRAINT</span> fk_addresses_customer
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (customer_id) <span class="tok-kw">REFERENCES</span> CUSTOMERS(customer_id),
+    <span class="tok-kw">INDEX</span> idx_addresses_city (city)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-cm">-- ============================================================================</span>
+<span class="tok-cm">-- GROUP 2: CATALOG &amp; SUPPLY CHAIN</span>
+<span class="tok-cm">-- ============================================================================</span>
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> CATEGORIES (
+    category_id        <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    category_name      <span class="tok-kw">VARCHAR</span>(<span class="tok-num">100</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">UNIQUE</span>,
+    description        <span class="tok-kw">VARCHAR</span>(<span class="tok-num">255</span>) <span class="tok-kw">NULL</span>,
+    parent_category_id <span class="tok-kw">INT</span> <span class="tok-kw">NULL</span>,
+    <span class="tok-kw">CONSTRAINT</span> fk_categories_parent
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (parent_category_id) <span class="tok-kw">REFERENCES</span> CATEGORIES(category_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> SUPPLIERS (
+    supplier_id   <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    supplier_name <span class="tok-kw">VARCHAR</span>(<span class="tok-num">120</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">UNIQUE</span>,
+    contact_name  <span class="tok-kw">VARCHAR</span>(<span class="tok-num">100</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    contact_email <span class="tok-kw">VARCHAR</span>(<span class="tok-num">150</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    phone         <span class="tok-kw">VARCHAR</span>(<span class="tok-num">30</span>) <span class="tok-kw">NULL</span>,
+    city          <span class="tok-kw">VARCHAR</span>(<span class="tok-num">80</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    country       <span class="tok-kw">VARCHAR</span>(<span class="tok-num">60</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-str">&#x27;India&#x27;</span>
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> PRODUCTS (
+    product_id   <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    sku          <span class="tok-kw">VARCHAR</span>(<span class="tok-num">40</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">UNIQUE</span>,
+    product_name <span class="tok-kw">VARCHAR</span>(<span class="tok-num">150</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    category_id  <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    supplier_id  <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    unit_price   <span class="tok-kw">DECIMAL</span>(<span class="tok-num">10</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    cost_price   <span class="tok-kw">DECIMAL</span>(<span class="tok-num">10</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    is_active    <span class="tok-kw">TINYINT</span>(<span class="tok-num">1</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">1</span>,
+    created_at   <span class="tok-kw">DATETIME</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> CURRENT_TIMESTAMP,
+    <span class="tok-kw">CONSTRAINT</span> chk_products_unit_price <span class="tok-kw">CHECK</span> (unit_price &gt;= <span class="tok-num">0</span>),
+    <span class="tok-kw">CONSTRAINT</span> chk_products_cost_price <span class="tok-kw">CHECK</span> (cost_price &gt;= <span class="tok-num">0</span>),
+    <span class="tok-kw">CONSTRAINT</span> fk_products_category
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (category_id) <span class="tok-kw">REFERENCES</span> CATEGORIES(category_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_products_supplier
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (supplier_id) <span class="tok-kw">REFERENCES</span> SUPPLIERS(supplier_id),
+    <span class="tok-kw">INDEX</span> idx_products_cat_price (category_id, unit_price)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> WAREHOUSES (
+    warehouse_id   <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    warehouse_name <span class="tok-kw">VARCHAR</span>(<span class="tok-num">100</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">UNIQUE</span>,
+    city           <span class="tok-kw">VARCHAR</span>(<span class="tok-num">80</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    state          <span class="tok-kw">VARCHAR</span>(<span class="tok-num">80</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    capacity_units <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> INVENTORY (
+    inventory_id      <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    warehouse_id      <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    product_id        <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    quantity_on_hand  <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">0</span>,
+    reorder_level     <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">15</span>,
+    last_restocked_at <span class="tok-kw">DATETIME</span> <span class="tok-kw">NULL</span>,
+    <span class="tok-kw">CONSTRAINT</span> chk_inventory_qty <span class="tok-kw">CHECK</span> (quantity_on_hand &gt;= <span class="tok-num">0</span>),
+    <span class="tok-kw">CONSTRAINT</span> uq_wh_product <span class="tok-kw">UNIQUE</span> (warehouse_id, product_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_inventory_warehouse
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (warehouse_id) <span class="tok-kw">REFERENCES</span> WAREHOUSES(warehouse_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_inventory_product
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (product_id) <span class="tok-kw">REFERENCES</span> PRODUCTS(product_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-cm">-- ============================================================================</span>
+<span class="tok-cm">-- GROUP 3: ORDERS, DISCOUNTS, PAYMENTS &amp; FULFILLMENT</span>
+<span class="tok-cm">-- ============================================================================</span>
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> PROMOTIONS (
+    promotion_id   <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    promo_code     <span class="tok-kw">VARCHAR</span>(<span class="tok-num">40</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">UNIQUE</span>,
+    promo_name     <span class="tok-kw">VARCHAR</span>(<span class="tok-num">120</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    discount_type  <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;PERCENT&#x27;</span>,<span class="tok-str">&#x27;FIXED&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    discount_value <span class="tok-kw">DECIMAL</span>(<span class="tok-num">10</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    start_date     <span class="tok-kw">DATE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    end_date       <span class="tok-kw">DATE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    is_active      <span class="tok-kw">TINYINT</span>(<span class="tok-num">1</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">1</span>,
+    <span class="tok-kw">CONSTRAINT</span> chk_promotions_value <span class="tok-kw">CHECK</span> (discount_value &gt; <span class="tok-num">0</span>)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> COUPONS (
+    coupon_id        <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    coupon_code      <span class="tok-kw">VARCHAR</span>(<span class="tok-num">40</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">UNIQUE</span>,
+    description      <span class="tok-kw">VARCHAR</span>(<span class="tok-num">150</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    discount_amount  <span class="tok-kw">DECIMAL</span>(<span class="tok-num">10</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    min_order_amount <span class="tok-kw">DECIMAL</span>(<span class="tok-num">10</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">0.00</span>,
+    expiry_date      <span class="tok-kw">DATE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    <span class="tok-kw">CONSTRAINT</span> chk_coupons_discount <span class="tok-kw">CHECK</span> (discount_amount &gt; <span class="tok-num">0</span>)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> CUSTOMERCOUPONS (
+    customer_coupon_id <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    customer_id        <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    coupon_id          <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    assigned_date      <span class="tok-kw">DATE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    redeemed_date      <span class="tok-kw">DATE</span> <span class="tok-kw">NULL</span>,
+    is_redeemed        <span class="tok-kw">TINYINT</span>(<span class="tok-num">1</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">0</span>,
+    <span class="tok-kw">CONSTRAINT</span> uq_cust_coupon <span class="tok-kw">UNIQUE</span> (customer_id, coupon_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_custcoupons_customer
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (customer_id) <span class="tok-kw">REFERENCES</span> CUSTOMERS(customer_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_custcoupons_coupon
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (coupon_id) <span class="tok-kw">REFERENCES</span> COUPONS(coupon_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> ORDERS (
+    order_id               <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    customer_id            <span class="tok-kw">INT</span> <span class="tok-kw">NULL</span>, <span class="tok-cm">-- NULL allowed for guest/legacy order (Q05 NOT IN trap)</span>
+    shipping_address_id    <span class="tok-kw">INT</span> <span class="tok-kw">NULL</span>,
+    handled_by_employee_id <span class="tok-kw">INT</span> <span class="tok-kw">NULL</span>,
+    order_date             <span class="tok-kw">DATETIME</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    order_status           <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;Pending&#x27;</span>,<span class="tok-str">&#x27;Confirmed&#x27;</span>,<span class="tok-str">&#x27;Shipped&#x27;</span>,<span class="tok-str">&#x27;Delivered&#x27;</span>,<span class="tok-str">&#x27;Cancelled&#x27;</span>,<span class="tok-str">&#x27;Returned&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-str">&#x27;Pending&#x27;</span>,
+    subtotal_amount        <span class="tok-kw">DECIMAL</span>(<span class="tok-num">12</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">0.00</span>,
+    discount_amount        <span class="tok-kw">DECIMAL</span>(<span class="tok-num">12</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">0.00</span>,
+    tax_amount             <span class="tok-kw">DECIMAL</span>(<span class="tok-num">12</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">0.00</span>,
+    total_amount           <span class="tok-kw">DECIMAL</span>(<span class="tok-num">12</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">0.00</span>,
+    <span class="tok-kw">CONSTRAINT</span> fk_orders_customer
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (customer_id) <span class="tok-kw">REFERENCES</span> CUSTOMERS(customer_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_orders_address
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (shipping_address_id) <span class="tok-kw">REFERENCES</span> ADDRESSES(address_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_orders_employee
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (handled_by_employee_id) <span class="tok-kw">REFERENCES</span> EMPLOYEES(employee_id),
+    <span class="tok-kw">INDEX</span> idx_orders_cust_date (customer_id, order_date),
+    <span class="tok-kw">INDEX</span> idx_orders_status_date (order_status, order_date)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> ORDERDETAILS (
+    order_detail_id <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    order_id        <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    product_id      <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    quantity        <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    unit_price      <span class="tok-kw">DECIMAL</span>(<span class="tok-num">10</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    line_discount   <span class="tok-kw">DECIMAL</span>(<span class="tok-num">10</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">0.00</span>,
+    line_total      <span class="tok-kw">DECIMAL</span>(<span class="tok-num">12</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    <span class="tok-kw">CONSTRAINT</span> chk_orderdetails_qty <span class="tok-kw">CHECK</span> (quantity &gt; <span class="tok-num">0</span>),
+    <span class="tok-kw">CONSTRAINT</span> chk_orderdetails_price <span class="tok-kw">CHECK</span> (unit_price &gt;= <span class="tok-num">0</span>),
+    <span class="tok-kw">CONSTRAINT</span> uq_order_product <span class="tok-kw">UNIQUE</span> (order_id, product_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_orderdetails_order
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (order_id) <span class="tok-kw">REFERENCES</span> ORDERS(order_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_orderdetails_product
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (product_id) <span class="tok-kw">REFERENCES</span> PRODUCTS(product_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> ORDERPROMOTION (
+    order_promotion_id <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    order_id           <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    promotion_id       <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    discount_applied   <span class="tok-kw">DECIMAL</span>(<span class="tok-num">10</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    applied_at         <span class="tok-kw">DATETIME</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> CURRENT_TIMESTAMP,
+    <span class="tok-kw">CONSTRAINT</span> chk_orderpromo_discount <span class="tok-kw">CHECK</span> (discount_applied &gt;= <span class="tok-num">0</span>),
+    <span class="tok-kw">CONSTRAINT</span> uq_order_promo <span class="tok-kw">UNIQUE</span> (order_id, promotion_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_orderpromo_order
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (order_id) <span class="tok-kw">REFERENCES</span> ORDERS(order_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_orderpromo_promotion
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (promotion_id) <span class="tok-kw">REFERENCES</span> PROMOTIONS(promotion_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> PAYMENTS (
+    payment_id      <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    order_id        <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    payment_date    <span class="tok-kw">DATETIME</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    payment_method  <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;Card&#x27;</span>,<span class="tok-str">&#x27;UPI&#x27;</span>,<span class="tok-str">&#x27;NetBanking&#x27;</span>,<span class="tok-str">&#x27;Wallet&#x27;</span>,<span class="tok-str">&#x27;COD&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    payment_status  <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;Completed&#x27;</span>,<span class="tok-str">&#x27;Pending&#x27;</span>,<span class="tok-str">&#x27;Failed&#x27;</span>,<span class="tok-str">&#x27;Refunded&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    amount          <span class="tok-kw">DECIMAL</span>(<span class="tok-num">12</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    transaction_ref <span class="tok-kw">VARCHAR</span>(<span class="tok-num">80</span>) <span class="tok-kw">NULL</span> <span class="tok-kw">UNIQUE</span>,
+    <span class="tok-kw">CONSTRAINT</span> chk_payments_amount <span class="tok-kw">CHECK</span> (amount &gt;= <span class="tok-num">0</span>),
+    <span class="tok-kw">CONSTRAINT</span> fk_payments_order
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (order_id) <span class="tok-kw">REFERENCES</span> ORDERS(order_id),
+    <span class="tok-kw">INDEX</span> idx_payments_status (payment_status)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> SHIPPERS (
+    shipper_id    <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    shipper_name  <span class="tok-kw">VARCHAR</span>(<span class="tok-num">100</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">UNIQUE</span>,
+    phone         <span class="tok-kw">VARCHAR</span>(<span class="tok-num">30</span>) <span class="tok-kw">NULL</span>,
+    support_email <span class="tok-kw">VARCHAR</span>(<span class="tok-num">150</span>) <span class="tok-kw">NULL</span>,
+    avg_sla_days  <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">4</span>
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> SHIPMENTS (
+    shipment_id     <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    order_id        <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    shipper_id      <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    warehouse_id    <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    tracking_number <span class="tok-kw">VARCHAR</span>(<span class="tok-num">60</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">UNIQUE</span>,
+    shipped_date    <span class="tok-kw">DATE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    promised_date   <span class="tok-kw">DATE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    delivered_date  <span class="tok-kw">DATE</span> <span class="tok-kw">NULL</span>,
+    shipment_status <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;In Transit&#x27;</span>,<span class="tok-str">&#x27;Delivered&#x27;</span>,<span class="tok-str">&#x27;Delayed&#x27;</span>,<span class="tok-str">&#x27;Returned&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-str">&#x27;In Transit&#x27;</span>,
+    <span class="tok-kw">CONSTRAINT</span> fk_shipments_order
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (order_id) <span class="tok-kw">REFERENCES</span> ORDERS(order_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_shipments_shipper
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (shipper_id) <span class="tok-kw">REFERENCES</span> SHIPPERS(shipper_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_shipments_warehouse
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (warehouse_id) <span class="tok-kw">REFERENCES</span> WAREHOUSES(warehouse_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-cm">-- ============================================================================</span>
+<span class="tok-cm">-- GROUP 4: PRE-PURCHASE, POST-PURCHASE &amp; AUDIT</span>
+<span class="tok-cm">-- ============================================================================</span>
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> CART (
+    cart_id     <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    customer_id <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    cart_status <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;Active&#x27;</span>,<span class="tok-str">&#x27;Abandoned&#x27;</span>,<span class="tok-str">&#x27;Converted&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-str">&#x27;Active&#x27;</span>,
+    created_at  <span class="tok-kw">DATETIME</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    updated_at  <span class="tok-kw">DATETIME</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    <span class="tok-kw">CONSTRAINT</span> fk_cart_customer
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (customer_id) <span class="tok-kw">REFERENCES</span> CUSTOMERS(customer_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> CARTITEMS (
+    cart_item_id <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    cart_id      <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    product_id   <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    quantity     <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    added_at     <span class="tok-kw">DATETIME</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    <span class="tok-kw">CONSTRAINT</span> chk_cartitems_qty <span class="tok-kw">CHECK</span> (quantity &gt; <span class="tok-num">0</span>),
+    <span class="tok-kw">CONSTRAINT</span> uq_cart_product <span class="tok-kw">UNIQUE</span> (cart_id, product_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_cartitems_cart
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (cart_id) <span class="tok-kw">REFERENCES</span> CART(cart_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_cartitems_product
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (product_id) <span class="tok-kw">REFERENCES</span> PRODUCTS(product_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> WISHLIST (
+    wishlist_id <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    customer_id <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    product_id  <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    added_at    <span class="tok-kw">DATETIME</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    <span class="tok-kw">CONSTRAINT</span> uq_wish_cust_prod <span class="tok-kw">UNIQUE</span> (customer_id, product_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_wishlist_customer
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (customer_id) <span class="tok-kw">REFERENCES</span> CUSTOMERS(customer_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_wishlist_product
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (product_id) <span class="tok-kw">REFERENCES</span> PRODUCTS(product_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> REVIEW (
+    review_id            <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    product_id           <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    customer_id          <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    rating               <span class="tok-kw">TINYINT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    review_title         <span class="tok-kw">VARCHAR</span>(<span class="tok-num">120</span>) <span class="tok-kw">NULL</span>,
+    review_text          <span class="tok-kw">TEXT</span> <span class="tok-kw">NULL</span>,
+    review_date          <span class="tok-kw">DATE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    is_verified_purchase <span class="tok-kw">TINYINT</span>(<span class="tok-num">1</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-num">1</span>,
+    <span class="tok-kw">CONSTRAINT</span> chk_review_rating <span class="tok-kw">CHECK</span> (rating <span class="tok-kw">BETWEEN</span> <span class="tok-num">1</span> <span class="tok-kw">AND</span> <span class="tok-num">5</span>),
+    <span class="tok-kw">CONSTRAINT</span> fk_review_product
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (product_id) <span class="tok-kw">REFERENCES</span> PRODUCTS(product_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_review_customer
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (customer_id) <span class="tok-kw">REFERENCES</span> CUSTOMERS(customer_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> <span class="tok-kw">RETURNS</span> (
+    return_id     <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    order_id      <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    product_id    <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    quantity      <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    return_reason <span class="tok-kw">VARCHAR</span>(<span class="tok-num">150</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    return_date   <span class="tok-kw">DATE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    return_status <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;Requested&#x27;</span>,<span class="tok-str">&#x27;Approved&#x27;</span>,<span class="tok-str">&#x27;Received&#x27;</span>,<span class="tok-str">&#x27;Rejected&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-str">&#x27;Requested&#x27;</span>,
+    <span class="tok-kw">CONSTRAINT</span> chk_returns_qty <span class="tok-kw">CHECK</span> (quantity &gt; <span class="tok-num">0</span>),
+    <span class="tok-kw">CONSTRAINT</span> fk_returns_order
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (order_id) <span class="tok-kw">REFERENCES</span> ORDERS(order_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_returns_product
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (product_id) <span class="tok-kw">REFERENCES</span> PRODUCTS(product_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> REFUNDS (
+    refund_id     <span class="tok-kw">INT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    return_id     <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    payment_id    <span class="tok-kw">INT</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    refund_amount <span class="tok-kw">DECIMAL</span>(<span class="tok-num">12</span>,<span class="tok-num">2</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    refund_date   <span class="tok-kw">DATE</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    refund_method <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;Original&#x27;</span>,<span class="tok-str">&#x27;StoreCredit&#x27;</span>,<span class="tok-str">&#x27;BankTransfer&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-str">&#x27;Original&#x27;</span>,
+    refund_status <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;Processed&#x27;</span>,<span class="tok-str">&#x27;Pending&#x27;</span>,<span class="tok-str">&#x27;Failed&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> <span class="tok-str">&#x27;Processed&#x27;</span>,
+    <span class="tok-kw">CONSTRAINT</span> chk_refunds_amount <span class="tok-kw">CHECK</span> (refund_amount &gt; <span class="tok-num">0</span>),
+    <span class="tok-kw">CONSTRAINT</span> fk_refunds_return
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (return_id) <span class="tok-kw">REFERENCES</span> <span class="tok-kw">RETURNS</span>(return_id),
+    <span class="tok-kw">CONSTRAINT</span> fk_refunds_payment
+        <span class="tok-kw">FOREIGN</span> <span class="tok-kw">KEY</span> (payment_id) <span class="tok-kw">REFERENCES</span> PAYMENTS(payment_id)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> AUDITLOGS (
+    log_id      <span class="tok-kw">BIGINT</span> <span class="tok-kw">AUTO_INCREMENT</span> <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+    table_name  <span class="tok-kw">VARCHAR</span>(<span class="tok-num">60</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    record_id   <span class="tok-kw">VARCHAR</span>(<span class="tok-num">40</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    action_type <span class="tok-kw">ENUM</span>(<span class="tok-str">&#x27;INSERT&#x27;</span>,<span class="tok-str">&#x27;UPDATE&#x27;</span>,<span class="tok-str">&#x27;DELETE&#x27;</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    changed_by  <span class="tok-kw">VARCHAR</span>(<span class="tok-num">80</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+    old_value   <span class="tok-kw">JSON</span> <span class="tok-kw">NULL</span>,
+    new_value   <span class="tok-kw">JSON</span> <span class="tok-kw">NULL</span>,
+    changed_at  <span class="tok-kw">DATETIME</span> <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span> <span class="tok-kw">DEFAULT</span> CURRENT_TIMESTAMP,
+    <span class="tok-kw">INDEX</span> idx_audit_table_time (table_name, changed_at)
+) <span class="tok-kw">ENGINE</span>=<span class="tok-kw">InnoDB</span> <span class="tok-kw">DEFAULT</span> <span class="tok-kw">CHARSET</span>=utf8mb4 <span class="tok-kw">COLLATE</span>=utf8mb4_0900_ai_ci;
+
+<span class="tok-cm">-- ============================================================================</span>
+<span class="tok-cm">-- SEED DATA</span>
+<span class="tok-cm">-- ============================================================================</span>
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> DEPARTMENTS (department_id, department_name, location, budget, created_at) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-str">&#x27;Engineering&#x27;</span>, <span class="tok-str">&#x27;Bengaluru&#x27;</span>, <span class="tok-num">1500000.00</span>, <span class="tok-str">&#x27;2023-01-10 09:00:00&#x27;</span>),
+(<span class="tok-num">2</span>, <span class="tok-str">&#x27;Sales&#x27;</span>,       <span class="tok-str">&#x27;Mumbai&#x27;</span>,    <span class="tok-num">1100000.00</span>, <span class="tok-str">&#x27;2023-01-10 09:00:00&#x27;</span>),
+(<span class="tok-num">3</span>, <span class="tok-str">&#x27;Operations&#x27;</span>,  <span class="tok-str">&#x27;Delhi&#x27;</span>,      <span class="tok-num">850000.00</span>, <span class="tok-str">&#x27;2023-02-01 09:00:00&#x27;</span>),
+(<span class="tok-num">4</span>, <span class="tok-str">&#x27;Finance&#x27;</span>,     <span class="tok-str">&#x27;Hyderabad&#x27;</span>,  <span class="tok-num">600000.00</span>, <span class="tok-str">&#x27;2023-02-15 09:00:00&#x27;</span>),
+(<span class="tok-num">5</span>, <span class="tok-str">&#x27;Support&#x27;</span>,     <span class="tok-str">&#x27;Pune&#x27;</span>,       <span class="tok-num">450000.00</span>, <span class="tok-str">&#x27;2023-03-01 09:00:00&#x27;</span>);
+
+<span class="tok-cm">-- Edge cases:</span>
+<span class="tok-cm">--   * Aarav (1) is CEO with manager_id = NULL, salary = 180000 (1st highest)</span>
+<span class="tok-cm">--   * 2nd highest salary is 140000 (3-way tie: Rohan, Neha, Karan)</span>
+<span class="tok-cm">--   * Dept 2 (Sales) highest salary ties Neha &amp; Karan at 140000</span>
+<span class="tok-cm">--   * Employees earning &gt; manager: Rohan (140k &gt; Priya 130k), Meera (118k &gt; Dev 110k)</span>
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> EMPLOYEES (employee_id, first_name, last_name, email, job_title, department_id, manager_id, salary, hire_date, is_active) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>,  <span class="tok-str">&#x27;Aarav&#x27;</span>,     <span class="tok-str">&#x27;Mehta&#x27;</span>,    <span class="tok-str">&#x27;aarav.mehta@company.com&#x27;</span>,    <span class="tok-str">&#x27;CEO&#x27;</span>,                  <span class="tok-num">1</span>, <span class="tok-kw">NULL</span>, <span class="tok-num">180000.00</span>, <span class="tok-str">&#x27;2021-01-15&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">2</span>,  <span class="tok-str">&#x27;Priya&#x27;</span>,     <span class="tok-str">&#x27;Nair&#x27;</span>,     <span class="tok-str">&#x27;priya.nair@company.com&#x27;</span>,     <span class="tok-str">&#x27;VP Engineering&#x27;</span>,       <span class="tok-num">1</span>, <span class="tok-num">1</span>,    <span class="tok-num">130000.00</span>, <span class="tok-str">&#x27;2021-06-01&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">3</span>,  <span class="tok-str">&#x27;Rohan&#x27;</span>,     <span class="tok-str">&#x27;Kapoor&#x27;</span>,   <span class="tok-str">&#x27;rohan.kapoor@company.com&#x27;</span>,   <span class="tok-str">&#x27;Staff Engineer&#x27;</span>,       <span class="tok-num">1</span>, <span class="tok-num">2</span>,    <span class="tok-num">140000.00</span>, <span class="tok-str">&#x27;2022-03-10&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">4</span>,  <span class="tok-str">&#x27;Sneha&#x27;</span>,     <span class="tok-str">&#x27;Iyer&#x27;</span>,     <span class="tok-str">&#x27;sneha.iyer@company.com&#x27;</span>,     <span class="tok-str">&#x27;Senior Engineer&#x27;</span>,      <span class="tok-num">1</span>, <span class="tok-num">2</span>,    <span class="tok-num">115000.00</span>, <span class="tok-str">&#x27;2022-09-05&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">5</span>,  <span class="tok-str">&#x27;Vikram&#x27;</span>,    <span class="tok-str">&#x27;Rao&#x27;</span>,      <span class="tok-str">&#x27;vikram.rao@company.com&#x27;</span>,     <span class="tok-str">&#x27;Junior Engineer&#x27;</span>,      <span class="tok-num">1</span>, <span class="tok-num">4</span>,     <span class="tok-num">80000.00</span>, <span class="tok-str">&#x27;2024-02-12&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">6</span>,  <span class="tok-str">&#x27;Neha&#x27;</span>,      <span class="tok-str">&#x27;Sharma&#x27;</span>,   <span class="tok-str">&#x27;neha.sharma@company.com&#x27;</span>,    <span class="tok-str">&#x27;VP Sales&#x27;</span>,             <span class="tok-num">2</span>, <span class="tok-num">1</span>,    <span class="tok-num">140000.00</span>, <span class="tok-str">&#x27;2021-08-20&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">7</span>,  <span class="tok-str">&#x27;Karan&#x27;</span>,     <span class="tok-str">&#x27;Verma&#x27;</span>,    <span class="tok-str">&#x27;karan.verma@company.com&#x27;</span>,    <span class="tok-str">&#x27;Enterprise AE&#x27;</span>,        <span class="tok-num">2</span>, <span class="tok-num">6</span>,    <span class="tok-num">140000.00</span>, <span class="tok-str">&#x27;2022-05-14&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">8</span>,  <span class="tok-str">&#x27;Ananya&#x27;</span>,    <span class="tok-str">&#x27;Das&#x27;</span>,      <span class="tok-str">&#x27;ananya.das@company.com&#x27;</span>,     <span class="tok-str">&#x27;Account Executive&#x27;</span>,    <span class="tok-num">2</span>, <span class="tok-num">6</span>,     <span class="tok-num">95000.00</span>, <span class="tok-str">&#x27;2023-11-01&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">9</span>,  <span class="tok-str">&#x27;Dev&#x27;</span>,       <span class="tok-str">&#x27;Patel&#x27;</span>,    <span class="tok-str">&#x27;dev.patel@company.com&#x27;</span>,      <span class="tok-str">&#x27;Operations Manager&#x27;</span>,   <span class="tok-num">3</span>, <span class="tok-num">1</span>,    <span class="tok-num">110000.00</span>, <span class="tok-str">&#x27;2022-01-18&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">10</span>, <span class="tok-str">&#x27;Meera&#x27;</span>,     <span class="tok-str">&#x27;Joshi&#x27;</span>,    <span class="tok-str">&#x27;meera.joshi@company.com&#x27;</span>,    <span class="tok-str">&#x27;Supply Chain Analyst&#x27;</span>, <span class="tok-num">3</span>, <span class="tok-num">9</span>,    <span class="tok-num">118000.00</span>, <span class="tok-str">&#x27;2023-04-22&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">11</span>, <span class="tok-str">&#x27;Siddharth&#x27;</span>, <span class="tok-str">&#x27;Roy&#x27;</span>,      <span class="tok-str">&#x27;siddharth.roy@company.com&#x27;</span>,  <span class="tok-str">&#x27;Finance Lead&#x27;</span>,         <span class="tok-num">4</span>, <span class="tok-num">1</span>,    <span class="tok-num">125000.00</span>, <span class="tok-str">&#x27;2022-07-11&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">12</span>, <span class="tok-str">&#x27;Pooja&#x27;</span>,     <span class="tok-str">&#x27;Kulkarni&#x27;</span>, <span class="tok-str">&#x27;pooja.kulkarni@company.com&#x27;</span>, <span class="tok-str">&#x27;Support Lead&#x27;</span>,         <span class="tok-num">5</span>, <span class="tok-num">1</span>,     <span class="tok-num">90000.00</span>, <span class="tok-str">&#x27;2023-01-30&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">13</span>, <span class="tok-str">&#x27;Amit&#x27;</span>,      <span class="tok-str">&#x27;Gupta&#x27;</span>,    <span class="tok-str">&#x27;amit.gupta@company.com&#x27;</span>,     <span class="tok-str">&#x27;Support Agent&#x27;</span>,        <span class="tok-num">5</span>, <span class="tok-num">12</span>,    <span class="tok-num">65000.00</span>, <span class="tok-str">&#x27;2024-06-03&#x27;</span>, <span class="tok-num">1</span>);
+
+<span class="tok-cm">-- Edge cases:</span>
+<span class="tok-cm">--   * Duplicate emails: rahul.verma@example.com (ids 3,4), neha.kapoor@example.com (ids 5,6)</span>
+<span class="tok-cm">--   * Never ordered: ids 6, 10, 11</span>
+<span class="tok-cm">--   * Bought in ALL 5 categories: ids 1 (Ankit), 2 (Priya)</span>
+<span class="tok-cm">--   * Tied max order count (4 non-cancelled orders): ids 1 (Ankit), 2 (Priya)</span>
+<span class="tok-cm">--   * Bought in 2025 but NOT 2026: ids 4 (Rahul dup), 5 (Neha), 7 (Arjun)</span>
+<span class="tok-cm">--   * Total spend &gt; 5000 from multiple small orders (&lt; 5000 each): id 3 (Rahul)</span>
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> CUSTOMERS (customer_id, first_name, last_name, email, phone, signup_date, loyalty_tier, is_active) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>,  <span class="tok-str">&#x27;Ankit&#x27;</span>,  <span class="tok-str">&#x27;Sharma&#x27;</span>, <span class="tok-str">&#x27;ankit.sharma@example.com&#x27;</span>, <span class="tok-str">&#x27;9810010001&#x27;</span>, <span class="tok-str">&#x27;2024-11-12&#x27;</span>, <span class="tok-str">&#x27;Platinum&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">2</span>,  <span class="tok-str">&#x27;Priya&#x27;</span>,  <span class="tok-str">&#x27;Menon&#x27;</span>,  <span class="tok-str">&#x27;priya.menon@example.com&#x27;</span>,  <span class="tok-str">&#x27;9810010002&#x27;</span>, <span class="tok-str">&#x27;2024-12-03&#x27;</span>, <span class="tok-str">&#x27;Platinum&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">3</span>,  <span class="tok-str">&#x27;Rahul&#x27;</span>,  <span class="tok-str">&#x27;Verma&#x27;</span>,  <span class="tok-str">&#x27;rahul.verma@example.com&#x27;</span>,  <span class="tok-str">&#x27;9810010003&#x27;</span>, <span class="tok-str">&#x27;2025-01-19&#x27;</span>, <span class="tok-str">&#x27;Gold&#x27;</span>,     <span class="tok-num">1</span>),
+(<span class="tok-num">4</span>,  <span class="tok-str">&#x27;Rahul&#x27;</span>,  <span class="tok-str">&#x27;Verma&#x27;</span>,  <span class="tok-str">&#x27;rahul.verma@example.com&#x27;</span>,  <span class="tok-str">&#x27;9810010004&#x27;</span>, <span class="tok-str">&#x27;2025-03-08&#x27;</span>, <span class="tok-str">&#x27;Bronze&#x27;</span>,   <span class="tok-num">0</span>),
+(<span class="tok-num">5</span>,  <span class="tok-str">&#x27;Neha&#x27;</span>,   <span class="tok-str">&#x27;Kapoor&#x27;</span>, <span class="tok-str">&#x27;neha.kapoor@example.com&#x27;</span>,  <span class="tok-str">&#x27;9810010005&#x27;</span>, <span class="tok-str">&#x27;2025-02-14&#x27;</span>, <span class="tok-str">&#x27;Silver&#x27;</span>,   <span class="tok-num">1</span>),
+(<span class="tok-num">6</span>,  <span class="tok-str">&#x27;Neha&#x27;</span>,   <span class="tok-str">&#x27;Kapoor&#x27;</span>, <span class="tok-str">&#x27;neha.kapoor@example.com&#x27;</span>,  <span class="tok-str">&#x27;9810010006&#x27;</span>, <span class="tok-str">&#x27;2025-04-21&#x27;</span>, <span class="tok-str">&#x27;Bronze&#x27;</span>,   <span class="tok-num">0</span>),
+(<span class="tok-num">7</span>,  <span class="tok-str">&#x27;Arjun&#x27;</span>,  <span class="tok-str">&#x27;Nair&#x27;</span>,   <span class="tok-str">&#x27;arjun.nair@example.com&#x27;</span>,   <span class="tok-str">&#x27;9810010007&#x27;</span>, <span class="tok-str">&#x27;2025-05-10&#x27;</span>, <span class="tok-str">&#x27;Silver&#x27;</span>,   <span class="tok-num">1</span>),
+(<span class="tok-num">8</span>,  <span class="tok-str">&#x27;Divya&#x27;</span>,  <span class="tok-str">&#x27;Reddy&#x27;</span>,  <span class="tok-str">&#x27;divya.reddy@example.com&#x27;</span>,  <span class="tok-str">&#x27;9810010008&#x27;</span>, <span class="tok-str">&#x27;2025-07-22&#x27;</span>, <span class="tok-str">&#x27;Gold&#x27;</span>,     <span class="tok-num">1</span>),
+(<span class="tok-num">9</span>,  <span class="tok-str">&#x27;Kabir&#x27;</span>,  <span class="tok-str">&#x27;Joshi&#x27;</span>,  <span class="tok-str">&#x27;kabir.joshi@example.com&#x27;</span>,  <span class="tok-str">&#x27;9810010009&#x27;</span>, <span class="tok-str">&#x27;2025-08-30&#x27;</span>, <span class="tok-str">&#x27;Bronze&#x27;</span>,   <span class="tok-num">1</span>),
+(<span class="tok-num">10</span>, <span class="tok-str">&#x27;Meera&#x27;</span>,  <span class="tok-str">&#x27;Pillai&#x27;</span>, <span class="tok-str">&#x27;meera.pillai@example.com&#x27;</span>, <span class="tok-str">&#x27;9810010010&#x27;</span>, <span class="tok-str">&#x27;2025-11-05&#x27;</span>, <span class="tok-str">&#x27;Bronze&#x27;</span>,   <span class="tok-num">1</span>),
+(<span class="tok-num">11</span>, <span class="tok-str">&#x27;Vikram&#x27;</span>, <span class="tok-str">&#x27;Singh&#x27;</span>,  <span class="tok-str">&#x27;vikram.singh@example.com&#x27;</span>, <span class="tok-str">&#x27;9810010011&#x27;</span>, <span class="tok-str">&#x27;2026-01-12&#x27;</span>, <span class="tok-str">&#x27;Bronze&#x27;</span>,   <span class="tok-num">1</span>),
+(<span class="tok-num">12</span>, <span class="tok-str">&#x27;Sana&#x27;</span>,   <span class="tok-str">&#x27;Khan&#x27;</span>,   <span class="tok-str">&#x27;sana.khan@example.com&#x27;</span>,    <span class="tok-str">&#x27;9810010012&#x27;</span>, <span class="tok-str">&#x27;2026-02-04&#x27;</span>, <span class="tok-str">&#x27;Silver&#x27;</span>,   <span class="tok-num">1</span>);
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> ADDRESSES (address_id, customer_id, address_label, street_line1, city, state, postal_code, country, is_default) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>,  <span class="tok-num">1</span>,  <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;14 Marine Drive&#x27;</span>,          <span class="tok-str">&#x27;Mumbai&#x27;</span>,    <span class="tok-str">&#x27;Maharashtra&#x27;</span>, <span class="tok-str">&#x27;400001&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">2</span>,  <span class="tok-num">1</span>,  <span class="tok-str">&#x27;Work&#x27;</span>, <span class="tok-str">&#x27;88 BKC Tower&#x27;</span>,             <span class="tok-str">&#x27;Mumbai&#x27;</span>,    <span class="tok-str">&#x27;Maharashtra&#x27;</span>, <span class="tok-str">&#x27;400051&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">0</span>),
+(<span class="tok-num">3</span>,  <span class="tok-num">2</span>,  <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;22 Indiranagar 100ft Rd&#x27;</span>,  <span class="tok-str">&#x27;Bengaluru&#x27;</span>, <span class="tok-str">&#x27;Karnataka&#x27;</span>,   <span class="tok-str">&#x27;560038&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">4</span>,  <span class="tok-num">2</span>,  <span class="tok-str">&#x27;Work&#x27;</span>, <span class="tok-str">&#x27;7 Outer Ring Tech Park&#x27;</span>,   <span class="tok-str">&#x27;Bengaluru&#x27;</span>, <span class="tok-str">&#x27;Karnataka&#x27;</span>,   <span class="tok-str">&#x27;560103&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">0</span>),
+(<span class="tok-num">5</span>,  <span class="tok-num">3</span>,  <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;5 Connaught Place&#x27;</span>,        <span class="tok-str">&#x27;Delhi&#x27;</span>,     <span class="tok-str">&#x27;Delhi&#x27;</span>,       <span class="tok-str">&#x27;110001&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">6</span>,  <span class="tok-num">4</span>,  <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;19 Karol Bagh Main Rd&#x27;</span>,    <span class="tok-str">&#x27;Delhi&#x27;</span>,     <span class="tok-str">&#x27;Delhi&#x27;</span>,       <span class="tok-str">&#x27;110005&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">7</span>,  <span class="tok-num">5</span>,  <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;31 Banjara Hills Rd 12&#x27;</span>,   <span class="tok-str">&#x27;Hyderabad&#x27;</span>, <span class="tok-str">&#x27;Telangana&#x27;</span>,   <span class="tok-str">&#x27;500034&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">8</span>,  <span class="tok-num">6</span>,  <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;9 Jubilee Hills Rd 36&#x27;</span>,    <span class="tok-str">&#x27;Hyderabad&#x27;</span>, <span class="tok-str">&#x27;Telangana&#x27;</span>,   <span class="tok-str">&#x27;500033&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">9</span>,  <span class="tok-num">7</span>,  <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;44 Adyar Main Rd&#x27;</span>,         <span class="tok-str">&#x27;Chennai&#x27;</span>,   <span class="tok-str">&#x27;Tamil Nadu&#x27;</span>,  <span class="tok-str">&#x27;600020&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">10</span>, <span class="tok-num">8</span>,  <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;12 Koregaon Park Lane 5&#x27;</span>,  <span class="tok-str">&#x27;Pune&#x27;</span>,      <span class="tok-str">&#x27;Maharashtra&#x27;</span>, <span class="tok-str">&#x27;411001&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">11</span>, <span class="tok-num">9</span>,  <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;76 Bandra West Hill Rd&#x27;</span>,   <span class="tok-str">&#x27;Mumbai&#x27;</span>,    <span class="tok-str">&#x27;Maharashtra&#x27;</span>, <span class="tok-str">&#x27;400050&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">12</span>, <span class="tok-num">10</span>, <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;18 Koramangala 4th Block&#x27;</span>, <span class="tok-str">&#x27;Bengaluru&#x27;</span>, <span class="tok-str">&#x27;Karnataka&#x27;</span>,   <span class="tok-str">&#x27;560034&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">13</span>, <span class="tok-num">11</span>, <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;27 Hauz Khas Village&#x27;</span>,     <span class="tok-str">&#x27;Delhi&#x27;</span>,     <span class="tok-str">&#x27;Delhi&#x27;</span>,       <span class="tok-str">&#x27;110016&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">14</span>, <span class="tok-num">12</span>, <span class="tok-str">&#x27;Home&#x27;</span>, <span class="tok-str">&#x27;63 Park Street&#x27;</span>,           <span class="tok-str">&#x27;Kolkata&#x27;</span>,   <span class="tok-str">&#x27;West Bengal&#x27;</span>, <span class="tok-str">&#x27;700016&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>, <span class="tok-num">1</span>);
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> CATEGORIES (category_id, category_name, description, parent_category_id) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-str">&#x27;Electronics&#x27;</span>,    <span class="tok-str">&#x27;Laptops, audio, peripherals, and cameras&#x27;</span>,   <span class="tok-kw">NULL</span>),
+(<span class="tok-num">2</span>, <span class="tok-str">&#x27;Home &amp; Kitchen&#x27;</span>, <span class="tok-str">&#x27;Appliances and cookware for modern homes&#x27;</span>,   <span class="tok-kw">NULL</span>),
+(<span class="tok-num">3</span>, <span class="tok-str">&#x27;Apparel&#x27;</span>,        <span class="tok-str">&#x27;Seasonal clothing and travel essentials&#x27;</span>,    <span class="tok-kw">NULL</span>),
+(<span class="tok-num">4</span>, <span class="tok-str">&#x27;Books&#x27;</span>,          <span class="tok-str">&#x27;Technical, career, and interview prep books&#x27;</span>,<span class="tok-kw">NULL</span>),
+(<span class="tok-num">5</span>, <span class="tok-str">&#x27;Fitness&#x27;</span>,        <span class="tok-str">&#x27;Strength, yoga, and cardio equipment&#x27;</span>,       <span class="tok-kw">NULL</span>);
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> SUPPLIERS (supplier_id, supplier_name, contact_name, contact_email, phone, city, country) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-str">&#x27;TechNova Distributors&#x27;</span>, <span class="tok-str">&#x27;Rajesh Khanna&#x27;</span>,  <span class="tok-str">&#x27;rajesh@technova.in&#x27;</span>,    <span class="tok-str">&#x27;9900110001&#x27;</span>, <span class="tok-str">&#x27;Bengaluru&#x27;</span>, <span class="tok-str">&#x27;India&#x27;</span>),
+(<span class="tok-num">2</span>, <span class="tok-str">&#x27;HomeCraft Wholesale&#x27;</span>,   <span class="tok-str">&#x27;Sunita Rao&#x27;</span>,     <span class="tok-str">&#x27;sunita@homecraft.in&#x27;</span>,   <span class="tok-str">&#x27;9900110002&#x27;</span>, <span class="tok-str">&#x27;Mumbai&#x27;</span>,    <span class="tok-str">&#x27;India&#x27;</span>),
+(<span class="tok-num">3</span>, <span class="tok-str">&#x27;UrbanThread Mills&#x27;</span>,     <span class="tok-str">&#x27;Manish Malhotra&#x27;</span>,<span class="tok-str">&#x27;manish@urbanthread.in&#x27;</span>, <span class="tok-str">&#x27;9900110003&#x27;</span>, <span class="tok-str">&#x27;Delhi&#x27;</span>,     <span class="tok-str">&#x27;India&#x27;</span>),
+(<span class="tok-num">4</span>, <span class="tok-str">&#x27;PageTurner Press&#x27;</span>,      <span class="tok-str">&#x27;Kavita Desai&#x27;</span>,   <span class="tok-str">&#x27;kavita@pageturner.in&#x27;</span>,  <span class="tok-str">&#x27;9900110004&#x27;</span>, <span class="tok-str">&#x27;Chennai&#x27;</span>,   <span class="tok-str">&#x27;India&#x27;</span>),
+(<span class="tok-num">5</span>, <span class="tok-str">&#x27;FitGear Imports&#x27;</span>,       <span class="tok-str">&#x27;Deepak Joshi&#x27;</span>,   <span class="tok-str">&#x27;deepak@fitgear.in&#x27;</span>,     <span class="tok-str">&#x27;9900110005&#x27;</span>, <span class="tok-str">&#x27;Pune&#x27;</span>,      <span class="tok-str">&#x27;India&#x27;</span>);
+
+<span class="tok-cm">-- Unordered products for Q08: product_id 10 (Winter Trench Coat), 16 (Smart Rowing Machine)</span>
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> PRODUCTS (product_id, sku, product_name, category_id, supplier_id, unit_price, cost_price, is_active, created_at) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>,  <span class="tok-str">&#x27;SKU-EL-001&#x27;</span>, <span class="tok-str">&#x27;UltraBook Pro 14&#x27;</span>,        <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">42000.00</span>, <span class="tok-num">34000.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-05 10:00:00&#x27;</span>),
+(<span class="tok-num">2</span>,  <span class="tok-str">&#x27;SKU-EL-002&#x27;</span>, <span class="tok-str">&#x27;Noise-Cancel Headphones&#x27;</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>,  <span class="tok-num">4500.00</span>,  <span class="tok-num">2800.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-06 10:00:00&#x27;</span>),
+(<span class="tok-num">3</span>,  <span class="tok-str">&#x27;SKU-EL-003&#x27;</span>, <span class="tok-str">&#x27;Mechanical Keyboard&#x27;</span>,     <span class="tok-num">1</span>, <span class="tok-num">1</span>,  <span class="tok-num">3200.00</span>,  <span class="tok-num">1900.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-07 10:00:00&#x27;</span>),
+(<span class="tok-num">4</span>,  <span class="tok-str">&#x27;SKU-EL-004&#x27;</span>, <span class="tok-str">&#x27;4K Webcam&#x27;</span>,               <span class="tok-num">1</span>, <span class="tok-num">1</span>,  <span class="tok-num">5500.00</span>,  <span class="tok-num">3600.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-08 10:00:00&#x27;</span>),
+(<span class="tok-num">5</span>,  <span class="tok-str">&#x27;SKU-HK-001&#x27;</span>, <span class="tok-str">&#x27;Espresso Maker&#x27;</span>,          <span class="tok-num">2</span>, <span class="tok-num">2</span>,  <span class="tok-num">8500.00</span>,  <span class="tok-num">5500.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-10 10:00:00&#x27;</span>),
+(<span class="tok-num">6</span>,  <span class="tok-str">&#x27;SKU-HK-002&#x27;</span>, <span class="tok-str">&#x27;Air Fryer XL&#x27;</span>,            <span class="tok-num">2</span>, <span class="tok-num">2</span>,  <span class="tok-num">4200.00</span>,  <span class="tok-num">2600.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-11 10:00:00&#x27;</span>),
+(<span class="tok-num">7</span>,  <span class="tok-str">&#x27;SKU-HK-003&#x27;</span>, <span class="tok-str">&#x27;Cast Iron Skillet&#x27;</span>,       <span class="tok-num">2</span>, <span class="tok-num">2</span>,  <span class="tok-num">1800.00</span>,  <span class="tok-num">1000.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-12 10:00:00&#x27;</span>),
+(<span class="tok-num">8</span>,  <span class="tok-str">&#x27;SKU-AP-001&#x27;</span>, <span class="tok-str">&#x27;Merino Wool Sweater&#x27;</span>,     <span class="tok-num">3</span>, <span class="tok-num">3</span>,  <span class="tok-num">2800.00</span>,  <span class="tok-num">1500.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-14 10:00:00&#x27;</span>),
+(<span class="tok-num">9</span>,  <span class="tok-str">&#x27;SKU-AP-002&#x27;</span>, <span class="tok-str">&#x27;Linen Travel Shirt&#x27;</span>,      <span class="tok-num">3</span>, <span class="tok-num">3</span>,  <span class="tok-num">1500.00</span>,   <span class="tok-num">800.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-15 10:00:00&#x27;</span>),
+(<span class="tok-num">10</span>, <span class="tok-str">&#x27;SKU-AP-003&#x27;</span>, <span class="tok-str">&#x27;Winter Trench Coat&#x27;</span>,      <span class="tok-num">3</span>, <span class="tok-num">3</span>,  <span class="tok-num">6200.00</span>,  <span class="tok-num">3800.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-16 10:00:00&#x27;</span>),
+(<span class="tok-num">11</span>, <span class="tok-str">&#x27;SKU-BK-001&#x27;</span>, <span class="tok-str">&#x27;SQL Mastery Guide&#x27;</span>,       <span class="tok-num">4</span>, <span class="tok-num">4</span>,   <span class="tok-num">750.00</span>,   <span class="tok-num">350.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-18 10:00:00&#x27;</span>),
+(<span class="tok-num">12</span>, <span class="tok-str">&#x27;SKU-BK-002&#x27;</span>, <span class="tok-str">&#x27;Python Interview Prep&#x27;</span>,   <span class="tok-num">4</span>, <span class="tok-num">4</span>,   <span class="tok-num">650.00</span>,   <span class="tok-num">300.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-19 10:00:00&#x27;</span>),
+(<span class="tok-num">13</span>, <span class="tok-str">&#x27;SKU-BK-003&#x27;</span>, <span class="tok-str">&#x27;System Design Handbook&#x27;</span>,  <span class="tok-num">4</span>, <span class="tok-num">4</span>,   <span class="tok-num">900.00</span>,   <span class="tok-num">420.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-20 10:00:00&#x27;</span>),
+(<span class="tok-num">14</span>, <span class="tok-str">&#x27;SKU-FT-001&#x27;</span>, <span class="tok-str">&#x27;Adjustable Dumbbells&#x27;</span>,    <span class="tok-num">5</span>, <span class="tok-num">5</span>,  <span class="tok-num">5200.00</span>,  <span class="tok-num">3200.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-22 10:00:00&#x27;</span>),
+(<span class="tok-num">15</span>, <span class="tok-str">&#x27;SKU-FT-002&#x27;</span>, <span class="tok-str">&#x27;Cork Yoga Mat&#x27;</span>,           <span class="tok-num">5</span>, <span class="tok-num">5</span>,  <span class="tok-num">1200.00</span>,   <span class="tok-num">600.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-23 10:00:00&#x27;</span>),
+(<span class="tok-num">16</span>, <span class="tok-str">&#x27;SKU-FT-003&#x27;</span>, <span class="tok-str">&#x27;Smart Rowing Machine&#x27;</span>,    <span class="tok-num">5</span>, <span class="tok-num">5</span>, <span class="tok-num">28000.00</span>, <span class="tok-num">19000.00</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-01-24 10:00:00&#x27;</span>);
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> WAREHOUSES (warehouse_id, warehouse_name, city, state, capacity_units) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-str">&#x27;West Hub&#x27;</span>,  <span class="tok-str">&#x27;Mumbai&#x27;</span>,    <span class="tok-str">&#x27;Maharashtra&#x27;</span>, <span class="tok-num">5000</span>),
+(<span class="tok-num">2</span>, <span class="tok-str">&#x27;South Hub&#x27;</span>, <span class="tok-str">&#x27;Bengaluru&#x27;</span>, <span class="tok-str">&#x27;Karnataka&#x27;</span>,   <span class="tok-num">6000</span>),
+(<span class="tok-num">3</span>, <span class="tok-str">&#x27;North Hub&#x27;</span>, <span class="tok-str">&#x27;Delhi&#x27;</span>,     <span class="tok-str">&#x27;Delhi&#x27;</span>,       <span class="tok-num">4500</span>);
+
+<span class="tok-cm">-- Edge case: low-stock (&lt;= reorder_level) &amp; zero-stock items for Q19</span>
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> INVENTORY (inventory_id, warehouse_id, product_id, quantity_on_hand, reorder_level, last_restocked_at) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>,  <span class="tok-num">1</span>, <span class="tok-num">1</span>,  <span class="tok-num">4</span>,  <span class="tok-num">10</span>, <span class="tok-str">&#x27;2026-05-01 08:00:00&#x27;</span>), <span class="tok-cm">-- LOW</span>
+(<span class="tok-num">2</span>,  <span class="tok-num">2</span>, <span class="tok-num">1</span>, <span class="tok-num">18</span>,  <span class="tok-num">10</span>, <span class="tok-str">&#x27;2026-05-20 08:00:00&#x27;</span>),
+(<span class="tok-num">3</span>,  <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">35</span>,  <span class="tok-num">15</span>, <span class="tok-str">&#x27;2026-05-10 08:00:00&#x27;</span>),
+(<span class="tok-num">4</span>,  <span class="tok-num">2</span>, <span class="tok-num">2</span>,  <span class="tok-num">6</span>,  <span class="tok-num">15</span>, <span class="tok-str">&#x27;2026-04-28 08:00:00&#x27;</span>), <span class="tok-cm">-- LOW</span>
+(<span class="tok-num">5</span>,  <span class="tok-num">3</span>, <span class="tok-num">3</span>,  <span class="tok-num">0</span>,  <span class="tok-num">12</span>, <span class="tok-str">&#x27;2026-03-15 08:00:00&#x27;</span>), <span class="tok-cm">-- OUT OF STOCK</span>
+(<span class="tok-num">6</span>,  <span class="tok-num">2</span>, <span class="tok-num">4</span>, <span class="tok-num">22</span>,  <span class="tok-num">10</span>, <span class="tok-str">&#x27;2026-05-12 08:00:00&#x27;</span>),
+(<span class="tok-num">7</span>,  <span class="tok-num">1</span>, <span class="tok-num">5</span>,  <span class="tok-num">5</span>,  <span class="tok-num">10</span>, <span class="tok-str">&#x27;2026-04-20 08:00:00&#x27;</span>), <span class="tok-cm">-- LOW</span>
+(<span class="tok-num">8</span>,  <span class="tok-num">3</span>, <span class="tok-num">6</span>, <span class="tok-num">28</span>,  <span class="tok-num">15</span>, <span class="tok-str">&#x27;2026-05-18 08:00:00&#x27;</span>),
+(<span class="tok-num">9</span>,  <span class="tok-num">1</span>, <span class="tok-num">7</span>, <span class="tok-num">40</span>,  <span class="tok-num">15</span>, <span class="tok-str">&#x27;2026-05-05 08:00:00&#x27;</span>),
+(<span class="tok-num">10</span>, <span class="tok-num">3</span>, <span class="tok-num">8</span>,  <span class="tok-num">8</span>,  <span class="tok-num">15</span>, <span class="tok-str">&#x27;2026-04-12 08:00:00&#x27;</span>), <span class="tok-cm">-- LOW</span>
+(<span class="tok-num">11</span>, <span class="tok-num">1</span>, <span class="tok-num">9</span>, <span class="tok-num">50</span>,  <span class="tok-num">20</span>, <span class="tok-str">&#x27;2026-05-22 08:00:00&#x27;</span>),
+(<span class="tok-num">12</span>, <span class="tok-num">3</span>, <span class="tok-num">10</span>, <span class="tok-num">14</span>, <span class="tok-num">10</span>, <span class="tok-str">&#x27;2026-02-01 08:00:00&#x27;</span>),
+(<span class="tok-num">13</span>, <span class="tok-num">2</span>, <span class="tok-num">11</span>, <span class="tok-num">80</span>, <span class="tok-num">25</span>, <span class="tok-str">&#x27;2026-05-25 08:00:00&#x27;</span>),
+(<span class="tok-num">14</span>, <span class="tok-num">2</span>, <span class="tok-num">12</span>, <span class="tok-num">10</span>, <span class="tok-num">25</span>, <span class="tok-str">&#x27;2026-04-10 08:00:00&#x27;</span>), <span class="tok-cm">-- LOW</span>
+(<span class="tok-num">15</span>, <span class="tok-num">1</span>, <span class="tok-num">13</span>, <span class="tok-num">45</span>, <span class="tok-num">20</span>, <span class="tok-str">&#x27;2026-05-14 08:00:00&#x27;</span>),
+(<span class="tok-num">16</span>, <span class="tok-num">1</span>, <span class="tok-num">14</span>,  <span class="tok-num">3</span>,  <span class="tok-num">8</span>, <span class="tok-str">&#x27;2026-04-22 08:00:00&#x27;</span>), <span class="tok-cm">-- LOW</span>
+(<span class="tok-num">17</span>, <span class="tok-num">2</span>, <span class="tok-num">15</span>, <span class="tok-num">60</span>, <span class="tok-num">20</span>, <span class="tok-str">&#x27;2026-05-19 08:00:00&#x27;</span>),
+(<span class="tok-num">18</span>, <span class="tok-num">3</span>, <span class="tok-num">16</span>,  <span class="tok-num">5</span>,  <span class="tok-num">5</span>, <span class="tok-str">&#x27;2026-02-14 08:00:00&#x27;</span>); <span class="tok-cm">-- AT REORDER LEVEL</span>
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> PROMOTIONS (promotion_id, promo_code, promo_name, discount_type, discount_value, start_date, end_date, is_active) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-str">&#x27;NEWYEAR26&#x27;</span>, <span class="tok-str">&#x27;New Year 10% Off&#x27;</span>,      <span class="tok-str">&#x27;PERCENT&#x27;</span>, <span class="tok-num">10.00</span>, <span class="tok-str">&#x27;2026-01-01&#x27;</span>, <span class="tok-str">&#x27;2026-01-31&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">2</span>, <span class="tok-str">&#x27;FLAT500&#x27;</span>,   <span class="tok-str">&#x27;Flat 500 Fest Offer&#x27;</span>,   <span class="tok-str">&#x27;FIXED&#x27;</span>,  <span class="tok-num">500.00</span>, <span class="tok-str">&#x27;2025-10-01&#x27;</span>, <span class="tok-str">&#x27;2026-12-31&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">3</span>, <span class="tok-str">&#x27;TECH15&#x27;</span>,    <span class="tok-str">&#x27;Tech Days 15% Off&#x27;</span>,     <span class="tok-str">&#x27;PERCENT&#x27;</span>, <span class="tok-num">15.00</span>, <span class="tok-str">&#x27;2025-08-01&#x27;</span>, <span class="tok-str">&#x27;2026-06-30&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">4</span>, <span class="tok-str">&#x27;MONSOON20&#x27;</span>, <span class="tok-str">&#x27;Monsoon Preview (Off)&#x27;</span>, <span class="tok-str">&#x27;PERCENT&#x27;</span>, <span class="tok-num">20.00</span>, <span class="tok-str">&#x27;2026-07-01&#x27;</span>, <span class="tok-str">&#x27;2026-08-31&#x27;</span>, <span class="tok-num">0</span>);
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> COUPONS (coupon_id, coupon_code, description, discount_amount, min_order_amount, expiry_date) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-str">&#x27;SAVE300&#x27;</span>,    <span class="tok-str">&#x27;Rs 300 off orders above 1500&#x27;</span>,  <span class="tok-num">300.00</span>, <span class="tok-num">1500.00</span>, <span class="tok-str">&#x27;2026-12-31&#x27;</span>),
+(<span class="tok-num">2</span>, <span class="tok-str">&#x27;VIP1000&#x27;</span>,    <span class="tok-str">&#x27;Rs 1000 off orders above 5000&#x27;</span>,<span class="tok-num">1000.00</span>, <span class="tok-num">5000.00</span>, <span class="tok-str">&#x27;2026-12-31&#x27;</span>),
+(<span class="tok-num">3</span>, <span class="tok-str">&#x27;WELCOME150&#x27;</span>, <span class="tok-str">&#x27;Rs 150 off first order&#x27;</span>,        <span class="tok-num">150.00</span>,  <span class="tok-num">500.00</span>, <span class="tok-str">&#x27;2026-12-31&#x27;</span>),
+(<span class="tok-num">4</span>, <span class="tok-str">&#x27;FIT400&#x27;</span>,     <span class="tok-str">&#x27;Rs 400 off fitness gear&#x27;</span>,       <span class="tok-num">400.00</span>, <span class="tok-num">2000.00</span>, <span class="tok-str">&#x27;2026-12-31&#x27;</span>);
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> CUSTOMERCOUPONS (customer_coupon_id, customer_id, coupon_id, assigned_date, redeemed_date, is_redeemed) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-num">1</span>,  <span class="tok-num">2</span>, <span class="tok-str">&#x27;2025-08-01&#x27;</span>, <span class="tok-str">&#x27;2025-08-15&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">2</span>, <span class="tok-num">2</span>,  <span class="tok-num">2</span>, <span class="tok-str">&#x27;2025-09-01&#x27;</span>, <span class="tok-str">&#x27;2025-11-18&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">3</span>, <span class="tok-num">3</span>,  <span class="tok-num">1</span>, <span class="tok-str">&#x27;2025-10-01&#x27;</span>, <span class="tok-str">&#x27;2025-10-20&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">4</span>, <span class="tok-num">8</span>,  <span class="tok-num">2</span>, <span class="tok-str">&#x27;2026-02-01&#x27;</span>, <span class="tok-str">&#x27;2026-02-14&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">5</span>, <span class="tok-num">9</span>,  <span class="tok-num">3</span>, <span class="tok-str">&#x27;2025-09-01&#x27;</span>, <span class="tok-str">&#x27;2025-09-12&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">6</span>, <span class="tok-num">12</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2026-03-01&#x27;</span>, <span class="tok-str">&#x27;2026-03-18&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">7</span>, <span class="tok-num">11</span>, <span class="tok-num">3</span>, <span class="tok-str">&#x27;2026-01-15&#x27;</span>, <span class="tok-kw">NULL</span>,         <span class="tok-num">0</span>);
+
+<span class="tok-cm">-- ORDERS (20 rows; order_id = 20 has NULL customer_id for NOT IN NULL trap!)</span>
+<span class="tok-cm">-- Exact reconciliation: total_amount = subtotal_amount - discount_amount + tax_amount</span>
+<span class="tok-cm">-- (tax_amount = 0.00 kept intentionally clean so mental math matches SQL checks)</span>
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> ORDERS (order_id, customer_id, shipping_address_id, handled_by_employee_id, order_date, order_status, subtotal_amount, discount_amount, tax_amount, total_amount) <span class="tok-kw">VALUES</span>
+<span class="tok-cm">-- 2025 Orders</span>
+(<span class="tok-num">1</span>,  <span class="tok-num">1</span>,    <span class="tok-num">1</span>,    <span class="tok-num">7</span>,  <span class="tok-str">&#x27;2025-08-15 11:20:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>, <span class="tok-num">42750.00</span>, <span class="tok-num">1000.00</span>, <span class="tok-num">0.00</span>, <span class="tok-num">41750.00</span>), <span class="tok-cm">-- Ankit #1: Cat 1,4 (single &gt; 5000)</span>
+(<span class="tok-num">2</span>,  <span class="tok-num">5</span>,    <span class="tok-num">7</span>,    <span class="tok-num">8</span>,  <span class="tok-str">&#x27;2025-08-25 14:10:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>,  <span class="tok-num">4200.00</span>,    <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">4200.00</span>), <span class="tok-cm">-- Neha #1 (2025-only)</span>
+(<span class="tok-num">3</span>,  <span class="tok-num">9</span>,    <span class="tok-num">11</span>,   <span class="tok-num">8</span>,  <span class="tok-str">&#x27;2025-09-12 09:45:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>,  <span class="tok-num">1400.00</span>,  <span class="tok-num">150.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">1250.00</span>), <span class="tok-cm">-- Kabir #1</span>
+(<span class="tok-num">4</span>,  <span class="tok-num">2</span>,    <span class="tok-num">3</span>,    <span class="tok-num">7</span>,  <span class="tok-str">&#x27;2025-09-20 16:30:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>,  <span class="tok-num">8500.00</span>,    <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">8500.00</span>), <span class="tok-cm">-- Priya #1: Cat 2 (single &gt; 5000)</span>
+(<span class="tok-num">5</span>,  <span class="tok-num">3</span>,    <span class="tok-num">5</span>,    <span class="tok-num">8</span>,  <span class="tok-str">&#x27;2025-10-20 10:15:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>,  <span class="tok-num">3200.00</span>,  <span class="tok-num">300.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">2900.00</span>), <span class="tok-cm">-- Rahul #1 (&lt; 5000 single)</span>
+(<span class="tok-num">6</span>,  <span class="tok-num">4</span>,    <span class="tok-num">6</span>,    <span class="tok-num">8</span>,  <span class="tok-str">&#x27;2025-10-28 18:00:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>,  <span class="tok-num">1500.00</span>,    <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">1500.00</span>), <span class="tok-cm">-- Rahul dup #1 (2025-only)</span>
+(<span class="tok-num">7</span>,  <span class="tok-num">7</span>,    <span class="tok-num">9</span>,    <span class="tok-num">7</span>,  <span class="tok-str">&#x27;2025-11-05 13:40:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>,  <span class="tok-num">5200.00</span>,  <span class="tok-num">500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">4700.00</span>), <span class="tok-cm">-- Arjun #1 (2025-only)</span>
+(<span class="tok-num">8</span>,  <span class="tok-num">2</span>,    <span class="tok-num">3</span>,    <span class="tok-num">7</span>,  <span class="tok-str">&#x27;2025-11-18 19:05:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>, <span class="tok-num">43200.00</span>, <span class="tok-num">1000.00</span>, <span class="tok-num">0.00</span>, <span class="tok-num">42200.00</span>), <span class="tok-cm">-- Priya #2: Cat 1,5 (single &gt; 5000)</span>
+(<span class="tok-num">9</span>,  <span class="tok-num">5</span>,    <span class="tok-num">7</span>,    <span class="tok-num">8</span>,  <span class="tok-str">&#x27;2025-12-08 12:15:00&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>,   <span class="tok-num">4500.00</span>,    <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">4500.00</span>), <span class="tok-cm">-- Neha #2 (2025-only, returned)</span>
+(<span class="tok-num">10</span>, <span class="tok-num">1</span>,    <span class="tok-num">2</span>,    <span class="tok-num">7</span>,  <span class="tok-str">&#x27;2025-12-22 15:50:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>, <span class="tok-num">10300.00</span>,  <span class="tok-num">500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">9800.00</span>), <span class="tok-cm">-- Ankit #2: Cat 2 (single &gt; 5000)</span>
+<span class="tok-cm">-- 2026 Orders</span>
+(<span class="tok-num">11</span>, <span class="tok-num">2</span>,    <span class="tok-num">4</span>,    <span class="tok-num">7</span>,  <span class="tok-str">&#x27;2026-01-12 10:30:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>,  <span class="tok-num">4300.00</span>,  <span class="tok-num">430.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">3870.00</span>), <span class="tok-cm">-- Priya #3: Cat 3</span>
+(<span class="tok-num">12</span>, <span class="tok-num">3</span>,    <span class="tok-num">5</span>,    <span class="tok-num">8</span>,  <span class="tok-str">&#x27;2026-01-25 17:20:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>,  <span class="tok-num">2800.00</span>,    <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">2800.00</span>), <span class="tok-cm">-- Rahul #2 (&lt; 5000 single; total 5700 &gt; 5000!)</span>
+(<span class="tok-num">13</span>, <span class="tok-num">8</span>,    <span class="tok-num">10</span>,   <span class="tok-num">7</span>,  <span class="tok-str">&#x27;2026-02-14 11:00:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>, <span class="tok-num">11000.00</span>, <span class="tok-num">1000.00</span>, <span class="tok-num">0.00</span>, <span class="tok-num">10000.00</span>), <span class="tok-cm">-- Divya #1 (single &gt; 5000)</span>
+(<span class="tok-num">14</span>, <span class="tok-num">1</span>,    <span class="tok-num">1</span>,    <span class="tok-num">7</span>,  <span class="tok-str">&#x27;2026-02-28 20:10:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>,  <span class="tok-num">4300.00</span>,    <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">4300.00</span>), <span class="tok-cm">-- Ankit #3: Cat 3</span>
+(<span class="tok-num">15</span>, <span class="tok-num">12</span>,   <span class="tok-num">14</span>,   <span class="tok-num">8</span>,  <span class="tok-str">&#x27;2026-03-18 13:05:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>, <span class="tok-num">13000.00</span>,  <span class="tok-num">300.00</span>, <span class="tok-num">0.00</span>, <span class="tok-num">12700.00</span>), <span class="tok-cm">-- Sana #1 (coupon + above AOV)</span>
+(<span class="tok-num">16</span>, <span class="tok-num">9</span>,    <span class="tok-num">11</span>,   <span class="tok-num">8</span>,  <span class="tok-str">&#x27;2026-04-04 15:40:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>,  <span class="tok-num">2400.00</span>,    <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">2400.00</span>), <span class="tok-cm">-- Kabir #2</span>
+(<span class="tok-num">17</span>, <span class="tok-num">2</span>,    <span class="tok-num">3</span>,    <span class="tok-num">7</span>,  <span class="tok-str">&#x27;2026-04-21 12:30:00&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>,  <span class="tok-num">2300.00</span>,    <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">2300.00</span>), <span class="tok-cm">-- Priya #4: Cat 4 (ALL 5 categories!)</span>
+(<span class="tok-num">18</span>, <span class="tok-num">1</span>,    <span class="tok-num">1</span>,    <span class="tok-num">7</span>,  <span class="tok-str">&#x27;2026-05-10 14:25:00&#x27;</span>, <span class="tok-str">&#x27;Shipped&#x27;</span>,    <span class="tok-num">6400.00</span>,    <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">6400.00</span>), <span class="tok-cm">-- Ankit #4: Cat 5 (ALL 5 categories!)</span>
+(<span class="tok-num">19</span>, <span class="tok-num">8</span>,    <span class="tok-num">10</span>,   <span class="tok-num">8</span>,  <span class="tok-str">&#x27;2026-06-02 09:50:00&#x27;</span>, <span class="tok-str">&#x27;Pending&#x27;</span>,    <span class="tok-num">4500.00</span>,  <span class="tok-num">500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">4000.00</span>), <span class="tok-cm">-- Divya #2 (underpaid / pending)</span>
+(<span class="tok-num">20</span>, <span class="tok-kw">NULL</span>, <span class="tok-kw">NULL</span>, <span class="tok-num">8</span>,  <span class="tok-str">&#x27;2026-06-10 16:00:00&#x27;</span>, <span class="tok-str">&#x27;Confirmed&#x27;</span>,   <span class="tok-num">900.00</span>,    <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>,   <span class="tok-num">900.00</span>); <span class="tok-cm">-- Guest order: NULL customer_id!</span>
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> ORDERDETAILS (order_detail_id, order_id, product_id, quantity, unit_price, line_discount, line_total) <span class="tok-kw">VALUES</span>
+<span class="tok-cm">-- Order 1 (Ankit): UltraBook Pro 14 + SQL Mastery Guide = 42750</span>
+(<span class="tok-num">1</span>,  <span class="tok-num">1</span>,  <span class="tok-num">1</span>,  <span class="tok-num">1</span>, <span class="tok-num">42000.00</span>, <span class="tok-num">0.00</span>, <span class="tok-num">42000.00</span>),
+(<span class="tok-num">2</span>,  <span class="tok-num">1</span>,  <span class="tok-num">11</span>, <span class="tok-num">1</span>,   <span class="tok-num">750.00</span>, <span class="tok-num">0.00</span>,   <span class="tok-num">750.00</span>),
+<span class="tok-cm">-- Order 2 (Neha): Air Fryer XL = 4200</span>
+(<span class="tok-num">3</span>,  <span class="tok-num">2</span>,  <span class="tok-num">6</span>,  <span class="tok-num">1</span>,  <span class="tok-num">4200.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">4200.00</span>),
+<span class="tok-cm">-- Order 3 (Kabir): SQL Mastery Guide + Python Interview Prep = 1400</span>
+(<span class="tok-num">4</span>,  <span class="tok-num">3</span>,  <span class="tok-num">11</span>, <span class="tok-num">1</span>,   <span class="tok-num">750.00</span>, <span class="tok-num">0.00</span>,   <span class="tok-num">750.00</span>),
+(<span class="tok-num">5</span>,  <span class="tok-num">3</span>,  <span class="tok-num">12</span>, <span class="tok-num">1</span>,   <span class="tok-num">650.00</span>, <span class="tok-num">0.00</span>,   <span class="tok-num">650.00</span>),
+<span class="tok-cm">-- Order 4 (Priya): Espresso Maker = 8500</span>
+(<span class="tok-num">6</span>,  <span class="tok-num">4</span>,  <span class="tok-num">5</span>,  <span class="tok-num">1</span>,  <span class="tok-num">8500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">8500.00</span>),
+<span class="tok-cm">-- Order 5 (Rahul): Mechanical Keyboard = 3200</span>
+(<span class="tok-num">7</span>,  <span class="tok-num">5</span>,  <span class="tok-num">3</span>,  <span class="tok-num">1</span>,  <span class="tok-num">3200.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">3200.00</span>),
+<span class="tok-cm">-- Order 6 (Rahul dup): Linen Travel Shirt = 1500</span>
+(<span class="tok-num">8</span>,  <span class="tok-num">6</span>,  <span class="tok-num">9</span>,  <span class="tok-num">1</span>,  <span class="tok-num">1500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">1500.00</span>),
+<span class="tok-cm">-- Order 7 (Arjun): Adjustable Dumbbells = 5200</span>
+(<span class="tok-num">9</span>,  <span class="tok-num">7</span>,  <span class="tok-num">14</span>, <span class="tok-num">1</span>,  <span class="tok-num">5200.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">5200.00</span>),
+<span class="tok-cm">-- Order 8 (Priya): UltraBook Pro 14 + Cork Yoga Mat = 43200</span>
+(<span class="tok-num">10</span>, <span class="tok-num">8</span>,  <span class="tok-num">1</span>,  <span class="tok-num">1</span>, <span class="tok-num">42000.00</span>, <span class="tok-num">0.00</span>, <span class="tok-num">42000.00</span>),
+(<span class="tok-num">11</span>, <span class="tok-num">8</span>,  <span class="tok-num">15</span>, <span class="tok-num">1</span>,  <span class="tok-num">1200.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">1200.00</span>),
+<span class="tok-cm">-- Order 9 (Neha): Noise-Cancel Headphones = 4500 (later returned)</span>
+(<span class="tok-num">12</span>, <span class="tok-num">9</span>,  <span class="tok-num">2</span>,  <span class="tok-num">1</span>,  <span class="tok-num">4500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">4500.00</span>),
+<span class="tok-cm">-- Order 10 (Ankit): Espresso Maker + Cast Iron Skillet = 10300</span>
+(<span class="tok-num">13</span>, <span class="tok-num">10</span>, <span class="tok-num">5</span>,  <span class="tok-num">1</span>,  <span class="tok-num">8500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">8500.00</span>),
+(<span class="tok-num">14</span>, <span class="tok-num">10</span>, <span class="tok-num">7</span>,  <span class="tok-num">1</span>,  <span class="tok-num">1800.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">1800.00</span>),
+<span class="tok-cm">-- Order 11 (Priya): Merino Wool Sweater + Linen Travel Shirt = 4300</span>
+(<span class="tok-num">15</span>, <span class="tok-num">11</span>, <span class="tok-num">8</span>,  <span class="tok-num">1</span>,  <span class="tok-num">2800.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">2800.00</span>),
+(<span class="tok-num">16</span>, <span class="tok-num">11</span>, <span class="tok-num">9</span>,  <span class="tok-num">1</span>,  <span class="tok-num">1500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">1500.00</span>),
+<span class="tok-cm">-- Order 12 (Rahul): Merino Wool Sweater = 2800</span>
+(<span class="tok-num">17</span>, <span class="tok-num">12</span>, <span class="tok-num">8</span>,  <span class="tok-num">1</span>,  <span class="tok-num">2800.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">2800.00</span>),
+<span class="tok-cm">-- Order 13 (Divya): 4K Webcam x2 = 11000</span>
+(<span class="tok-num">18</span>, <span class="tok-num">13</span>, <span class="tok-num">4</span>,  <span class="tok-num">2</span>,  <span class="tok-num">5500.00</span>, <span class="tok-num">0.00</span>, <span class="tok-num">11000.00</span>),
+<span class="tok-cm">-- Order 14 (Ankit): Merino Wool Sweater + Linen Travel Shirt = 4300</span>
+(<span class="tok-num">19</span>, <span class="tok-num">14</span>, <span class="tok-num">8</span>,  <span class="tok-num">1</span>,  <span class="tok-num">2800.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">2800.00</span>),
+(<span class="tok-num">20</span>, <span class="tok-num">14</span>, <span class="tok-num">9</span>,  <span class="tok-num">1</span>,  <span class="tok-num">1500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">1500.00</span>),
+<span class="tok-cm">-- Order 15 (Sana): Espresso Maker + Noise-Cancel Headphones = 13000</span>
+(<span class="tok-num">21</span>, <span class="tok-num">15</span>, <span class="tok-num">5</span>,  <span class="tok-num">1</span>,  <span class="tok-num">8500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">8500.00</span>),
+(<span class="tok-num">22</span>, <span class="tok-num">15</span>, <span class="tok-num">2</span>,  <span class="tok-num">1</span>,  <span class="tok-num">4500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">4500.00</span>),
+<span class="tok-cm">-- Order 16 (Kabir): Cork Yoga Mat x2 = 2400</span>
+(<span class="tok-num">23</span>, <span class="tok-num">16</span>, <span class="tok-num">15</span>, <span class="tok-num">2</span>,  <span class="tok-num">1200.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">2400.00</span>),
+<span class="tok-cm">-- Order 17 (Priya): SQL Mastery Guide + Python Interview Prep + System Design Handbook = 2300</span>
+(<span class="tok-num">24</span>, <span class="tok-num">17</span>, <span class="tok-num">11</span>, <span class="tok-num">1</span>,   <span class="tok-num">750.00</span>, <span class="tok-num">0.00</span>,   <span class="tok-num">750.00</span>),
+(<span class="tok-num">25</span>, <span class="tok-num">17</span>, <span class="tok-num">12</span>, <span class="tok-num">1</span>,   <span class="tok-num">650.00</span>, <span class="tok-num">0.00</span>,   <span class="tok-num">650.00</span>),
+(<span class="tok-num">26</span>, <span class="tok-num">17</span>, <span class="tok-num">13</span>, <span class="tok-num">1</span>,   <span class="tok-num">900.00</span>, <span class="tok-num">0.00</span>,   <span class="tok-num">900.00</span>),
+<span class="tok-cm">-- Order 18 (Ankit): Adjustable Dumbbells + Cork Yoga Mat = 6400</span>
+(<span class="tok-num">27</span>, <span class="tok-num">18</span>, <span class="tok-num">14</span>, <span class="tok-num">1</span>,  <span class="tok-num">5200.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">5200.00</span>),
+(<span class="tok-num">28</span>, <span class="tok-num">18</span>, <span class="tok-num">15</span>, <span class="tok-num">1</span>,  <span class="tok-num">1200.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">1200.00</span>),
+<span class="tok-cm">-- Order 19 (Divya): Noise-Cancel Headphones = 4500</span>
+(<span class="tok-num">29</span>, <span class="tok-num">19</span>, <span class="tok-num">2</span>,  <span class="tok-num">1</span>,  <span class="tok-num">4500.00</span>, <span class="tok-num">0.00</span>,  <span class="tok-num">4500.00</span>),
+<span class="tok-cm">-- Order 20 (Guest NULL): System Design Handbook = 900</span>
+(<span class="tok-num">30</span>, <span class="tok-num">20</span>, <span class="tok-num">13</span>, <span class="tok-num">1</span>,   <span class="tok-num">900.00</span>, <span class="tok-num">0.00</span>,   <span class="tok-num">900.00</span>);
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> ORDERPROMOTION (order_promotion_id, order_id, promotion_id, discount_applied, applied_at) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-num">7</span>,  <span class="tok-num">2</span>, <span class="tok-num">500.00</span>, <span class="tok-str">&#x27;2025-11-05 13:40:00&#x27;</span>), <span class="tok-cm">-- FLAT500</span>
+(<span class="tok-num">2</span>, <span class="tok-num">10</span>, <span class="tok-num">2</span>, <span class="tok-num">500.00</span>, <span class="tok-str">&#x27;2025-12-22 15:50:00&#x27;</span>), <span class="tok-cm">-- FLAT500</span>
+(<span class="tok-num">3</span>, <span class="tok-num">11</span>, <span class="tok-num">1</span>, <span class="tok-num">430.00</span>, <span class="tok-str">&#x27;2026-01-12 10:30:00&#x27;</span>), <span class="tok-cm">-- NEWYEAR26 (10% of 4300)</span>
+(<span class="tok-num">4</span>, <span class="tok-num">13</span>, <span class="tok-num">3</span>, <span class="tok-num">1000.00</span>,<span class="tok-str">&#x27;2026-02-14 11:00:00&#x27;</span>), <span class="tok-cm">-- TECH15 capped/promo applied</span>
+(<span class="tok-num">5</span>, <span class="tok-num">19</span>, <span class="tok-num">2</span>, <span class="tok-num">500.00</span>, <span class="tok-str">&#x27;2026-06-02 09:50:00&#x27;</span>); <span class="tok-cm">-- FLAT500</span>
+
+<span class="tok-cm">-- Edge cases: Completed, Pending, Failed, Refunded + underpaid orders (Order 18 &amp; Order 19!)</span>
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> PAYMENTS (payment_id, order_id, payment_date, payment_method, payment_status, amount, transaction_ref) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>,  <span class="tok-num">1</span>,  <span class="tok-str">&#x27;2025-08-15 11:21:00&#x27;</span>, <span class="tok-str">&#x27;Card&#x27;</span>,       <span class="tok-str">&#x27;Completed&#x27;</span>, <span class="tok-num">41750.00</span>, <span class="tok-str">&#x27;TXN-2025-0001&#x27;</span>),
+(<span class="tok-num">2</span>,  <span class="tok-num">2</span>,  <span class="tok-str">&#x27;2025-08-25 14:12:00&#x27;</span>, <span class="tok-str">&#x27;UPI&#x27;</span>,        <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">4200.00</span>, <span class="tok-str">&#x27;TXN-2025-0002&#x27;</span>),
+(<span class="tok-num">3</span>,  <span class="tok-num">3</span>,  <span class="tok-str">&#x27;2025-09-12 09:46:00&#x27;</span>, <span class="tok-str">&#x27;Wallet&#x27;</span>,     <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">1250.00</span>, <span class="tok-str">&#x27;TXN-2025-0003&#x27;</span>),
+(<span class="tok-num">4</span>,  <span class="tok-num">4</span>,  <span class="tok-str">&#x27;2025-09-20 16:31:00&#x27;</span>, <span class="tok-str">&#x27;NetBanking&#x27;</span>, <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">8500.00</span>, <span class="tok-str">&#x27;TXN-2025-0004&#x27;</span>),
+(<span class="tok-num">5</span>,  <span class="tok-num">5</span>,  <span class="tok-str">&#x27;2025-10-20 10:17:00&#x27;</span>, <span class="tok-str">&#x27;UPI&#x27;</span>,        <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">2900.00</span>, <span class="tok-str">&#x27;TXN-2025-0005&#x27;</span>),
+(<span class="tok-num">6</span>,  <span class="tok-num">6</span>,  <span class="tok-str">&#x27;2025-10-28 18:02:00&#x27;</span>, <span class="tok-str">&#x27;COD&#x27;</span>,        <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">1500.00</span>, <span class="tok-str">&#x27;TXN-2025-0006&#x27;</span>),
+(<span class="tok-num">7</span>,  <span class="tok-num">7</span>,  <span class="tok-str">&#x27;2025-11-05 13:42:00&#x27;</span>, <span class="tok-str">&#x27;Card&#x27;</span>,       <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">4700.00</span>, <span class="tok-str">&#x27;TXN-2025-0007&#x27;</span>),
+(<span class="tok-num">8</span>,  <span class="tok-num">8</span>,  <span class="tok-str">&#x27;2025-11-18 19:06:00&#x27;</span>, <span class="tok-str">&#x27;Card&#x27;</span>,       <span class="tok-str">&#x27;Completed&#x27;</span>, <span class="tok-num">42200.00</span>, <span class="tok-str">&#x27;TXN-2025-0008&#x27;</span>),
+(<span class="tok-num">9</span>,  <span class="tok-num">9</span>,  <span class="tok-str">&#x27;2025-12-08 12:16:00&#x27;</span>, <span class="tok-str">&#x27;Card&#x27;</span>,       <span class="tok-str">&#x27;Refunded&#x27;</span>,   <span class="tok-num">4500.00</span>, <span class="tok-str">&#x27;TXN-2025-0009&#x27;</span>),
+(<span class="tok-num">10</span>, <span class="tok-num">10</span>, <span class="tok-str">&#x27;2025-12-22 15:52:00&#x27;</span>, <span class="tok-str">&#x27;NetBanking&#x27;</span>, <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">9800.00</span>, <span class="tok-str">&#x27;TXN-2025-0010&#x27;</span>),
+(<span class="tok-num">11</span>, <span class="tok-num">11</span>, <span class="tok-str">&#x27;2026-01-12 10:31:00&#x27;</span>, <span class="tok-str">&#x27;UPI&#x27;</span>,        <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">3870.00</span>, <span class="tok-str">&#x27;TXN-2026-0011&#x27;</span>),
+(<span class="tok-num">12</span>, <span class="tok-num">12</span>, <span class="tok-str">&#x27;2026-01-25 17:22:00&#x27;</span>, <span class="tok-str">&#x27;UPI&#x27;</span>,        <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">2800.00</span>, <span class="tok-str">&#x27;TXN-2026-0012&#x27;</span>),
+(<span class="tok-num">13</span>, <span class="tok-num">13</span>, <span class="tok-str">&#x27;2026-02-14 11:02:00&#x27;</span>, <span class="tok-str">&#x27;Card&#x27;</span>,       <span class="tok-str">&#x27;Completed&#x27;</span>, <span class="tok-num">10000.00</span>, <span class="tok-str">&#x27;TXN-2026-0013&#x27;</span>),
+(<span class="tok-num">14</span>, <span class="tok-num">14</span>, <span class="tok-str">&#x27;2026-02-28 20:11:00&#x27;</span>, <span class="tok-str">&#x27;Wallet&#x27;</span>,     <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">4300.00</span>, <span class="tok-str">&#x27;TXN-2026-0014&#x27;</span>),
+(<span class="tok-num">15</span>, <span class="tok-num">15</span>, <span class="tok-str">&#x27;2026-03-18 13:06:00&#x27;</span>, <span class="tok-str">&#x27;Card&#x27;</span>,       <span class="tok-str">&#x27;Completed&#x27;</span>, <span class="tok-num">12700.00</span>, <span class="tok-str">&#x27;TXN-2026-0015&#x27;</span>),
+(<span class="tok-num">16</span>, <span class="tok-num">16</span>, <span class="tok-str">&#x27;2026-04-04 15:41:00&#x27;</span>, <span class="tok-str">&#x27;UPI&#x27;</span>,        <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">2400.00</span>, <span class="tok-str">&#x27;TXN-2026-0016&#x27;</span>),
+(<span class="tok-num">17</span>, <span class="tok-num">17</span>, <span class="tok-str">&#x27;2026-04-21 12:31:00&#x27;</span>, <span class="tok-str">&#x27;Card&#x27;</span>,       <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">2300.00</span>, <span class="tok-str">&#x27;TXN-2026-0017&#x27;</span>),
+<span class="tok-cm">-- Partial payment on Order 18 (total 6400, paid 4000 -&gt; underpaid by 2400!)</span>
+(<span class="tok-num">18</span>, <span class="tok-num">18</span>, <span class="tok-str">&#x27;2026-05-10 14:26:00&#x27;</span>, <span class="tok-str">&#x27;Card&#x27;</span>,       <span class="tok-str">&#x27;Completed&#x27;</span>,  <span class="tok-num">4000.00</span>, <span class="tok-str">&#x27;TXN-2026-0018&#x27;</span>),
+<span class="tok-cm">-- Failed + Pending attempt on Order 19 (total 4000, completed paid 0 -&gt; underpaid!)</span>
+(<span class="tok-num">19</span>, <span class="tok-num">19</span>, <span class="tok-str">&#x27;2026-06-02 09:51:00&#x27;</span>, <span class="tok-str">&#x27;Card&#x27;</span>,       <span class="tok-str">&#x27;Failed&#x27;</span>,     <span class="tok-num">4000.00</span>, <span class="tok-str">&#x27;TXN-2026-0019A&#x27;</span>),
+(<span class="tok-num">20</span>, <span class="tok-num">19</span>, <span class="tok-str">&#x27;2026-06-02 10:05:00&#x27;</span>, <span class="tok-str">&#x27;UPI&#x27;</span>,        <span class="tok-str">&#x27;Pending&#x27;</span>,    <span class="tok-num">4000.00</span>, <span class="tok-str">&#x27;TXN-2026-0019B&#x27;</span>),
+(<span class="tok-num">21</span>, <span class="tok-num">20</span>, <span class="tok-str">&#x27;2026-06-10 16:02:00&#x27;</span>, <span class="tok-str">&#x27;UPI&#x27;</span>,        <span class="tok-str">&#x27;Completed&#x27;</span>,   <span class="tok-num">900.00</span>, <span class="tok-str">&#x27;TXN-2026-0020&#x27;</span>);
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> SHIPPERS (shipper_id, shipper_name, phone, support_email, avg_sla_days) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-str">&#x27;BlueDart Express&#x27;</span>, <span class="tok-str">&#x27;1800-102-1111&#x27;</span>, <span class="tok-str">&#x27;support@bluedart.example&#x27;</span>,  <span class="tok-num">3</span>),
+(<span class="tok-num">2</span>, <span class="tok-str">&#x27;Delhivery Air&#x27;</span>,    <span class="tok-str">&#x27;1800-102-2222&#x27;</span>, <span class="tok-str">&#x27;support@delhivery.example&#x27;</span>, <span class="tok-num">4</span>),
+(<span class="tok-num">3</span>, <span class="tok-str">&#x27;SwiftPost Cargo&#x27;</span>,  <span class="tok-str">&#x27;1800-102-3333&#x27;</span>, <span class="tok-str">&#x27;support@swiftpost.example&#x27;</span>, <span class="tok-num">5</span>);
+
+<span class="tok-cm">-- Edge cases: late deliveries (delivered_date &gt; promised_date) across shippers for Q18</span>
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> SHIPMENTS (shipment_id, order_id, shipper_id, warehouse_id, tracking_number, shipped_date, promised_date, delivered_date, shipment_status) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>,  <span class="tok-num">1</span>,  <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;TRK-1001&#x27;</span>, <span class="tok-str">&#x27;2025-08-16&#x27;</span>, <span class="tok-str">&#x27;2025-08-19&#x27;</span>, <span class="tok-str">&#x27;2025-08-18&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>),
+(<span class="tok-num">2</span>,  <span class="tok-num">2</span>,  <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-str">&#x27;TRK-1002&#x27;</span>, <span class="tok-str">&#x27;2025-08-26&#x27;</span>, <span class="tok-str">&#x27;2025-08-30&#x27;</span>, <span class="tok-str">&#x27;2025-09-02&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>), <span class="tok-cm">-- LATE (3 days)</span>
+(<span class="tok-num">3</span>,  <span class="tok-num">3</span>,  <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;TRK-1003&#x27;</span>, <span class="tok-str">&#x27;2025-09-13&#x27;</span>, <span class="tok-str">&#x27;2025-09-16&#x27;</span>, <span class="tok-str">&#x27;2025-09-16&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>),
+(<span class="tok-num">4</span>,  <span class="tok-num">4</span>,  <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-str">&#x27;TRK-1004&#x27;</span>, <span class="tok-str">&#x27;2025-09-21&#x27;</span>, <span class="tok-str">&#x27;2025-09-25&#x27;</span>, <span class="tok-str">&#x27;2025-09-24&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>),
+(<span class="tok-num">5</span>,  <span class="tok-num">5</span>,  <span class="tok-num">3</span>, <span class="tok-num">3</span>, <span class="tok-str">&#x27;TRK-1005&#x27;</span>, <span class="tok-str">&#x27;2025-10-21&#x27;</span>, <span class="tok-str">&#x27;2025-10-26&#x27;</span>, <span class="tok-str">&#x27;2025-10-30&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>), <span class="tok-cm">-- LATE (4 days)</span>
+(<span class="tok-num">6</span>,  <span class="tok-num">6</span>,  <span class="tok-num">3</span>, <span class="tok-num">3</span>, <span class="tok-str">&#x27;TRK-1006&#x27;</span>, <span class="tok-str">&#x27;2025-10-29&#x27;</span>, <span class="tok-str">&#x27;2025-11-03&#x27;</span>, <span class="tok-str">&#x27;2025-11-06&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>), <span class="tok-cm">-- LATE (3 days)</span>
+(<span class="tok-num">7</span>,  <span class="tok-num">7</span>,  <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-str">&#x27;TRK-1007&#x27;</span>, <span class="tok-str">&#x27;2025-11-06&#x27;</span>, <span class="tok-str">&#x27;2025-11-09&#x27;</span>, <span class="tok-str">&#x27;2025-11-11&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>), <span class="tok-cm">-- LATE (2 days)</span>
+(<span class="tok-num">8</span>,  <span class="tok-num">8</span>,  <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-str">&#x27;TRK-1008&#x27;</span>, <span class="tok-str">&#x27;2025-11-19&#x27;</span>, <span class="tok-str">&#x27;2025-11-22&#x27;</span>, <span class="tok-str">&#x27;2025-11-21&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>),
+(<span class="tok-num">9</span>,  <span class="tok-num">9</span>,  <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-str">&#x27;TRK-1009&#x27;</span>, <span class="tok-str">&#x27;2025-12-09&#x27;</span>, <span class="tok-str">&#x27;2025-12-13&#x27;</span>, <span class="tok-str">&#x27;2025-12-12&#x27;</span>, <span class="tok-str">&#x27;Returned&#x27;</span>),
+(<span class="tok-num">10</span>, <span class="tok-num">10</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;TRK-1010&#x27;</span>, <span class="tok-str">&#x27;2025-12-23&#x27;</span>, <span class="tok-str">&#x27;2025-12-26&#x27;</span>, <span class="tok-str">&#x27;2025-12-26&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>),
+(<span class="tok-num">11</span>, <span class="tok-num">11</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-str">&#x27;TRK-1011&#x27;</span>, <span class="tok-str">&#x27;2026-01-13&#x27;</span>, <span class="tok-str">&#x27;2026-01-17&#x27;</span>, <span class="tok-str">&#x27;2026-01-16&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>),
+(<span class="tok-num">12</span>, <span class="tok-num">12</span>, <span class="tok-num">3</span>, <span class="tok-num">3</span>, <span class="tok-str">&#x27;TRK-1012&#x27;</span>, <span class="tok-str">&#x27;2026-01-26&#x27;</span>, <span class="tok-str">&#x27;2026-01-31&#x27;</span>, <span class="tok-str">&#x27;2026-02-01&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>), <span class="tok-cm">-- LATE (1 day)</span>
+(<span class="tok-num">13</span>, <span class="tok-num">13</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;TRK-1013&#x27;</span>, <span class="tok-str">&#x27;2026-02-15&#x27;</span>, <span class="tok-str">&#x27;2026-02-18&#x27;</span>, <span class="tok-str">&#x27;2026-02-18&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>),
+(<span class="tok-num">14</span>, <span class="tok-num">14</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;TRK-1014&#x27;</span>, <span class="tok-str">&#x27;2026-03-01&#x27;</span>, <span class="tok-str">&#x27;2026-03-05&#x27;</span>, <span class="tok-str">&#x27;2026-03-05&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>),
+(<span class="tok-num">15</span>, <span class="tok-num">15</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-str">&#x27;TRK-1015&#x27;</span>, <span class="tok-str">&#x27;2026-03-19&#x27;</span>, <span class="tok-str">&#x27;2026-03-23&#x27;</span>, <span class="tok-str">&#x27;2026-03-25&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>), <span class="tok-cm">-- LATE (2 days)</span>
+(<span class="tok-num">16</span>, <span class="tok-num">16</span>, <span class="tok-num">3</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;TRK-1016&#x27;</span>, <span class="tok-str">&#x27;2026-04-05&#x27;</span>, <span class="tok-str">&#x27;2026-04-10&#x27;</span>, <span class="tok-str">&#x27;2026-04-09&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>),
+(<span class="tok-num">17</span>, <span class="tok-num">17</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-str">&#x27;TRK-1017&#x27;</span>, <span class="tok-str">&#x27;2026-04-22&#x27;</span>, <span class="tok-str">&#x27;2026-04-25&#x27;</span>, <span class="tok-str">&#x27;2026-04-24&#x27;</span>, <span class="tok-str">&#x27;Delivered&#x27;</span>),
+(<span class="tok-num">18</span>, <span class="tok-num">18</span>, <span class="tok-num">3</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;TRK-1018&#x27;</span>, <span class="tok-str">&#x27;2026-05-11&#x27;</span>, <span class="tok-str">&#x27;2026-05-16&#x27;</span>, <span class="tok-kw">NULL</span>,         <span class="tok-str">&#x27;Delayed&#x27;</span>);
+
+<span class="tok-cm">-- Edge cases: Abandoned carts (carts 1, 2, 4) &amp; converted cart (cart 3) for Q15</span>
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> CART (cart_id, customer_id, cart_status, created_at, updated_at) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-num">11</span>, <span class="tok-str">&#x27;Abandoned&#x27;</span>, <span class="tok-str">&#x27;2026-05-01 10:00:00&#x27;</span>, <span class="tok-str">&#x27;2026-05-01 10:25:00&#x27;</span>), <span class="tok-cm">-- Vikram (never ordered)</span>
+(<span class="tok-num">2</span>, <span class="tok-num">10</span>, <span class="tok-str">&#x27;Abandoned&#x27;</span>, <span class="tok-str">&#x27;2026-05-12 19:10:00&#x27;</span>, <span class="tok-str">&#x27;2026-05-12 19:30:00&#x27;</span>), <span class="tok-cm">-- Meera (never ordered)</span>
+(<span class="tok-num">3</span>, <span class="tok-num">12</span>, <span class="tok-str">&#x27;Converted&#x27;</span>, <span class="tok-str">&#x27;2026-03-18 12:30:00&#x27;</span>, <span class="tok-str">&#x27;2026-03-18 13:05:00&#x27;</span>), <span class="tok-cm">-- Sana</span>
+(<span class="tok-num">4</span>, <span class="tok-num">9</span>,  <span class="tok-str">&#x27;Abandoned&#x27;</span>, <span class="tok-str">&#x27;2026-06-05 21:00:00&#x27;</span>, <span class="tok-str">&#x27;2026-06-05 21:15:00&#x27;</span>), <span class="tok-cm">-- Kabir</span>
+(<span class="tok-num">5</span>, <span class="tok-num">8</span>,  <span class="tok-str">&#x27;Active&#x27;</span>,    <span class="tok-str">&#x27;2026-06-11 08:40:00&#x27;</span>, <span class="tok-str">&#x27;2026-06-11 08:50:00&#x27;</span>); <span class="tok-cm">-- Divya</span>
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> CARTITEMS (cart_item_id, cart_id, product_id, quantity, added_at) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">16</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2026-05-01 10:05:00&#x27;</span>), <span class="tok-cm">-- Smart Rowing Machine (28000)</span>
+(<span class="tok-num">2</span>, <span class="tok-num">1</span>, <span class="tok-num">15</span>, <span class="tok-num">2</span>, <span class="tok-str">&#x27;2026-05-01 10:20:00&#x27;</span>), <span class="tok-cm">-- Cork Yoga Mat x2 (2400)</span>
+(<span class="tok-num">3</span>, <span class="tok-num">2</span>, <span class="tok-num">10</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2026-05-12 19:12:00&#x27;</span>), <span class="tok-cm">-- Winter Trench Coat (6200)</span>
+(<span class="tok-num">4</span>, <span class="tok-num">2</span>, <span class="tok-num">11</span>, <span class="tok-num">2</span>, <span class="tok-str">&#x27;2026-05-12 19:28:00&#x27;</span>), <span class="tok-cm">-- SQL Mastery Guide x2 (1500)</span>
+(<span class="tok-num">5</span>, <span class="tok-num">3</span>, <span class="tok-num">5</span>,  <span class="tok-num">1</span>, <span class="tok-str">&#x27;2026-03-18 12:35:00&#x27;</span>),
+(<span class="tok-num">6</span>, <span class="tok-num">4</span>, <span class="tok-num">4</span>,  <span class="tok-num">1</span>, <span class="tok-str">&#x27;2026-06-05 21:05:00&#x27;</span>), <span class="tok-cm">-- 4K Webcam (5500)</span>
+(<span class="tok-num">7</span>, <span class="tok-num">5</span>, <span class="tok-num">13</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;2026-06-11 08:42:00&#x27;</span>);
+
+<span class="tok-cm">-- Edge cases: wishlisted items NEVER bought by that customer (Q16)</span>
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> WISHLIST (wishlist_id, customer_id, product_id, added_at) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-num">1</span>,  <span class="tok-num">16</span>, <span class="tok-str">&#x27;2026-03-10 11:00:00&#x27;</span>), <span class="tok-cm">-- Ankit never bought Smart Rowing Machine</span>
+(<span class="tok-num">2</span>, <span class="tok-num">2</span>,  <span class="tok-num">10</span>, <span class="tok-str">&#x27;2026-02-05 14:00:00&#x27;</span>), <span class="tok-cm">-- Priya never bought Winter Trench Coat</span>
+(<span class="tok-num">3</span>, <span class="tok-num">11</span>, <span class="tok-num">1</span>,  <span class="tok-str">&#x27;2026-04-02 18:00:00&#x27;</span>), <span class="tok-cm">-- Vikram never bought UltraBook Pro 14</span>
+(<span class="tok-num">4</span>, <span class="tok-num">1</span>,  <span class="tok-num">1</span>,  <span class="tok-str">&#x27;2025-08-01 09:00:00&#x27;</span>), <span class="tok-cm">-- Ankit DID buy UltraBook Pro 14 (should be excluded!)</span>
+(<span class="tok-num">5</span>, <span class="tok-num">9</span>,  <span class="tok-num">5</span>,  <span class="tok-str">&#x27;2026-05-20 12:00:00&#x27;</span>), <span class="tok-cm">-- Kabir never bought Espresso Maker</span>
+(<span class="tok-num">6</span>, <span class="tok-num">10</span>, <span class="tok-num">16</span>, <span class="tok-str">&#x27;2026-05-25 16:00:00&#x27;</span>); <span class="tok-cm">-- Meera never bought Smart Rowing Machine</span>
+
+<span class="tok-cm">-- Edge cases: &gt;= 3 reviews for products 1 (UltraBook), 5 (Espresso Maker), 11 (SQL Guide) for Q17</span>
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> REVIEW (review_id, product_id, customer_id, rating, review_title, review_text, review_date, is_verified_purchase) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>,  <span class="tok-num">1</span>,  <span class="tok-num">1</span>, <span class="tok-num">5</span>, <span class="tok-str">&#x27;Blazing fast&#x27;</span>,          <span class="tok-str">&#x27;Best laptop for analytics and SQL work.&#x27;</span>,   <span class="tok-str">&#x27;2025-09-01&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">2</span>,  <span class="tok-num">1</span>,  <span class="tok-num">2</span>, <span class="tok-num">5</span>, <span class="tok-str">&#x27;Crisp display&#x27;</span>,         <span class="tok-str">&#x27;Light weight with great battery life.&#x27;</span>,     <span class="tok-str">&#x27;2025-12-05&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">3</span>,  <span class="tok-num">1</span>,  <span class="tok-num">8</span>, <span class="tok-num">4</span>, <span class="tok-str">&#x27;Very solid&#x27;</span>,            <span class="tok-str">&#x27;Runs cool even under heavy Docker builds.&#x27;</span>, <span class="tok-str">&#x27;2026-03-10&#x27;</span>, <span class="tok-num">0</span>),
+(<span class="tok-num">4</span>,  <span class="tok-num">5</span>,  <span class="tok-num">2</span>, <span class="tok-num">5</span>, <span class="tok-str">&#x27;Cafe quality at home&#x27;</span>,  <span class="tok-str">&#x27;Rich crema every single morning.&#x27;</span>,          <span class="tok-str">&#x27;2025-10-02&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">5</span>,  <span class="tok-num">5</span>,  <span class="tok-num">1</span>, <span class="tok-num">5</span>, <span class="tok-str">&#x27;Worth every rupee&#x27;</span>,     <span class="tok-str">&#x27;Heats up quickly and easy to clean.&#x27;</span>,       <span class="tok-str">&#x27;2026-01-05&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">6</span>,  <span class="tok-num">5</span>,  <span class="tok-num">12</span>,<span class="tok-num">4</span>, <span class="tok-str">&#x27;Great espresso maker&#x27;</span>,  <span class="tok-str">&#x27;Slightly loud pump, excellent coffee.&#x27;</span>,     <span class="tok-str">&#x27;2026-04-01&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">7</span>,  <span class="tok-num">11</span>, <span class="tok-num">1</span>, <span class="tok-num">5</span>, <span class="tok-str">&#x27;Interview lifesaver&#x27;</span>,   <span class="tok-str">&#x27;Clear explanations of window functions.&#x27;</span>,   <span class="tok-str">&#x27;2025-09-05&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">8</span>,  <span class="tok-num">11</span>, <span class="tok-num">9</span>, <span class="tok-num">4</span>, <span class="tok-str">&#x27;Concise and practical&#x27;</span>, <span class="tok-str">&#x27;Great JOIN and CTE examples.&#x27;</span>,              <span class="tok-str">&#x27;2025-10-01&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">9</span>,  <span class="tok-num">11</span>, <span class="tok-num">2</span>, <span class="tok-num">5</span>, <span class="tok-str">&#x27;Must-read SQL book&#x27;</span>,    <span class="tok-str">&#x27;Covers indexing and EXPLAIN thoroughly.&#x27;</span>,   <span class="tok-str">&#x27;2026-05-02&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">10</span>, <span class="tok-num">2</span>,  <span class="tok-num">5</span>, <span class="tok-num">2</span>, <span class="tok-str">&#x27;Tight clamping force&#x27;</span>,  <span class="tok-str">&#x27;Uncomfortable after 45 minutes.&#x27;</span>,           <span class="tok-str">&#x27;2025-12-15&#x27;</span>, <span class="tok-num">1</span>),
+(<span class="tok-num">11</span>, <span class="tok-num">8</span>,  <span class="tok-num">3</span>, <span class="tok-num">4</span>, <span class="tok-str">&#x27;Warm and soft&#x27;</span>,         <span class="tok-str">&#x27;Good fit for winter travel.&#x27;</span>,               <span class="tok-str">&#x27;2026-02-10&#x27;</span>, <span class="tok-num">1</span>);
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> <span class="tok-kw">RETURNS</span> (return_id, order_id, product_id, quantity, return_reason, return_date, return_status) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-num">9</span>,  <span class="tok-num">2</span>,  <span class="tok-num">1</span>, <span class="tok-str">&#x27;Comfort issue / too tight&#x27;</span>,     <span class="tok-str">&#x27;2025-12-18&#x27;</span>, <span class="tok-str">&#x27;Received&#x27;</span>),
+(<span class="tok-num">2</span>, <span class="tok-num">13</span>, <span class="tok-num">4</span>,  <span class="tok-num">1</span>, <span class="tok-str">&#x27;Defective autofocus lens&#x27;</span>,      <span class="tok-str">&#x27;2026-02-22&#x27;</span>, <span class="tok-str">&#x27;Approved&#x27;</span>),
+(<span class="tok-num">3</span>, <span class="tok-num">15</span>, <span class="tok-num">2</span>,  <span class="tok-num">1</span>, <span class="tok-str">&#x27;Left earcup static noise&#x27;</span>,      <span class="tok-str">&#x27;2026-03-30&#x27;</span>, <span class="tok-str">&#x27;Received&#x27;</span>),
+(<span class="tok-num">4</span>, <span class="tok-num">16</span>, <span class="tok-num">15</span>, <span class="tok-num">1</span>, <span class="tok-str">&#x27;Received wrong color&#x27;</span>,          <span class="tok-str">&#x27;2026-04-14&#x27;</span>, <span class="tok-str">&#x27;Requested&#x27;</span>);
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> REFUNDS (refund_id, return_id, payment_id, refund_amount, refund_date, refund_method, refund_status) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">9</span>,  <span class="tok-num">4500.00</span>, <span class="tok-str">&#x27;2025-12-20&#x27;</span>, <span class="tok-str">&#x27;Original&#x27;</span>,     <span class="tok-str">&#x27;Processed&#x27;</span>),
+(<span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">13</span>, <span class="tok-num">5000.00</span>, <span class="tok-str">&#x27;2026-02-25&#x27;</span>, <span class="tok-str">&#x27;Original&#x27;</span>,     <span class="tok-str">&#x27;Processed&#x27;</span>),
+(<span class="tok-num">3</span>, <span class="tok-num">3</span>, <span class="tok-num">15</span>, <span class="tok-num">4500.00</span>, <span class="tok-str">&#x27;2026-04-02&#x27;</span>, <span class="tok-str">&#x27;StoreCredit&#x27;</span>,  <span class="tok-str">&#x27;Processed&#x27;</span>),
+(<span class="tok-num">4</span>, <span class="tok-num">4</span>, <span class="tok-num">16</span>, <span class="tok-num">1200.00</span>, <span class="tok-str">&#x27;2026-04-16&#x27;</span>, <span class="tok-str">&#x27;Original&#x27;</span>,     <span class="tok-str">&#x27;Pending&#x27;</span>);
+
+<span class="tok-kw">INSERT</span> <span class="tok-kw">INTO</span> AUDITLOGS (log_id, table_name, record_id, action_type, changed_by, old_value, new_value, changed_at) <span class="tok-kw">VALUES</span>
+(<span class="tok-num">1</span>, <span class="tok-str">&#x27;EMPLOYEES&#x27;</span>, <span class="tok-str">&#x27;3&#x27;</span>,  <span class="tok-str">&#x27;UPDATE&#x27;</span>, <span class="tok-str">&#x27;hr_admin&#x27;</span>,     <span class="tok-str">&#x27;{&quot;salary&quot;: 128000.00}&#x27;</span>,       <span class="tok-str">&#x27;{&quot;salary&quot;: 140000.00}&#x27;</span>,       <span class="tok-str">&#x27;2025-04-01 09:30:00&#x27;</span>),
+(<span class="tok-num">2</span>, <span class="tok-str">&#x27;ORDERS&#x27;</span>,    <span class="tok-str">&#x27;9&#x27;</span>,  <span class="tok-str">&#x27;UPDATE&#x27;</span>, <span class="tok-str">&#x27;returns_bot&#x27;</span>,  <span class="tok-str">&#x27;{&quot;order_status&quot;: &quot;Delivered&quot;}&#x27;</span>,<span class="tok-str">&#x27;{&quot;order_status&quot;: &quot;Returned&quot;}&#x27;</span>, <span class="tok-str">&#x27;2025-12-18 14:05:00&#x27;</span>),
+(<span class="tok-num">3</span>, <span class="tok-str">&#x27;PAYMENTS&#x27;</span>,  <span class="tok-str">&#x27;18&#x27;</span>, <span class="tok-str">&#x27;INSERT&#x27;</span>, <span class="tok-str">&#x27;billing_svc&#x27;</span>,  <span class="tok-kw">NULL</span>,                           <span class="tok-str">&#x27;{&quot;order_id&quot;: 18, &quot;amount&quot;: 4000.00, &quot;status&quot;: &quot;Completed&quot;}&#x27;</span>, <span class="tok-str">&#x27;2026-05-10 14:26:00&#x27;</span>),
+(<span class="tok-num">4</span>, <span class="tok-str">&#x27;PRODUCTS&#x27;</span>,  <span class="tok-str">&#x27;1&#x27;</span>,  <span class="tok-str">&#x27;UPDATE&#x27;</span>, <span class="tok-str">&#x27;pricing_mgr&#x27;</span>,  <span class="tok-str">&#x27;{&quot;unit_price&quot;: 44000.00}&#x27;</span>,     <span class="tok-str">&#x27;{&quot;unit_price&quot;: 42000.00}&#x27;</span>,     <span class="tok-str">&#x27;2025-07-01 11:00:00&#x27;</span>),
+(<span class="tok-num">5</span>, <span class="tok-str">&#x27;INVENTORY&#x27;</span>, <span class="tok-str">&#x27;5&#x27;</span>,  <span class="tok-str">&#x27;UPDATE&#x27;</span>, <span class="tok-str">&#x27;wms_sync&#x27;</span>,     <span class="tok-str">&#x27;{&quot;quantity_on_hand&quot;: 2}&#x27;</span>,      <span class="tok-str">&#x27;{&quot;quantity_on_hand&quot;: 0}&#x27;</span>,      <span class="tok-str">&#x27;2026-03-15 17:45:00&#x27;</span>);
+</code></pre></div>
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-card prev" href="./START_HERE_TODAY.html"><span class="pager-label">&#8592; Previous in Day 1</span><span class="pager-title">START_HERE_TODAY.md</span></a><a class="pager-card next" href="./02_schema_map_and_er.html"><span class="pager-label">Next in Day 1 &#8594;</span><span class="pager-title">02_schema_map_and_er.md</span></a></nav>
+  </main>
+  
+</div>
+<script>
+(() => {
+  const TRACKER_KEY = "mysql_python_sprint_tracker_v1";
+  const DOC_CHECK_KEY = "mysql_python_doc_checks_v1";
+
+  function readTheme() {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.theme === "light" || parsed.theme === "dark")) return parsed.theme;
+      }
+    } catch (_) {}
+    return "dark";
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    const sun = document.getElementById("themeIconSun");
+    const moon = document.getElementById("themeIconMoon");
+    if (sun && moon) {
+      sun.style.display = t === "dark" ? "none" : "block";
+      moon.style.display = t === "dark" ? "block" : "none";
+    }
+  }
+
+  function saveTheme(t) {
+    try {
+      const raw = localStorage.getItem(TRACKER_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.theme = t;
+      localStorage.setItem(TRACKER_KEY, JSON.stringify(parsed));
+    } catch (_) {}
+  }
+
+  applyTheme(readTheme());
+
+  const toggleBtn = document.getElementById("themeToggle");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      saveTheme(next);
+    });
+  }
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".code-card");
+      const codeEl = card ? card.querySelector("pre code") : null;
+      if (!codeEl) return;
+      const text = codeEl.textContent || "";
+      const done = () => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove("copied");
+        }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  // Interactive doc checklist persistence
+  let checks = {};
+  try {
+    const raw = localStorage.getItem(DOC_CHECK_KEY);
+    checks = raw ? JSON.parse(raw) : {};
+  } catch (_) {}
+
+  document.querySelectorAll(".doc-check").forEach((inp) => {
+    const id = inp.getAttribute("data-check-id");
+    if (id && Object.prototype.hasOwnProperty.call(checks, id)) {
+      inp.checked = !!checks[id];
+    }
+    inp.addEventListener("change", () => {
+      if (!id) return;
+      checks[id] = inp.checked;
+      try { localStorage.setItem(DOC_CHECK_KEY, JSON.stringify(checks)); } catch (_) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>
