@@ -1,0 +1,2929 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MySQL &amp; Python Interview Prep Tracker — 40h Sprint</title>
+<style>
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --transition: 0.18s ease;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #000000;
+    --bg-elev: #252019;
+    --bg-card: #15120E;
+    --bg-card-hover: #252019;
+    --bg-subtle: #100E0B;
+    --bg-input: #100E0B;
+    --border: #3A3024;
+    --border-strong: #59452B;
+    --text: #E8DDC8;
+    --text-muted: #A69B89;
+    --text-faint: #82796B;
+    --selection-bg: #59452B;
+    --selection-text: #E8DDC8;
+    --on-accent: #100E0B;
+    --on-python: #100E0B;
+    --on-danger: #100E0B;
+    --header-bg: rgba(0, 0, 0, 0.90);
+
+    --mysql: #C9A66B;
+    --mysql-hover: #DEC18D;
+    --mysql-soft: rgba(201, 166, 107, 0.14);
+    --mysql-border: rgba(201, 166, 107, 0.36);
+
+    --python: #9CA986;
+    --python-soft: rgba(156, 169, 134, 0.14);
+    --python-border: rgba(156, 169, 134, 0.36);
+
+    --accent: #C9A66B;
+    --accent-hover: #DEC18D;
+    --accent-soft: rgba(201, 166, 107, 0.15);
+    --accent-border: rgba(201, 166, 107, 0.40);
+
+    --amber: #D1A054;
+    --amber-soft: rgba(209, 160, 84, 0.14);
+    --amber-border: rgba(209, 160, 84, 0.38);
+
+    --rose: #B86B5E;
+    --rose-soft: rgba(184, 107, 94, 0.15);
+    --rose-border: rgba(184, 107, 94, 0.42);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.55);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.68);
+    --grid-line: rgba(201, 166, 107, 0.14);
+    --scroll-track: #0A0806;
+    --scroll-thumb: #3A3024;
+    --scroll-thumb-hover: #59452B;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg: #F6F1E7;
+    --bg-elev: #EFE8D9;
+    --bg-card: #FCF9F2;
+    --bg-card-hover: #EFE8D9;
+    --bg-subtle: #EAE2D2;
+    --bg-input: #FCF9F2;
+    --border: #D2C5AE;
+    --border-strong: #B8A586;
+    --text: #1B1611;
+    --text-muted: #5C5244;
+    --text-faint: #756A5A;
+    --selection-bg: #DEC18D;
+    --selection-text: #1B1611;
+    --on-accent: #FCF9F2;
+    --on-python: #FCF9F2;
+    --on-danger: #FCF9F2;
+    --header-bg: rgba(246, 241, 231, 0.92);
+
+    --mysql: #8E6A30;
+    --mysql-hover: #735423;
+    --mysql-soft: rgba(142, 106, 48, 0.11);
+    --mysql-border: rgba(142, 106, 48, 0.32);
+
+    --python: #536243;
+    --python-soft: rgba(83, 98, 67, 0.11);
+    --python-border: rgba(83, 98, 67, 0.32);
+
+    --accent: #8E6A30;
+    --accent-hover: #735423;
+    --accent-soft: rgba(142, 106, 48, 0.11);
+    --accent-border: rgba(142, 106, 48, 0.34);
+
+    --amber: #996520;
+    --amber-soft: rgba(153, 101, 32, 0.11);
+    --amber-border: rgba(153, 101, 32, 0.32);
+
+    --rose: #8F4236;
+    --rose-soft: rgba(143, 66, 54, 0.11);
+    --rose-border: rgba(143, 66, 54, 0.32);
+
+    --shadow-sm: 0 1px 3px rgba(27, 22, 17, 0.08);
+    --shadow-md: 0 8px 24px rgba(27, 22, 17, 0.10);
+    --grid-line: rgba(92, 82, 68, 0.14);
+    --scroll-track: #EAE2D2;
+    --scroll-thumb: #C2B298;
+    --scroll-thumb-hover: #8E6A30;
+  }
+
+  * {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  }
+
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-track { background: var(--scroll-track); }
+  *::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 999px;
+    border: 2px solid var(--scroll-track);
+  }
+  *::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+  ::selection {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    padding-bottom: 56px;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color var(--transition);
+  }
+  a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--text-faint);
+    opacity: 1;
+  }
+
+  select option {
+    background: var(--bg-card);
+    color: var(--text);
+  }
+
+  button:disabled, input:disabled, select:disabled, textarea:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ── Top Header ── */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+    display: grid;
+    place-items: center;
+    color: var(--on-accent);
+    font-weight: 800;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 2px 0 0;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Focus Timer Widget ── */
+  .timer-widget {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px 4px 6px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .timer-widget.running {
+    border-color: var(--mysql-border);
+  }
+
+  .timer-widget.done {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px var(--amber-soft);
+    animation: pulseDone 1.2s ease-in-out infinite;
+  }
+
+  @keyframes pulseDone {
+    0%, 100% { box-shadow: 0 0 0 0 var(--amber-soft); }
+    50% { box-shadow: 0 0 0 5px var(--amber-soft); }
+  }
+
+  .timer-presets {
+    display: flex;
+    gap: 2px;
+    background: var(--bg-subtle);
+    padding: 2px;
+    border-radius: 999px;
+  }
+
+  .preset-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition);
+    white-space: nowrap;
+  }
+
+  .preset-btn:hover { color: var(--text); }
+  .preset-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .timer-display {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13.5px;
+    font-weight: 700;
+    min-width: 50px;
+    text-align: center;
+    padding: 0 4px;
+  }
+
+  .timer-action {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .timer-action:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+  .timer-action.primary {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+  .timer-action.primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .icon-btn:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+
+  .reset-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+
+  .btn-danger-ghost {
+    color: var(--rose);
+    border-color: var(--border);
+    background: var(--bg-card);
+  }
+  .btn-danger-ghost:hover {
+    border-color: var(--rose-border);
+    background: var(--rose-soft);
+  }
+
+  .btn-danger-confirm {
+    color: var(--on-danger);
+    background: var(--rose);
+    border-color: var(--rose);
+  }
+  .btn-danger-confirm:hover { filter: brightness(1.08); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+  /* ── Timer Toast ── */
+  .timer-banner {
+    display: none;
+    max-width: 1280px;
+    margin: 12px auto 0;
+    padding: 0 20px;
+  }
+  .timer-banner.show { display: block; }
+  .timer-banner-inner {
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+    color: var(--amber);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ── Main Container ── */
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 20px 0;
+  }
+
+  /* ── KPI Strip ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .kpi-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .kpi-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .kpi-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .kpi-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .fill-overall { background: linear-gradient(90deg, var(--mysql), var(--python)); }
+  .fill-mysql { background: var(--mysql); }
+  .fill-python { background: var(--python); }
+  .fill-accent { background: var(--accent); }
+  .fill-amber { background: var(--amber); }
+
+  /* ── Navigation Tabs ── */
+  .tabs-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 4px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 18px;
+    scrollbar-width: thin;
+  }
+
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab-btn:hover { color: var(--text); background: var(--bg-subtle); }
+  .tab-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent-border);
+  }
+
+  .tab-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-faint);
+    opacity: 0.45;
+  }
+  .tab-dot.mysql { background: var(--mysql); opacity: 0.85; }
+  .tab-dot.python { background: var(--python); opacity: 0.85; }
+  .tab-dot.done { background: var(--python); opacity: 1; box-shadow: 0 0 0 2px var(--python-soft); }
+
+  .tab-panel { display: none; animation: fadeIn 0.16s ease; }
+  .tab-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Cards & Layout Helpers ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: 0 0 14px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .overview-top {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  /* ── Badges / Pills ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .badge-mysql { background: var(--mysql-soft); border-color: var(--mysql-border); color: var(--mysql); }
+  .badge-python { background: var(--python-soft); border-color: var(--python-border); color: var(--python); }
+  .badge-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+  .badge-accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .badge-rose { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose); }
+
+  /* ── Loop Cards ── */
+  .loop-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .loop-step {
+    display: flex;
+    gap: 12px;
+    padding: 12px 13px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .loop-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .loop-num.s1 { background: var(--mysql-soft); color: var(--mysql); border: 1px solid var(--mysql-border); }
+  .loop-num.s2 { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .loop-num.s3 { background: var(--python-soft); color: var(--python); border: 1px solid var(--python-border); }
+
+  .loop-step h4 { margin: 0 0 2px; font-size: 13.5px; font-weight: 700; }
+  .loop-step p { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+
+  /* ── Sprint SVG Chart ── */
+  .chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  /* ── Checklists ── */
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all var(--transition);
+    font-size: 13px;
+  }
+  .check-item:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+  .check-item.checked { opacity: 0.72; }
+  .check-item.checked .check-text { text-decoration: line-through; color: var(--text-muted); }
+
+  .check-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    accent-color: var(--python);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* ── Companion Files ── */
+  .file-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .file-link {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text);
+    text-decoration: none;
+    transition: all var(--transition);
+  }
+  .file-link:hover {
+    text-decoration: none;
+    border-color: var(--mysql-border);
+    background: var(--bg-card-hover);
+    transform: translateY(-1px);
+  }
+
+  .file-name {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mysql);
+    word-break: break-word;
+  }
+  .file-link.py .file-name { color: var(--python); }
+  .file-desc { font-size: 12px; color: var(--text-muted); }
+
+  /* ── Daily Study Folders (Overview & Day Tabs) ── */
+  .folder-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .folder-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text);
+    text-decoration: none;
+    transition: all var(--transition);
+  }
+  .folder-card:hover {
+    text-decoration: none;
+    border-color: var(--accent-border);
+    background: var(--bg-card-hover);
+    transform: translateY(-1px);
+  }
+  .folder-card.guide {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+  }
+  .folder-card.guide:hover {
+    border-color: var(--accent);
+    background: var(--bg-card-hover);
+  }
+  .folder-card.py:hover { border-color: var(--python-border); }
+
+  .folder-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .folder-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .folder-path {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    word-break: break-word;
+  }
+  .folder-card.py .folder-path { color: var(--python); }
+  .folder-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+  .folder-meta {
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .day-files-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 13px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .day-files-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .day-files-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .run-hint {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--python);
+    background: var(--bg-input);
+    border: 1px solid var(--python-border);
+    padding: 3px 9px;
+    border-radius: 7px;
+  }
+  .day-files-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .day-file-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    text-decoration: none;
+    transition: all var(--transition);
+    min-width: 0;
+  }
+  .day-file-pill:hover {
+    text-decoration: none;
+    border-color: var(--accent-border);
+    background: var(--bg-card-hover);
+  }
+  .day-file-pill.start {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+  }
+  .day-file-pill.py:hover { border-color: var(--python-border); }
+  .day-file-name {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .day-file-pill.py .day-file-name { color: var(--python); }
+  .day-file-tag {
+    font-size: 10.5px;
+    color: var(--text-faint);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .folder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .folder-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── Day View ── */
+  .day-header {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .day-header-left { max-width: 720px; }
+  .day-title { font-size: 19px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
+  .day-goal { font-size: 13px; color: var(--text-muted); margin: 0; }
+
+  .day-stats {
+    min-width: 230px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .day-stats-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .day-stats-row strong {
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+
+  .day-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .blocks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .block-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 22px 118px 1fr;
+    gap: 14px;
+    align-items: start;
+    transition: all var(--transition);
+  }
+  .block-card:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+  .block-card.checked {
+    border-color: var(--python-border);
+    background: var(--bg-subtle);
+  }
+  .block-card.checked .block-title { text-decoration: line-through; color: var(--text-muted); }
+
+  .block-check {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: var(--python);
+    cursor: pointer;
+  }
+
+  .block-time {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .time-range {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .time-dur {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .block-body { min-width: 0; }
+  .block-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .block-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .block-detail {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0 0 8px;
+  }
+
+  .topic-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .topic-chip {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .topic-chip:hover { border-color: var(--mysql-border); color: var(--text); }
+  .topic-chip.q { border-color: var(--mysql-border); color: var(--mysql); background: var(--mysql-soft); }
+  .topic-chip.p { border-color: var(--python-border); color: var(--python); background: var(--python-soft); }
+  .topic-chip.is-done {
+    background: var(--python);
+    border-color: var(--python);
+    color: var(--on-python);
+  }
+  .topic-chip.is-done.q {
+    background: var(--mysql);
+    border-color: var(--mysql);
+    color: var(--on-accent);
+  }
+
+  /* ── Maintenance Days 8-10 ── */
+  .maint-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .maint-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ── All Topics Toolbar & Rows ── */
+  .toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+  }
+
+  .toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .seg-btn.active { background: var(--bg-card); color: var(--text); box-shadow: var(--shadow-sm); }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pill-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .pill-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+  .pill-count {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    opacity: 0.8;
+  }
+
+  .topics-meta {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 0 2px;
+  }
+
+  .topics-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .topic-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 11px 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: all var(--transition);
+    cursor: pointer;
+  }
+  .topic-row:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+  .topic-row.checked { background: var(--bg-subtle); border-color: var(--python-border); }
+  .topic-row.checked.is-mysql { border-color: var(--mysql-border); }
+  .topic-row.checked .topic-title { text-decoration: line-through; color: var(--text-muted); }
+
+  .topic-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+    accent-color: var(--python);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .topic-row.is-mysql input[type="checkbox"] { accent-color: var(--mysql); }
+
+  .topic-id {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .topic-id.q { background: var(--mysql-soft); color: var(--mysql); border: 1px solid var(--mysql-border); }
+  .topic-id.p { background: var(--python-soft); color: var(--python); border: 1px solid var(--python-border); }
+
+  .topic-info { min-width: 0; flex: 1; }
+  .topic-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 2px;
+    line-height: 1.35;
+  }
+  .topic-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin: 0 0 6px;
+  }
+  .topic-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .tag-mini {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .tag-mini.priority { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+  .tag-mini.source { font-family: var(--font-mono); font-size: 10px; }
+
+  /* ── Error Notebook ── */
+  .notebook-form {
+    display: grid;
+    grid-template-columns: 115px 90px 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .form-control {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 13px;
+    outline: none;
+    width: 100%;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .form-control:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+
+  .error-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .error-row {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 11px 13px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .error-tags {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 72px;
+  }
+
+  .error-body { min-width: 0; }
+  .error-mistake { font-size: 13.5px; font-weight: 600; margin: 0 0 2px; }
+  .error-fix { font-size: 12.5px; color: var(--python); margin: 0; }
+  .error-date { font-size: 11px; color: var(--text-faint); margin-top: 3px; font-family: var(--font-mono); }
+
+  .error-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .review-btn {
+    border: 1px solid var(--amber-border);
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  .review-btn:hover { filter: brightness(1.08); }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+  }
+  .empty-state p { margin: 6px 0 12px; font-size: 13px; }
+
+  /* ── Footer ── */
+  .site-footer {
+    max-width: 1280px;
+    margin: 26px auto 0;
+    padding: 14px 20px 0;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 1024px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .overview-top { grid-template-columns: 1fr; }
+    .maint-grid { grid-template-columns: 1fr; }
+    .topics-list { grid-template-columns: 1fr; }
+    .notebook-form { grid-template-columns: 1fr 1fr; }
+    .notebook-form button { grid-column: span 2; justify-content: center; }
+  }
+
+  @media (max-width: 680px) {
+    .header-inner { padding: 10px 14px; }
+    .container { padding: 14px 14px 0; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .block-card { grid-template-columns: 20px 1fr; gap: 10px; }
+    .block-time { grid-column: 2; flex-direction: row; align-items: center; gap: 8px; }
+    .block-body { grid-column: 2; }
+    .timer-widget { width: 100%; justify-content: space-between; flex-wrap: wrap; border-radius: 12px; padding: 6px 8px; }
+    .notebook-form { grid-template-columns: 1fr; }
+    .notebook-form button { grid-column: auto; }
+    .error-row { grid-template-columns: 1fr; }
+    .error-actions { justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">SQL+</div>
+      <div>
+        <h1 class="brand-title">MySQL &amp; Python Interview Prep Tracker</h1>
+        <p class="brand-sub">75% MySQL (29.5h) &middot; 25% Python (10.5h) &middot; 40.0h 7-Day Sprint &middot; Offline Ready</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- Persistent Focus Timer -->
+      <div class="timer-widget" id="timerWidget" aria-label="Focus Timer">
+        <div class="timer-presets" role="group" aria-label="Timer presets">
+          <button type="button" class="preset-btn active" data-minutes="50" title="50m Study">50m Study</button>
+          <button type="button" class="preset-btn" data-minutes="25" title="25m Pomodoro">25m Pomodoro</button>
+          <button type="button" class="preset-btn" data-minutes="10" title="10m Break">10m Break</button>
+        </div>
+        <span class="timer-display" id="timerDisplay">50:00</span>
+        <button type="button" class="timer-action primary" id="timerToggleBtn">Start</button>
+        <button type="button" class="timer-action" id="timerResetBtn" title="Reset timer">Reset</button>
+      </div>
+
+      <!-- Theme Toggle -->
+      <button type="button" class="icon-btn" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle dark/light theme">
+        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <!-- Inline 2-click Reset Confirmation -->
+      <div class="reset-group">
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="resetBtn">Reset Progress</button>
+        <button type="button" class="btn btn-sm" id="resetCancelBtn" style="display:none;">Cancel</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="timer-banner" id="timerBanner" role="status" aria-live="polite">
+  <div class="timer-banner-inner">
+    <span id="timerBannerText">Focus session complete! Log your progress or take a short break.</span>
+    <button type="button" class="btn btn-sm" id="timerBannerDismiss">Dismiss</button>
+  </div>
+</div>
+
+<main class="container">
+  <!-- Live KPI Readiness Bars -->
+  <section class="kpi-grid" aria-label="Readiness metrics">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Overall Readiness</span>
+        <span class="badge badge-accent" id="kpiOverallBadge">40.0h Sprint</span>
+      </div>
+      <div class="kpi-value" id="kpiOverallPct">0%</div>
+      <div class="progress-track">
+        <div class="progress-fill fill-overall" id="kpiOverallBar" style="width:0%"></div>
+      </div>
+      <div class="kpi-meta">
+        <span id="kpiOverallHours">0.0 / 40.0h done</span>
+        <span id="kpiOverallBlocks">0 / 39 blocks</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">MySQL 75% Readiness</span>
+        <span class="badge badge-mysql">73.75% hrs</span>
+      </div>
+      <div class="kpi-value" id="kpiMysqlPct" style="color:var(--mysql)">0%</div>
+      <div class="progress-track">
+        <div class="progress-fill fill-mysql" id="kpiMysqlBar" style="width:0%"></div>
+      </div>
+      <div class="kpi-meta">
+        <span id="kpiMysqlHours">0.0 / 29.5h done</span>
+        <span id="kpiMysqlTopics">0 / 32 queries</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Python 25% Readiness</span>
+        <span class="badge badge-python">26.25% hrs</span>
+      </div>
+      <div class="kpi-value" id="kpiPythonPct" style="color:var(--python)">0%</div>
+      <div class="progress-track">
+        <div class="progress-fill fill-python" id="kpiPythonBar" style="width:0%"></div>
+      </div>
+      <div class="kpi-meta">
+        <span id="kpiPythonHours">0.0 / 10.5h done</span>
+        <span id="kpiPythonTopics">0 / 44 programs</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Master Topics Count</span>
+        <span class="badge badge-amber" id="kpiPriorityCount">0 / 9 Priority</span>
+      </div>
+      <div class="kpi-value" id="kpiMasterCount">0 / 76</div>
+      <div class="progress-track">
+        <div class="progress-fill fill-mysql" id="kpiMasterSqlBar" style="width:0%;border-radius:999px 0 0 999px;"></div>
+        <div class="progress-fill fill-python" id="kpiMasterPyBar" style="width:0%;border-radius:0 999px 999px 0;"></div>
+      </div>
+      <div class="kpi-meta">
+        <span id="kpiMasterPct">0% mastered</span>
+        <span id="kpiErrorCount">0 errors logged</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs-bar" id="tabsBar" role="tablist" aria-label="Study tracker views"></nav>
+
+  <!-- Overview Tab -->
+  <section class="tab-panel active" id="panel-overview" role="tabpanel">
+    <div class="overview-top">
+      <div class="card">
+        <h2 class="card-title">7-Day Sprint Allocation (40.0 hrs)</h2>
+        <p class="card-sub">Finish all MySQL first (Days 1&ndash;5: 29.5h = 73.75%), then Python + Mock (Days 6&ndash;7: 10.5h = 26.25%). Solid inner bars fill live as you check off time blocks.</p>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--mysql);opacity:.32;"></span>MySQL Planned (29.5h &middot; 73.75%)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--mysql);"></span>MySQL Completed</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--python);opacity:.32;"></span>Python Planned (10.5h &middot; 26.25%)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--python);"></span>Python Completed</span>
+        </div>
+        <div class="chart-wrap" id="sprintChartWrap"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">The &ldquo;Read &rarr; Hide &rarr; Write&rdquo; Loop</h2>
+        <p class="card-sub">Run this 3-step cycle inside every 50-minute study block to turn passive reading into interview recall.</p>
+        <div class="loop-steps">
+          <div class="loop-step">
+            <div class="loop-num s1">1</div>
+            <div>
+              <h4>Read (10 min)</h4>
+              <p>Inspect the schema/problem, trace the edge cases (NULLs, ties, empty inputs), and understand <em>why</em> the optimal approach works.</p>
+            </div>
+          </div>
+          <div class="loop-step">
+            <div class="loop-num s2">2</div>
+            <div>
+              <h4>Hide (2 min)</h4>
+              <p>Close the solution file or scroll away completely. State the approach out loud in 2 sentences (like talking to an interviewer).</p>
+            </div>
+          </div>
+          <div class="loop-step">
+            <div class="loop-num s3">3</div>
+            <div>
+              <h4>Write (15&ndash;20 min)</h4>
+              <p>Code from a blank editor or paper, test edge cases manually, and log any syntax slip or logic trap as 1 line in the Error Notebook.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px;">
+        <h2 class="card-title" style="margin:0;">Daily Study Folders (Open One Folder a Day)</h2>
+        <span class="badge badge-accent">Recommended Workflow</span>
+      </div>
+      <p class="card-sub">Open today&rsquo;s <code>START_HERE_TODAY.md</code>, work through files <code>01</code>&ndash;<code>03</code> in order using collapsible <em>Show Answer</em> blocks, and tick progress right here.</p>
+      <div class="folder-grid">
+        <a class="folder-card guide" href="./README_START_HERE.md" target="_blank" rel="noopener">
+          <div class="folder-card-top">
+            <span class="folder-name">Start Guide</span>
+            <span class="badge badge-accent">Overview</span>
+          </div>
+          <span class="folder-path">README_START_HERE.md</span>
+          <span class="folder-desc">1-screen folder map, 3-line daily rule &amp; backup notes</span>
+          <span class="folder-meta"><span>Root</span><span>Read first</span></span>
+        </a>
+        <a class="folder-card" href="./Day%201/START_HERE_TODAY.md" target="_blank" rel="noopener">
+          <div class="folder-card-top">
+            <span class="folder-name">Day 1</span>
+            <span class="badge badge-mysql">MySQL</span>
+          </div>
+          <span class="folder-path">Day 1/START_HERE_TODAY.md</span>
+          <span class="folder-desc">Basics, 25-table schema, ER map &amp; joins</span>
+          <span class="folder-meta"><span>6.0h</span><span>4 files</span></span>
+        </a>
+        <a class="folder-card" href="./Day%202/START_HERE_TODAY.md" target="_blank" rel="noopener">
+          <div class="folder-card-top">
+            <span class="folder-name">Day 2</span>
+            <span class="badge badge-mysql">MySQL</span>
+          </div>
+          <span class="folder-path">Day 2/START_HERE_TODAY.md</span>
+          <span class="folder-desc">GROUP BY, HAVING, Q06 nuance &amp; paper drill</span>
+          <span class="folder-meta"><span>6.0h</span><span>4 files</span></span>
+        </a>
+        <a class="folder-card" href="./Day%203/START_HERE_TODAY.md" target="_blank" rel="noopener">
+          <div class="folder-card-top">
+            <span class="folder-name">Day 3</span>
+            <span class="badge badge-mysql">MySQL</span>
+          </div>
+          <span class="folder-path">Day 3/START_HERE_TODAY.md</span>
+          <span class="folder-desc">Subqueries, CTEs, UNION &amp; Core 6 speed test</span>
+          <span class="folder-meta"><span>6.0h</span><span>4 files</span></span>
+        </a>
+        <a class="folder-card" href="./Day%204/START_HERE_TODAY.md" target="_blank" rel="noopener">
+          <div class="folder-card-top">
+            <span class="folder-name">Day 4</span>
+            <span class="badge badge-mysql">MySQL</span>
+          </div>
+          <span class="folder-path">Day 4/START_HERE_TODAY.md</span>
+          <span class="folder-desc">Window functions, dates, strings &amp; Q21&ndash;Q30</span>
+          <span class="folder-meta"><span>6.0h</span><span>3 files</span></span>
+        </a>
+        <a class="folder-card" href="./Day%205/START_HERE_TODAY.md" target="_blank" rel="noopener">
+          <div class="folder-card-top">
+            <span class="folder-name">Day 5</span>
+            <span class="badge badge-mysql">MySQL</span>
+          </div>
+          <span class="folder-path">Day 5/START_HERE_TODAY.md</span>
+          <span class="folder-desc">Remaining tables, theory &amp; 75-min SQL mock</span>
+          <span class="folder-meta"><span>5.5h</span><span>4 files</span></span>
+        </a>
+        <a class="folder-card py" href="./Day%206/START_HERE_TODAY.md" target="_blank" rel="noopener">
+          <div class="folder-card-top">
+            <span class="folder-name">Day 6</span>
+            <span class="badge badge-python">Python</span>
+          </div>
+          <span class="folder-path">Day 6/START_HERE_TODAY.md</span>
+          <span class="folder-desc">Quick refresher, basics, loops &amp; P01&ndash;P23</span>
+          <span class="folder-meta"><span>5.5h</span><span>4 files</span></span>
+        </a>
+        <a class="folder-card py" href="./Day%207/START_HERE_TODAY.md" target="_blank" rel="noopener">
+          <div class="folder-card-top">
+            <span class="folder-name">Day 7</span>
+            <span class="badge badge-python">Py + Mock</span>
+          </div>
+          <span class="folder-path">Day 7/START_HERE_TODAY.md</span>
+          <span class="folder-desc">Lists/dicts/recursion P24&ndash;P44 &amp; 90-min mock</span>
+          <span class="folder-meta"><span>5.0h</span><span>4 files</span></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="card-title">Quick-Start Checklist</h2>
+        <p class="card-sub">Lock in your setup before Day 1 begins so every sprint hour goes to real practice.</p>
+        <div class="checklist" id="quickStartList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Root Master Backups &amp; Full Guides</h2>
+        <p class="card-sub">Complete reference backups at the root &mdash; no need to open daily unless searching across everything.</p>
+        <div class="file-grid">
+          <a class="file-link" href="./README_START_HERE.md" target="_blank" rel="noopener">
+            <span class="file-name">README_START_HERE.md</span>
+            <span class="file-desc">Quick daily folder guide &amp; navigation map</span>
+          </a>
+          <a class="file-link" href="./mysql_python_timetable.md" target="_blank" rel="noopener">
+            <span class="file-name">mysql_python_timetable.md</span>
+            <span class="file-desc">Full backup: 7-day 40.0h sprint &amp; Days 8&ndash;10+ plan</span>
+          </a>
+          <a class="file-link" href="./mysql_25table_schema_and_qa.md" target="_blank" rel="noopener">
+            <span class="file-name">mysql_25table_schema_and_qa.md</span>
+            <span class="file-desc">Full backup: ER diagram, Q01&ndash;Q32 &amp; theory</span>
+          </a>
+          <a class="file-link" href="./schema_25tables.sql" target="_blank" rel="noopener">
+            <span class="file-name">schema_25tables.sql</span>
+            <span class="file-desc">Full backup: MySQL 8.0 DDL + seed data</span>
+          </a>
+          <a class="file-link py" href="./python_solved_official_order.md" target="_blank" rel="noopener">
+            <span class="file-name">python_solved_official_order.md</span>
+            <span class="file-desc">Full backup: Module 0, matrix &amp; P01&ndash;P44</span>
+          </a>
+          <a class="file-link py" href="./python_44_programs.py" target="_blank" rel="noopener">
+            <span class="file-name">python_44_programs.py</span>
+            <span class="file-desc">Full backup: runnable Python 3 suite &amp; asserts</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dynamic Day 1..7 Panels rendered here -->
+  <div id="dayPanelsHost"></div>
+
+  <!-- Days 8-10 Maintenance Panel -->
+  <section class="tab-panel" id="panel-maint" role="tabpanel">
+    <div class="day-header">
+      <div class="day-header-left">
+        <span class="badge badge-accent">Post-Application Maintenance</span>
+        <h2 class="day-title">Days 8&ndash;10 Retention Cycle (5.0 hrs)</h2>
+        <p class="day-goal">Keep your MySQL and Python recall razor-sharp while waiting for your interview call. Maintenance hours are tracked separately from the 40.0h sprint KPI totals.</p>
+      </div>
+      <div class="day-stats">
+        <div class="day-stats-row">
+          <span>Maintenance Done</span>
+          <strong id="maintHoursText">0.00 / 5.00h</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill fill-accent" id="maintBar" style="width:0%"></div>
+        </div>
+        <div class="day-stats-row">
+          <span id="maintTasksText">0 / 9 tasks complete</span>
+          <span id="maintPctText">0%</span>
+        </div>
+      </div>
+    </div>
+    <div class="maint-grid" id="maintGrid"></div>
+  </section>
+
+  <!-- All Topics Panel -->
+  <section class="tab-panel" id="panel-topics" role="tabpanel">
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <input type="search" id="topicSearch" class="search-input" placeholder="Search by ID (Q06, P11), title, module, or source (B2 Str #4)..." aria-label="Search topics" />
+        <div class="segmented" role="group" aria-label="Status filter">
+          <button type="button" class="seg-btn active" data-status="all">All</button>
+          <button type="button" class="seg-btn" data-status="done">Done</button>
+          <button type="button" class="seg-btn" data-status="todo">Todo</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="clearTopicFilters">Clear Filters</button>
+      </div>
+      <div class="filter-pills" id="topicTagPills" role="group" aria-label="Tag filter pills"></div>
+    </div>
+    <div class="topics-meta">
+      <span id="topicsShowingText">Showing 76 of 76 topics</span>
+      <span id="topicsDoneText">0 mastered</span>
+    </div>
+    <div class="topics-list" id="topicsList"></div>
+  </section>
+
+  <!-- Error Notebook Panel -->
+  <section class="tab-panel" id="panel-errors" role="tabpanel">
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <h2 class="card-title">1-Line Error Notebook</h2>
+          <p class="card-sub" style="margin-bottom:0;">Capture every syntax slip, NULL trap, off-by-one bug, or forgotten idiom in one punchy line so you never repeat it in the interview.</p>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <div class="segmented" id="errorFilterGroup" role="group" aria-label="Filter errors by topic">
+            <button type="button" class="seg-btn active" data-errfilter="all">All</button>
+            <button type="button" class="seg-btn" data-errfilter="MySQL">MySQL</button>
+            <button type="button" class="seg-btn" data-errfilter="Python">Python</button>
+          </div>
+          <button type="button" class="btn btn-sm" id="loadStarterErrorsBtn">Load 3 Common Traps</button>
+        </div>
+      </div>
+
+      <form class="notebook-form" id="errorForm" autocomplete="off">
+        <select class="form-control" id="errTrack" aria-label="Topic track">
+          <option value="MySQL">MySQL</option>
+          <option value="Python">Python</option>
+        </select>
+        <input type="text" class="form-control" id="errTopicId" placeholder="ID (Q05)" maxlength="12" aria-label="Topic ID" />
+        <input type="text" class="form-control" id="errMistake" placeholder="Mistake summary (1 line)..." required aria-label="Mistake summary" />
+        <input type="text" class="form-control" id="errFix" placeholder="Fix rule / takeaway..." required aria-label="Fix rule" />
+        <button type="submit" class="btn btn-primary">+ Log Error</button>
+      </form>
+
+      <div id="errorList" class="error-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>All progress, theme, and error logs save automatically in browser <code>localStorage</code>.</span>
+  <span>Zero external dependencies &middot; Works 100% offline.</span>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "mysql_python_sprint_tracker_v1";
+
+  /* ── Master Topics Data: Q01-Q32 (32) + P01-P44 (44) = 76 ── */
+  const TOPICS = [
+    // MySQL Core (Q01-Q06)
+    { id: "Q01", track: "mysql", title: "Second Highest Salary (3 methods: subquery, LIMIT/OFFSET + IFNULL, DENSE_RANK)", module: "Section A: Core 6", tags: ["MySQL Core"], source: "Core #1" },
+    { id: "Q02", track: "mysql", title: "Duplicate Emails (GROUP BY/HAVING, full rows join, safe DELETE)", module: "Section A: Core 6", tags: ["MySQL Core"], source: "Core #2" },
+    { id: "Q03", track: "mysql", title: "Customer with Largest # of Orders (LIMIT 1 & tie-safe DENSE_RANK)", module: "Section A: Core 6", tags: ["MySQL Core"], source: "Core #3" },
+    { id: "Q04", track: "mysql", title: "Department Highest Salary (multi-col IN & DENSE_RANK)", module: "Section A: Core 6", tags: ["MySQL Core"], source: "Core #4" },
+    { id: "Q05", track: "mysql", title: "Customers Who Never Ordered (LEFT JOIN IS NULL, NOT EXISTS, safe NOT IN)", module: "Section A: Core 6", tags: ["MySQL Core"], source: "Core #5" },
+    { id: "Q06", track: "mysql", title: "Customer Order > 5000 (HAVING sum, top spender > 5000, single order > 5000)", module: "Section A: Core 6", tags: ["MySQL Core"], source: "Core #6" },
+
+    // MySQL 25-Table Multi-Join (Q07-Q24)
+    { id: "Q07", track: "mysql", title: "Category Revenue (CATEGORIES → PRODUCTS → ORDERDETAILS → ORDERS)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #1" },
+    { id: "Q08", track: "mysql", title: "Unordered Products (LEFT JOIN / NOT EXISTS)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #2" },
+    { id: "Q09", track: "mysql", title: "Best-Selling Product (quantity & revenue)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #3" },
+    { id: "Q10", track: "mysql", title: "City Average Order Value (ADDRESSES)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #4" },
+    { id: "Q11", track: "mysql", title: "Employees Earning > Manager (EMPLOYEES self-join)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #5" },
+    { id: "Q12", track: "mysql", title: "Payment Status Summary (PAYMENTS)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #6" },
+    { id: "Q13", track: "mysql", title: "Underpaid Orders (ORDERDETAILS vs PAYMENTS)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #7" },
+    { id: "Q14", track: "mysql", title: "Promotion Discount & Revenue (PROMOTIONS, ORDERPROMOTION)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #8" },
+    { id: "Q15", track: "mysql", title: "Abandoned Cart Value (CART, CARTITEMS)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #9" },
+    { id: "Q16", track: "mysql", title: "Wishlisted Products Never Bought (WISHLIST)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #10" },
+    { id: "Q17", track: "mysql", title: "Top-Rated Products with >= 3 Reviews (REVIEW)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #11" },
+    { id: "Q18", track: "mysql", title: "Shipper Late Deliveries (SHIPPERS, SHIPMENTS)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #12" },
+    { id: "Q19", track: "mysql", title: "Low Stock Across Warehouses (INVENTORY, WAREHOUSES)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #13" },
+    { id: "Q20", track: "mysql", title: "5-Table Order Invoice", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #14" },
+    { id: "Q21", track: "mysql", title: "Most-Returned Products & Refunds (RETURNS, REFUNDS)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #15" },
+    { id: "Q22", track: "mysql", title: "Suppliers with Revenue > 50k (SUPPLIERS)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #16" },
+    { id: "Q23", track: "mysql", title: "Coupon + Above-AOV Customers (COUPONS, CUSTOMERCOUPONS)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #17" },
+    { id: "Q24", track: "mysql", title: "Customers Who Bought From Every Category (Relational Division)", module: "Section B: 25-Table Multi-Join", tags: ["MySQL 25-Table"], source: "25T #18" },
+
+    // MySQL Window Functions & Comparisons (Q25-Q32)
+    { id: "Q25", track: "mysql", title: "Top-3 Products per Category (DENSE_RANK)", module: "Section C: Window & Comparisons", tags: ["MySQL Window"], source: "Win #1" },
+    { id: "Q26", track: "mysql", title: "Customers Spending > Avg Customer Spend", module: "Section C: Window & Comparisons", tags: ["MySQL Window"], source: "Win #2" },
+    { id: "Q27", track: "mysql", title: "Running Cumulative Revenue (SUM OVER)", module: "Section C: Window & Comparisons", tags: ["MySQL Window"], source: "Win #3" },
+    { id: "Q28", track: "mysql", title: "Month-over-Month Growth (LAG)", module: "Section C: Window & Comparisons", tags: ["MySQL Window"], source: "Win #4" },
+    { id: "Q29", track: "mysql", title: "2nd Most Recent Order per Customer (ROW_NUMBER)", module: "Section C: Window & Comparisons", tags: ["MySQL Window"], source: "Win #5" },
+    { id: "Q30", track: "mysql", title: "Days Gap Between Consecutive Orders (LAG + DATEDIFF)", module: "Section C: Window & Comparisons", tags: ["MySQL Window"], source: "Win #6" },
+    { id: "Q31", track: "mysql", title: "Bought in 2025 but NOT 2026", module: "Section C: Window & Comparisons", tags: ["MySQL Window"], source: "Win #7" },
+    { id: "Q32", track: "mysql", title: "Employees Earning > Department Avg Salary (AVG OVER)", module: "Section C: Window & Comparisons", tags: ["MySQL Window"], source: "Win #8" },
+
+    // Python Official Curriculum Order (P01-P44)
+    { id: "P01", track: "python", title: "Swap 2 numbers", module: "Module 1: Variables & Swapping", tags: ["Batch 3"], source: "B3 #1" },
+    { id: "P02", track: "python", title: "Greatest of 3 numbers", module: "Module 2: Conditionals", tags: ["Python Priority", "Batch 1"], source: "Priority · B1 #16" },
+    { id: "P03", track: "python", title: "Prime number check", module: "Module 3: Loops & Math", tags: ["Batch 3"], source: "B3 #2" },
+    { id: "P04", track: "python", title: "Factorial using loop", module: "Module 3: Loops & Math", tags: ["Batch 3"], source: "B3 #3" },
+    { id: "P05", track: "python", title: "Fibonacci series using loop", module: "Module 3: Loops & Math", tags: ["Batch 3"], source: "B3 #4" },
+
+    { id: "P06", track: "python", title: "Length of string (manual)", module: "Module 4A: Strings Core", tags: ["Batch 3"], source: "B3 #15" },
+    { id: "P07", track: "python", title: "Reverse string", module: "Module 4A: Strings Core", tags: ["Python Priority", "Batch 3"], source: "Priority · B3 #14" },
+    { id: "P08", track: "python", title: "Palindrome check", module: "Module 4A: Strings Core", tags: ["Batch 3"], source: "B3 #13" },
+    { id: "P09", track: "python", title: "Remove spaces from string", module: "Module 4A: Strings Core", tags: ["Python Priority", "Batch 1"], source: "Priority · B1 #6" },
+    { id: "P10", track: "python", title: "Uppercase / lowercase conversion", module: "Module 4A: Strings Core", tags: ["Python Priority", "Batch 1"], source: "Priority · B1 #7" },
+    { id: "P11", track: "python", title: "Capital to small manually via ASCII (ord/chr)", module: "Module 4A: Strings Core", tags: ["Python Priority"], source: "Priority" },
+    { id: "P12", track: "python", title: "Capitalize first letter", module: "Module 4A: Strings Core", tags: ["Batch 1"], source: "B1 #14" },
+
+    { id: "P13", track: "python", title: "Count vowels", module: "Module 4B: Strings Counts & Checks", tags: ["Python Priority", "Batch 1"], source: "Priority · B1 #1" },
+    { id: "P14", track: "python", title: "Count consonants", module: "Module 4B: Strings Counts & Checks", tags: ["Batch 2"], source: "B2 Str #1" },
+    { id: "P15", track: "python", title: "Count words", module: "Module 4B: Strings Counts & Checks", tags: ["Python Priority", "Batch 1", "Batch 2"], source: "Priority · B1 #2 · B2 Str #2" },
+    { id: "P16", track: "python", title: "Count characters", module: "Module 4B: Strings Counts & Checks", tags: ["Batch 1", "Batch 2"], source: "B1 #3 · B2 Str #3" },
+    { id: "P17", track: "python", title: "Count uppercase & lowercase", module: "Module 4B: Strings Counts & Checks", tags: ["Batch 1"], source: "B1 #9" },
+    { id: "P18", track: "python", title: "Check if character exists", module: "Module 4B: Strings Counts & Checks", tags: ["Batch 1"], source: "B1 #4" },
+    { id: "P19", track: "python", title: "Count occurrence of char / substring", module: "Module 4B: Strings Counts & Checks", tags: ["Batch 1"], source: "B1 #5" },
+    { id: "P20", track: "python", title: "Replace word in string", module: "Module 4B: Strings Counts & Checks", tags: ["Batch 1", "Batch 2"], source: "B1 #8 · B2 Str #4" },
+    { id: "P21", track: "python", title: "Print only alphabets", module: "Module 4B: Strings Counts & Checks", tags: ["Batch 1"], source: "B1 #13" },
+    { id: "P22", track: "python", title: "Check special characters", module: "Module 4B: Strings Counts & Checks", tags: ["Batch 3"], source: "B3 #16" },
+    { id: "P23", track: "python", title: "Longest word in sentence", module: "Module 4B: Strings Counts & Checks", tags: ["Batch 1"], source: "B1 #15" },
+
+    { id: "P24", track: "python", title: "List length without len()", module: "Module 5: Lists", tags: ["Batch 3"], source: "B3 #7" },
+    { id: "P25", track: "python", title: "Sum without sum() & multiply all elements", module: "Module 5: Lists", tags: ["Python Priority", "Batch 3"], source: "Priority · B3 #5, #11" },
+    { id: "P26", track: "python", title: "Average of list", module: "Module 5: Lists", tags: ["Batch 1"], source: "B1 #18" },
+    { id: "P27", track: "python", title: "Minimum & maximum in list", module: "Module 5: Lists", tags: ["Batch 1", "Batch 2", "Batch 3"], source: "B1 #17 · B2 List #6 · B3 #6, #12" },
+    { id: "P28", track: "python", title: "Second largest element in list", module: "Module 5: Lists", tags: ["Batch 1"], source: "B1 #17" },
+    { id: "P29", track: "python", title: "Swap 1st & last element", module: "Module 5: Lists", tags: ["Batch 3"], source: "B3 #8" },
+    { id: "P30", track: "python", title: "Reverse list", module: "Module 5: Lists", tags: ["Batch 2", "Batch 3"], source: "B2 List #7 · B3 #9" },
+    { id: "P31", track: "python", title: "Sort ascending & descending", module: "Module 5: Lists", tags: ["Python Priority", "Batch 2"], source: "Priority · B2 List #1" },
+    { id: "P32", track: "python", title: "Merge two lists", module: "Module 5: Lists", tags: ["Batch 2"], source: "B2 List #2" },
+    { id: "P33", track: "python", title: "Count even & odd numbers", module: "Module 5: Lists", tags: ["Batch 2"], source: "B2 List #5" },
+    { id: "P34", track: "python", title: "Count occurrences of element", module: "Module 5: Lists", tags: ["Batch 3"], source: "B3 #10" },
+    { id: "P35", track: "python", title: "Find missing number", module: "Module 5: Lists", tags: ["Batch 2"], source: "B2 List #4" },
+    { id: "P36", track: "python", title: "Remove duplicates preserving order", module: "Module 5: Lists", tags: ["Batch 1"], source: "B1 #10" },
+
+    { id: "P37", track: "python", title: "Character frequency, repeated & non-repeated", module: "Module 6: Dicts & Sets", tags: ["Batch 1", "Batch 2"], source: "B1 #12 · B2 Str #5" },
+    { id: "P38", track: "python", title: "Anagram check", module: "Module 6: Dicts & Sets", tags: ["Batch 1"], source: "B1 #11" },
+    { id: "P39", track: "python", title: "Common elements between lists / strings", module: "Module 6: Dicts & Sets", tags: ["Batch 2"], source: "B2 List #3" },
+
+    { id: "P40", track: "python", title: "Square function", module: "Module 7: Functions & Recursion", tags: ["Batch 2"], source: "B2 Fn #1" },
+    { id: "P41", track: "python", title: "Prime check function", module: "Module 7: Functions & Recursion", tags: ["Batch 2"], source: "B2 Fn #2" },
+    { id: "P42", track: "python", title: "Recursive factorial", module: "Module 7: Functions & Recursion", tags: ["Batch 2"], source: "B2 Fn #3" },
+    { id: "P43", track: "python", title: "Recursive Fibonacci", module: "Module 7: Functions & Recursion", tags: ["Batch 2"], source: "B2 Fn #4" },
+    { id: "P44", track: "python", title: "Count vowels function", module: "Module 7: Functions & Recursion", tags: ["Batch 2"], source: "B2 Fn #5" }
+  ];
+
+  const TOPIC_MAP = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+
+  const TAG_FILTERS = [
+    { key: "All", label: "All" },
+    { key: "MySQL Core", label: "MySQL Core" },
+    { key: "MySQL 25-Table", label: "MySQL 25-Table" },
+    { key: "MySQL Window", label: "MySQL Window" },
+    { key: "Python Priority", label: "Python Priority" },
+    { key: "Batch 1", label: "Batch 1", note: "18 items (19 IDs)" },
+    { key: "Batch 2", label: "Batch 2" },
+    { key: "Batch 3", label: "Batch 3", note: "16 items (14 IDs)" }
+  ];
+
+  /* ── 7-Day Sprint Plan: Exact 40.0h = 29.5h MySQL + 10.5h Python ── */
+  const DAYS = [
+    {
+      day: 1,
+      track: "mysql",
+      badge: "MySQL · 15.0%",
+      hours: 6.0,
+      title: "Day 1 — Schema Mastery & Joins",
+      goal: "Refresh SQL basics, memorize execution order, load schema_25tables.sql, map all 25 tables, and drill INNER/LEFT/RIGHT/CROSS/SELF + 4–5 table joins.",
+      blocks: [
+        { id: "d1-b1", time: "00:00–01:00", dur: 1.0, kind: "Foundation", title: "MySQL Basics Refresher & Execution Order", detail: "Review DDL/DML, aliases, SELECT DISTINCT, ORDER BY, LIMIT/OFFSET, and memorize logical execution order: FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT.", topics: [] },
+        { id: "d1-b2", time: "01:00–02:00", dur: 1.0, kind: "Schema", title: "Load schema_25tables.sql & Map All 25 Tables", detail: "Import schema_25tables.sql into MySQL 8.0, trace PK/FK links across all 14 core user-named + 11 companion tables using the Mermaid ER diagram.", topics: [] },
+        { id: "d1-b3", time: "02:00–03:30", dur: 1.5, kind: "Practice", title: "INNER, LEFT, RIGHT & CROSS Joins", detail: "Write and compare join outputs for unmatched rows, NULLs, and orphan detection (customers never ordered, unordered products).", topics: ["Q05", "Q08"] },
+        { id: "d1-b4", time: "03:30–04:30", dur: 1.0, kind: "Practice", title: "SELF Joins & Multi-Table Invoice Joins (4–5 Tables)", detail: "Drill employee-to-manager self-join (watch NULL manager_id for CEO) and build the full 5-table customer order invoice.", topics: ["Q11", "Q20"] },
+        { id: "d1-b5", time: "04:30–05:30", dur: 1.0, kind: "Practice", title: "Category, Product & City Multi-Join Practice", detail: "Join CATEGORIES → PRODUCTS → ORDERDETAILS → ORDERS → ADDRESSES without fan-out duplicates.", topics: ["Q07", "Q09", "Q10"] },
+        { id: "d1-b6", time: "05:30–06:00", dur: 0.5, kind: "Recall", title: "Closed-Book Recall & Error Notebook Update", detail: "Redraw the 14 core table joins from memory on paper and log every FK or alias mistake in the Error Notebook.", topics: [] }
+      ]
+    },
+    {
+      day: 2,
+      track: "mysql",
+      badge: "MySQL · 15.0%",
+      hours: 6.0,
+      title: "Day 2 — Aggregates, GROUP BY & HAVING",
+      goal: "Master ONLY_FULL_GROUP_BY, WHERE vs HAVING, Q06 nuance variants, duplicate detection, largest order counts, and conditional CASE WHEN summaries.",
+      blocks: [
+        { id: "d2-b1", time: "00:00–01:00", dur: 1.0, kind: "Concept", title: "Aggregates, GROUP BY & ONLY_FULL_GROUP_BY", detail: "Drill COUNT(*)/COUNT(col)/COUNT(DISTINCT), SUM, AVG, MIN, MAX with NULL behavior and explain ONLY_FULL_GROUP_BY compliance.", topics: [] },
+        { id: "d2-b2", time: "01:00–02:00", dur: 1.0, kind: "Practice", title: "WHERE vs HAVING & Q06 Three-Variant Nuance", detail: "Compare (A) HAVING SUM > 5000, (B) HAVING SUM > 5000 ORDER BY DESC LIMIT 1, and (C) single order > 5000. Explain when each answers the prompt.", topics: ["Q06"] },
+        { id: "d2-b3", time: "02:00–03:00", dur: 1.0, kind: "Core SQL", title: "Duplicate Emails & Largest Order Count", detail: "Solve duplicate emails (GROUP BY/HAVING, full rows join, safe DELETE) and largest # of orders (LIMIT 1 + tie-safe DENSE_RANK).", topics: ["Q02", "Q03"] },
+        { id: "d2-b4", time: "03:00–04:00", dur: 1.0, kind: "Practice", title: "Conditional Aggregation with CASE WHEN", detail: "Summarize payment statuses (completed/pending/failed), detect underpaid orders, and rank products with >= 3 reviews.", topics: ["Q12", "Q13", "Q17"] },
+        { id: "d2-b5", time: "04:00–05:00", dur: 1.0, kind: "Practice", title: "Suppliers, Coupons & Revenue Filtering", detail: "Apply HAVING filters on multi-table revenue aggregations for suppliers > 50k and coupon + above-AOV customer cohorts.", topics: ["Q22", "Q23"] },
+        { id: "d2-b6", time: "05:00–06:00", dur: 1.0, kind: "Drill", title: "Closed-Book Paper Drill (GROUP BY & HAVING)", detail: "Write Q02, Q03, Q06 (all 3 variants), Q12, Q13, and Q17 on paper with zero autocomplete, then verify and log errors.", topics: ["Q02", "Q03", "Q06"] }
+      ]
+    },
+    {
+      day: 3,
+      track: "mysql",
+      badge: "MySQL · 15.0%",
+      hours: 6.0,
+      title: "Day 3 — Subqueries, Core 6 Mastery & CTEs",
+      goal: "Defeat the NOT IN NULL trap, master Core 6 multi-method solutions, refactor messy subqueries into CTEs, and pass a 30-minute Core 6 speed test.",
+      blocks: [
+        { id: "d3-b1", time: "00:00–01:00", dur: 1.0, kind: "Concept", title: "Subqueries: IN, NOT IN NULL Trap & EXISTS", detail: "Prove why NOT IN returns 0 rows if a subquery emits a single NULL, and compare correlated EXISTS/NOT EXISTS vs LEFT JOIN IS NULL.", topics: ["Q05"] },
+        { id: "d3-b2", time: "01:00–02:15", dur: 1.25, kind: "Core SQL", title: "Core 6 Mastery: Multi-Method Q01 & Q04", detail: "Solve Q01 3 ways (subquery, LIMIT 1 OFFSET 1 + IFNULL, DENSE_RANK) and Q04 2 ways (multi-col IN & DENSE_RANK). Handle ties cleanly.", topics: ["Q01", "Q04"] },
+        { id: "d3-b3", time: "02:15–03:15", dur: 1.0, kind: "Practice", title: "CTEs (WITH) & Above-Average Subqueries", detail: "Rewrite nested derived tables as clean readable CTEs for customer spend > average and employee > department avg comparisons.", topics: ["Q26", "Q32"] },
+        { id: "d3-b4", time: "03:15–04:15", dur: 1.0, kind: "Practice", title: "Relational Division & Cohort Anti-Joins", detail: "Solve customers who bought from EVERY category (COUNT DISTINCT = total) and customers who bought in 2025 but NOT 2026.", topics: ["Q24", "Q31"] },
+        { id: "d3-b5", time: "04:15–05:15", dur: 1.0, kind: "Concept", title: "UNION vs UNION ALL & NULL Helper Functions", detail: "Drill COALESCE, IFNULL, NULLIF, safe division, deduplication cost of UNION vs UNION ALL, and re-test Q01/Q04/Q05 edge cases.", topics: ["Q01", "Q04", "Q05"] },
+        { id: "d3-b6", time: "05:15–06:00", dur: 0.75, kind: "Speed Test", title: "30-Min Core 6 Speed Test + 15-Min Review", detail: "Timed blank-editor sprint: write Q01–Q06 cleanly in 30 minutes, check ties & NULLs, then log misses in Error Notebook.", topics: ["Q01", "Q02", "Q03", "Q04", "Q05", "Q06"] }
+      ]
+    },
+    {
+      day: 4,
+      track: "mysql",
+      badge: "MySQL · 15.0%",
+      hours: 6.0,
+      title: "Day 4 — Window Functions, Dates & Business Queries",
+      goal: "Become fluent in ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD, running totals, date/string helpers, and verbalizing SQL trade-offs clearly.",
+      blocks: [
+        { id: "d4-b1", time: "00:00–01:00", dur: 1.0, kind: "Windows", title: "Ranking Windows: ROW_NUMBER, RANK, DENSE_RANK, NTILE", detail: "Compare tie behavior side-by-side and write top-3 products per category plus 2nd most recent order per customer.", topics: ["Q25", "Q29"] },
+        { id: "d4-b2", time: "01:00–02:00", dur: 1.0, kind: "Windows", title: "LAG/LEAD & Running Cumulative Totals", detail: "Build running cumulative revenue with SUM() OVER (ORDER BY ...) and compute MoM revenue growth % safely using LAG() + NULLIF().", topics: ["Q27", "Q28"] },
+        { id: "d4-b3", time: "02:00–03:00", dur: 1.0, kind: "Dates", title: "Date & String Functions + Order Gap Query", detail: "Review DATE_FORMAT, DATEDIFF, TIMESTAMPDIFF, DATE_SUB, YEAR/MONTH, CONCAT, SUBSTRING, LOWER/TRIM, and solve days gap between orders.", topics: ["Q30"] },
+        { id: "d4-b4", time: "03:00–04:00", dur: 1.0, kind: "Business", title: "Returns, Refunds & Low Stock Queries", detail: "Aggregate most-returned products & refund totals across RETURNS/REFUNDS, and spot low-stock SKUs across INVENTORY/WAREHOUSES.", topics: ["Q19", "Q21"] },
+        { id: "d4-b5", time: "04:00–05:00", dur: 1.0, kind: "Business", title: "Suppliers, Promotions & Multi-Step CTE Review", detail: "Write promotion discount & revenue analysis and re-solve supplier > 50k and top-3 products per category with clean CTE chains.", topics: ["Q14", "Q22", "Q25"] },
+        { id: "d4-b6", time: "05:00–06:00", dur: 1.0, kind: "Verbal Drill", title: "Verbal Explanation Drill (Q25–Q32)", detail: "Explain out loud: window frame defaults, why WHERE can't filter window functions, LAG vs self-join, and tie safety for every Q25–Q32 query.", topics: ["Q25", "Q26", "Q27", "Q28", "Q29", "Q30", "Q31", "Q32"] }
+      ]
+    },
+    {
+      day: 5,
+      track: "mysql",
+      badge: "MySQL · 13.75%",
+      hours: 5.5,
+      title: "Day 5 — Remaining Tables, Theory & 75-Min SQL Mock",
+      goal: "Cover the remaining e-commerce tables, lock in Section D MySQL theory, simulate a real 75-minute timed SQL interview, and prep your Python environment.",
+      blocks: [
+        { id: "d5-b1", time: "00:00–01:00", dur: 1.0, kind: "Practice", title: "Remaining Tables: Cart, Wishlist, Review, Shipments", detail: "Drill queries covering CART, CARTITEMS, WISHLIST, REVIEW, PROMOTIONS, ORDERPROMOTION, SHIPPERS, SHIPMENTS (and AUDITLOGS note).", topics: ["Q14", "Q15", "Q16", "Q18"] },
+        { id: "d5-b2", time: "01:00–02:00", dur: 1.0, kind: "Theory", title: "Section D: Indexing, Normalization, ACID & Internals", detail: "Study leftmost prefix index rule, EXPLAIN (type/key/rows/Extra), 1NF–3NF, ACID, DELETE/TRUNCATE/DROP, CHAR/VARCHAR, UNION/UNION ALL.", topics: [] },
+        { id: "d5-b3", time: "02:00–03:15", dur: 1.25, kind: "Mock Exam", title: "75-Min Timed MySQL Mock Interview", detail: "No notes, no autocomplete: solve 2 Core 6 + 3 25-table joins + 2 window queries + 3 rapid-fire theory questions under exam timing.", topics: ["Q01", "Q06", "Q15", "Q20", "Q24", "Q28", "Q29"] },
+        { id: "d5-b4", time: "03:15–04:30", dur: 1.25, kind: "Review", title: "Mock Review & Weak-Spot Remediation", detail: "Grade every mock query against schema_25tables.sql, fix edge cases, re-write weak queries cleanly, and update Error Notebook.", topics: ["Q18", "Q21", "Q23", "Q27", "Q30", "Q31"] },
+        { id: "d5-b5", time: "04:30–05:30", dur: 1.0, kind: "Wrap + Prep", title: "Final SQL Flashcard Sweep & Python Env Setup", detail: "Run a quick SQL cheat-sheet scan, then verify python3 works, open python_44_programs.py & python_solved_official_order.md for Day 6.", topics: [] }
+      ]
+    },
+    {
+      day: 6,
+      track: "python",
+      badge: "Python · 13.75%",
+      hours: 5.5,
+      title: "Day 6 — Python Refresher, Loops & All Strings (P01–P23)",
+      goal: "Clear the 1-year Python rust fast, then complete Modules 1–4B strictly in official curriculum order (manual logic first, Pythonic shortcut second).",
+      blocks: [
+        { id: "d6-b1", time: "00:00–00:45", dur: 0.75, kind: "Module 0", title: "Fast 1-Year-Gap Python Syntax Refresher", detail: "Re-warm variables, slicing, for/while, range, f-strings, dict/set idioms, ord/chr, comprehensions, recursion base cases, and classic gotchas.", topics: [] },
+        { id: "d6-b2", time: "00:45–01:15", dur: 0.5, kind: "Mod 1 & 2", title: "Variables/Swap & Conditionals (P01–P02)", detail: "Solve swap 2 numbers (temp + tuple unpack) and priority greatest of 3 numbers without max().", topics: ["P01", "P02"] },
+        { id: "d6-b3", time: "01:15–02:00", dur: 0.75, kind: "Module 3", title: "Loops & Math Foundations (P03–P05)", detail: "Build prime check (sqrt bound), factorial loop, and Fibonacci loop with edge cases (0, 1, negatives).", topics: ["P03", "P04", "P05"] },
+        { id: "d6-b4", time: "02:00–03:30", dur: 1.5, kind: "Module 4A", title: "Strings Core (P06–P12)", detail: "Focus hard on priority items: reverse string, remove spaces, case toggle, ASCII ord/chr capital→small, plus len() & capitalize.", topics: ["P06", "P07", "P08", "P09", "P10", "P11", "P12"] },
+        { id: "d6-b5", time: "03:30–05:30", dur: 2.0, kind: "Module 4B", title: "Strings Counts & Checks (P13–P23)", detail: "Master vowel/consonant/word/char/case counts, existence, occurrences, replace word, alphas only, special chars, and longest word.", topics: ["P13", "P14", "P15", "P16", "P17", "P18", "P19", "P20", "P21", "P22", "P23"] }
+      ]
+    },
+    {
+      day: 7,
+      track: "python",
+      badge: "Python + Mock · 12.5%",
+      hours: 5.0,
+      title: "Day 7 — Lists, Dicts/Sets, Recursion & Final Mock (P24–P44)",
+      goal: "Finish Modules 5–7, execute the full 90-minute integrated mock (60m SQL / 20m Python / 10m review), clear the Apply-Ready Checklist, and submit.",
+      blocks: [
+        { id: "d7-b1", time: "00:00–01:30", dur: 1.5, kind: "Module 5", title: "Lists Mastery (P24–P36)", detail: "Manual logic without len()/sum()/.sort() shortcuts: sum & multiply, avg, min/max, 2nd largest, swap ends, reverse, sort asc/desc, merge, even/odd, count, missing num, dedup preserving order.", topics: ["P24", "P25", "P26", "P27", "P28", "P29", "P30", "P31", "P32", "P33", "P34", "P35", "P36"] },
+        { id: "d7-b2", time: "01:30–02:15", dur: 0.75, kind: "Module 6", title: "Dicts & Sets Idioms (P37–P39)", detail: "Char frequency (repeated & non-repeated), anagram check (frequency map vs sorted), and common elements between lists/strings.", topics: ["P37", "P38", "P39"] },
+        { id: "d7-b3", time: "02:15–03:00", dur: 0.75, kind: "Module 7", title: "Functions & Recursion (P40–P44)", detail: "Write square fn, prime fn, recursive factorial, recursive Fibonacci (explain O(2^n) vs memo/loop), and count vowels fn.", topics: ["P40", "P41", "P42", "P43", "P44"] },
+        { id: "d7-b4", time: "03:00–04:30", dur: 1.5, kind: "Final Mock", title: "Final Integrated Mock (60m SQL / 20m Python / 10m Review)", detail: "60m unseen MySQL (joins + GROUP BY + window + theory) → 20m Python live coding (2 priority + 1 dict/list) → 10m grading & Error Notebook.", topics: ["Q01", "Q06", "Q24", "Q25", "P07", "P11", "P25", "P31", "P37"] },
+        { id: "d7-b5", time: "04:30–05:00", dur: 0.5, kind: "Ship It", title: "Apply-Ready Checklist & Submit Application", detail: "Verify resume highlights match your SQL/Python skills, review Error Notebook one last time, submit application, and lock Days 8–10 maintenance.", topics: [] }
+      ]
+    }
+  ];
+
+  /* ── Days 8–10 Maintenance Cycle (1.75 + 1.75 + 1.5 = 5.0h) ── */
+  const MAINTENANCE = [
+    {
+      day: "Day 8",
+      hours: 1.75,
+      focus: "MySQL Retention & Core 6 Reflexes",
+      tasks: [
+        { id: "m8-t1", dur: 0.75, text: "Timed blank-editor rewrite of Core 6 (Q01–Q06) including all 3 Q06 variants." },
+        { id: "m8-t2", dur: 0.5, text: "Re-write 3 tricky window/anti-join queries: Q24, Q28 (MoM LAG), Q31 (2025 not 2026)." },
+        { id: "m8-t3", dur: 0.5, text: "Spaced review of MySQL Error Notebook entries & Section D theory flashcards." }
+      ]
+    },
+    {
+      day: "Day 9",
+      hours: 1.75,
+      focus: "Python Priority & Weak-Spot Loop",
+      tasks: [
+        { id: "m9-t1", dur: 0.75, text: "Rewrite all 9 Python Priority programs (P02, P07, P09, P10, P11, P13, P15, P25, P31) from scratch." },
+        { id: "m9-t2", dur: 0.5, text: "Re-drill P28 (2nd largest), P36 (dedup order), P37 (char freq), P42–P43 (recursion)." },
+        { id: "m9-t3", dur: 0.5, text: "Run python_44_programs.py assertions and verbalize time/space complexity for 5 programs." }
+      ]
+    },
+    {
+      day: "Day 10",
+      hours: 1.5,
+      focus: "Light Mock & Interview Readiness Polish",
+      tasks: [
+        { id: "m10-t1", dur: 0.75, text: "Mini mock: 2 multi-table SQL joins + 1 window fn + 2 Python coding prompts (strictly timed)." },
+        { id: "m10-t2", dur: 0.5, text: "Walk through 2-minute verbal explanations: indexing, normalization, ACID, NOT IN NULL trap." },
+        { id: "m10-t3", dur: 0.25, text: "Audit Error Notebook: mark resolved items & pick your top 3 pre-interview reminders." }
+      ]
+    }
+  ];
+
+  const QUICK_START = [
+    { id: "qs-1", text: "Confirm MySQL 8.0 (or local SQLite check) & import schema_25tables.sql cleanly." },
+    { id: "qs-2", text: "Confirm Python 3 runs via python3 python_44_programs.py with zero errors." },
+    { id: "qs-3", text: "Block 5–6 uninterrupted hours/day for Days 1–7 and silence phone notifications." },
+    { id: "qs-4", text: "Keep Error Notebook open — log every mistake in 1 crisp line immediately." },
+    { id: "qs-5", text: "Prepare resume + portfolio links before Day 7 so submission takes 10 minutes." },
+    { id: "qs-6", text: "Verify Day 7 final mock passes before clicking Submit on your application." }
+  ];
+
+  const STARTER_ERRORS = [
+    { id: "seed-1", track: "MySQL", topicId: "Q05", mistake: "Used NOT IN (SELECT customer_id FROM ORDERS) without filtering NULLs.", fix: "Always use NOT EXISTS or LEFT JOIN ... IS NULL (or add WHERE customer_id IS NOT NULL).", date: "Starter Trap", reviews: 0 },
+    { id: "seed-2", track: "MySQL", topicId: "Q06", mistake: "Answered 'customer order > 5000' with only a single variant and missed tie/scope ambiguity.", fix: "Ask or clarify: total spend HAVING SUM > 5000 vs top spender LIMIT 1 vs single order > 5000.", date: "Starter Trap", reviews: 0 },
+    { id: "seed-3", track: "Python", topicId: "P11", mistake: "Subtracted 32 instead of adding 32 when converting uppercase ASCII to lowercase.", fix: "ord('A')=65, ord('a')=97 → add +32 for A-Z to a-z (check 'A' <= ch <= 'Z' first).", date: "Starter Trap", reviews: 0 }
+  ];
+
+  const ALL_BLOCKS = DAYS.flatMap(d => d.blocks.map(b => ({ ...b, day: d.day, track: d.track })));
+  const TOTAL_MYSQL_HRS = DAYS.filter(d => d.track === "mysql").reduce((s, d) => s + d.hours, 0); // 29.5
+  const TOTAL_PY_HRS = DAYS.filter(d => d.track === "python").reduce((s, d) => s + d.hours, 0);   // 10.5
+  const TOTAL_SPRINT_HRS = TOTAL_MYSQL_HRS + TOTAL_PY_HRS; // 40.0
+  const TOTAL_MAINT_HRS = MAINTENANCE.reduce((s, m) => s + m.hours, 0); // 5.0
+  const TOTAL_MAINT_TASKS = MAINTENANCE.reduce((s, m) => s + m.tasks.length, 0); // 9
+
+  /* ── State Management ── */
+  const defaultState = () => ({
+    theme: "dark",
+    activeTab: "overview",
+    blocksDone: {},
+    topicsDone: {},
+    maintDone: {},
+    quickDone: {},
+    errors: []
+  });
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return {
+        theme: parsed.theme === "light" ? "light" : "dark",
+        activeTab: typeof parsed.activeTab === "string" ? parsed.activeTab : "overview",
+        blocksDone: parsed.blocksDone && typeof parsed.blocksDone === "object" ? parsed.blocksDone : {},
+        topicsDone: parsed.topicsDone && typeof parsed.topicsDone === "object" ? parsed.topicsDone : {},
+        maintDone: parsed.maintDone && typeof parsed.maintDone === "object" ? parsed.maintDone : {},
+        quickDone: parsed.quickDone && typeof parsed.quickDone === "object" ? parsed.quickDone : {},
+        errors: Array.isArray(parsed.errors) ? parsed.errors : []
+      };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  let state = loadState();
+  let topicSearchQuery = "";
+  let topicStatusFilter = "all";
+  let topicTagFilter = "All";
+  let errorTrackFilter = "all";
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore quota/private-mode storage errors gracefully
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  /* ── Theme Toggle ── */
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    const sun = document.getElementById("themeIconSun");
+    const moon = document.getElementById("themeIconMoon");
+    if (state.theme === "dark") {
+      sun.style.display = "block";
+      moon.style.display = "none";
+    } else {
+      sun.style.display = "none";
+      moon.style.display = "block";
+    }
+  }
+
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    applyTheme();
+    saveState();
+  });
+
+  /* ── Inline 2-Click Reset Confirmation (No alert/confirm) ── */
+  const resetBtn = document.getElementById("resetBtn");
+  const resetCancelBtn = document.getElementById("resetCancelBtn");
+  let resetArmed = false;
+  let resetTimeout = null;
+
+  function disarmReset() {
+    resetArmed = false;
+    clearTimeout(resetTimeout);
+    resetBtn.textContent = "Reset Progress";
+    resetBtn.classList.remove("btn-danger-confirm");
+    resetBtn.classList.add("btn-danger-ghost");
+    resetCancelBtn.style.display = "none";
+  }
+
+  resetBtn.addEventListener("click", () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetBtn.textContent = "Confirm Reset?";
+      resetBtn.classList.remove("btn-danger-ghost");
+      resetBtn.classList.add("btn-danger-confirm");
+      resetCancelBtn.style.display = "inline-flex";
+      clearTimeout(resetTimeout);
+      resetTimeout = setTimeout(disarmReset, 4500);
+      return;
+    }
+    const keepTheme = state.theme;
+    const keepTab = state.activeTab;
+    state = defaultState();
+    state.theme = keepTheme;
+    state.activeTab = keepTab;
+    saveState();
+    disarmReset();
+    renderAll();
+  });
+
+  resetCancelBtn.addEventListener("click", disarmReset);
+
+  /* ── Built-in Focus Timer (50m Study / 25m Pomodoro / 10m Break) ── */
+  const timerWidget = document.getElementById("timerWidget");
+  const timerDisplay = document.getElementById("timerDisplay");
+  const timerToggleBtn = document.getElementById("timerToggleBtn");
+  const timerResetBtn = document.getElementById("timerResetBtn");
+  const timerBanner = document.getElementById("timerBanner");
+  const timerBannerText = document.getElementById("timerBannerText");
+  const timerBannerDismiss = document.getElementById("timerBannerDismiss");
+  const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
+
+  let timerPresetMins = 50;
+  let timerRemainingSec = 50 * 60;
+  let timerInterval = null;
+  let timerRunning = false;
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  function updateTimerUI() {
+    timerDisplay.textContent = formatMMSS(timerRemainingSec);
+    timerToggleBtn.textContent = timerRunning ? "Pause" : (timerRemainingSec === 0 ? "Restart" : "Start");
+    timerWidget.classList.toggle("running", timerRunning);
+    if (timerRunning) {
+      document.title = `(${formatMMSS(timerRemainingSec)}) MySQL & Python Prep Tracker`;
+    } else {
+      document.title = "MySQL & Python Interview Prep Tracker — 40h Sprint";
+    }
+  }
+
+  function playCompletionChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const notes = [587.33, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.22);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + idx * 0.22 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.22 + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.22);
+        osc.stop(ctx.currentTime + idx * 0.22 + 0.28);
+      });
+      setTimeout(() => { try { ctx.close(); } catch {} }, 1200);
+    } catch {
+      // Graceful fallback: visual indicator remains active
+    }
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerRunning = false;
+  }
+
+  function completeTimer() {
+    stopTimer();
+    timerWidget.classList.add("done");
+    const label = timerPresetMins === 10 ? "10m Break" : timerPresetMins === 25 ? "25m Pomodoro" : "50m Study";
+    timerBannerText.textContent = `${label} complete! Check off your completed block or start a break.`;
+    timerBanner.classList.add("show");
+    playCompletionChime();
+    updateTimerUI();
+  }
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopTimer();
+      timerWidget.classList.remove("done");
+      timerBanner.classList.remove("show");
+      presetBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      timerPresetMins = Number(btn.dataset.minutes) || 50;
+      timerRemainingSec = timerPresetMins * 60;
+      updateTimerUI();
+    });
+  });
+
+  timerToggleBtn.addEventListener("click", () => {
+    timerWidget.classList.remove("done");
+    timerBanner.classList.remove("show");
+    if (timerRunning) {
+      stopTimer();
+      updateTimerUI();
+      return;
+    }
+    if (timerRemainingSec <= 0) timerRemainingSec = timerPresetMins * 60;
+    timerRunning = true;
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+      timerRemainingSec -= 1;
+      if (timerRemainingSec <= 0) {
+        timerRemainingSec = 0;
+        completeTimer();
+      } else {
+        updateTimerUI();
+      }
+    }, 1000);
+  });
+
+  timerResetBtn.addEventListener("click", () => {
+    stopTimer();
+    timerWidget.classList.remove("done");
+    timerBanner.classList.remove("show");
+    timerRemainingSec = timerPresetMins * 60;
+    updateTimerUI();
+  });
+
+  timerBannerDismiss.addEventListener("click", () => {
+    timerWidget.classList.remove("done");
+    timerBanner.classList.remove("show");
+  });
+
+  /* ── Navigation Tabs ── */
+  const TAB_DEFS = [
+    { id: "overview", label: "Overview" },
+    ...DAYS.map(d => ({ id: `day-${d.day}`, label: `Day ${d.day}`, track: d.track, day: d.day })),
+    { id: "maint", label: "Days 8–10" },
+    { id: "topics", label: "All Topics" },
+    { id: "errors", label: "Error Notebook" }
+  ];
+
+  function renderTabs() {
+    const bar = document.getElementById("tabsBar");
+    bar.innerHTML = TAB_DEFS.map(tab => {
+      let dotHtml = "";
+      if (tab.day) {
+        const d = DAYS.find(x => x.day === tab.day);
+        const allDone = d.blocks.every(b => state.blocksDone[b.id]);
+        dotHtml = `<span class="tab-dot ${allDone ? "done" : d.track}"></span>`;
+      }
+      const activeClass = state.activeTab === tab.id ? "active" : "";
+      return `<button type="button" class="tab-btn ${activeClass}" role="tab" aria-selected="${state.activeTab === tab.id}" data-tab="${tab.id}">${dotHtml}${escapeHtml(tab.label)}</button>`;
+    }).join("");
+
+    bar.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        switchTab(state.activeTab);
+      });
+    });
+  }
+
+  function switchTab(tabId) {
+    if (!TAB_DEFS.some(t => t.id === tabId)) tabId = "overview";
+    state.activeTab = tabId;
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      const isActive = b.dataset.tab === tabId;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-selected", String(isActive));
+    });
+    document.querySelectorAll(".tab-panel").forEach(p => {
+      p.classList.toggle("active", p.id === `panel-${tabId}`);
+    });
+  }
+
+  /* ── KPI Calculations & Live Updates ── */
+  function updateKPIs() {
+    let mysqlHrsDone = 0;
+    let pyHrsDone = 0;
+    let blocksDoneCount = 0;
+
+    ALL_BLOCKS.forEach(b => {
+      if (state.blocksDone[b.id]) {
+        blocksDoneCount += 1;
+        if (b.track === "mysql") mysqlHrsDone += b.dur;
+        else pyHrsDone += b.dur;
+      }
+    });
+
+    const overallHrsDone = mysqlHrsDone + pyHrsDone;
+    const overallPct = Math.round((overallHrsDone / TOTAL_SPRINT_HRS) * 100);
+    const mysqlPct = Math.round((mysqlHrsDone / TOTAL_MYSQL_HRS) * 100);
+    const pyPct = Math.round((pyHrsDone / TOTAL_PY_HRS) * 100);
+
+    const mysqlTopicsDone = TOPICS.filter(t => t.track === "mysql" && state.topicsDone[t.id]).length;
+    const pyTopicsDone = TOPICS.filter(t => t.track === "python" && state.topicsDone[t.id]).length;
+    const priorityDone = TOPICS.filter(t => t.tags.includes("Python Priority") && state.topicsDone[t.id]).length;
+    const totalTopicsDone = mysqlTopicsDone + pyTopicsDone;
+    const masterPct = Math.round((totalTopicsDone / TOPICS.length) * 100);
+
+    document.getElementById("kpiOverallPct").textContent = `${overallPct}%`;
+    document.getElementById("kpiOverallBar").style.width = `${overallPct}%`;
+    document.getElementById("kpiOverallHours").textContent = `${overallHrsDone.toFixed(2).replace(/\.00$/, ".0")} / 40.0h done`;
+    document.getElementById("kpiOverallBlocks").textContent = `${blocksDoneCount} / ${ALL_BLOCKS.length} blocks`;
+
+    document.getElementById("kpiMysqlPct").textContent = `${mysqlPct}%`;
+    document.getElementById("kpiMysqlBar").style.width = `${mysqlPct}%`;
+    document.getElementById("kpiMysqlHours").textContent = `${mysqlHrsDone.toFixed(2).replace(/\.00$/, ".0")} / 29.5h done`;
+    document.getElementById("kpiMysqlTopics").textContent = `${mysqlTopicsDone} / 32 queries`;
+
+    document.getElementById("kpiPythonPct").textContent = `${pyPct}%`;
+    document.getElementById("kpiPythonBar").style.width = `${pyPct}%`;
+    document.getElementById("kpiPythonHours").textContent = `${pyHrsDone.toFixed(2).replace(/\.00$/, ".0")} / 10.5h done`;
+    document.getElementById("kpiPythonTopics").textContent = `${pyTopicsDone} / 44 programs`;
+
+    document.getElementById("kpiMasterCount").textContent = `${totalTopicsDone} / 76`;
+    document.getElementById("kpiMasterSqlBar").style.width = `${(mysqlTopicsDone / 76) * 100}%`;
+    document.getElementById("kpiMasterPyBar").style.width = `${(pyTopicsDone / 76) * 100}%`;
+    document.getElementById("kpiMasterPct").textContent = `${masterPct}% mastered`;
+    document.getElementById("kpiPriorityCount").textContent = `${priorityDone} / 9 Priority`;
+    document.getElementById("kpiErrorCount").textContent = `${state.errors.length} ${state.errors.length === 1 ? "error" : "errors"} logged`;
+  }
+
+  /* ── Overview Sprint Chart (Pure Inline SVG) ── */
+  function renderSprintChart() {
+    const wrap = document.getElementById("sprintChartWrap");
+    const width = 620;
+    const height = 230;
+    const padL = 38;
+    const padR = 16;
+    const padT = 26;
+    const padB = 46;
+    const chartW = width - padL - padR;
+    const chartH = height - padT - padB;
+    const maxH = 7;
+    const stepX = chartW / DAYS.length;
+    const barW = Math.min(54, stepX * 0.62);
+
+    const gridLines = [0, 2, 4, 6].map(val => {
+      const y = padT + chartH - (val / maxH) * chartH;
+      return `
+        <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="var(--grid-line)" stroke-dasharray="${val === 0 ? "" : "3,3"}" />
+        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--text-faint)" font-size="11" font-family="var(--font-mono)">${val}h</text>
+      `;
+    }).join("");
+
+    const bars = DAYS.map((d, i) => {
+      const cx = padL + stepX * i + stepX / 2;
+      const x = cx - barW / 2;
+      const plannedH = (d.hours / maxH) * chartH;
+      const plannedY = padT + chartH - plannedH;
+      const doneHrs = d.blocks.reduce((s, b) => s + (state.blocksDone[b.id] ? b.dur : 0), 0);
+      const doneH = (doneHrs / maxH) * chartH;
+      const doneY = padT + chartH - doneH;
+      const color = d.track === "mysql" ? "var(--mysql)" : "var(--python)";
+      const pctOfSprint = ((d.hours / TOTAL_SPRINT_HRS) * 100).toFixed(2).replace(/\.00$/, ".0").replace(/(\.\d)0$/, "$1");
+      const subLabel = d.day <= 5 ? "MySQL" : d.day === 6 ? "Python" : "Py+Mock";
+
+      return `
+        <g style="cursor:pointer;" data-jump-day="day-${d.day}">
+          <rect x="${x}" y="${plannedY}" width="${barW}" height="${plannedH}" rx="7" fill="${color}" opacity="0.24" stroke="${color}" stroke-opacity="0.45" />
+          ${doneH > 0 ? `<rect x="${x}" y="${doneY}" width="${barW}" height="${doneH}" rx="7" fill="${color}" />` : ""}
+          <text x="${cx}" y="${plannedY - 7}" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-mono)">${d.hours.toFixed(1)}h</text>
+          <text x="${cx}" y="${padT + chartH + 17}" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">Day ${d.day}</text>
+          <text x="${cx}" y="${padT + chartH + 31}" text-anchor="middle" fill="var(--text-faint)" font-size="10">${subLabel} · ${pctOfSprint}%</text>
+        </g>
+      `;
+    }).join("");
+
+    // Split summary pill inside SVG top-right
+    const sqlRatio = ((TOTAL_MYSQL_HRS / TOTAL_SPRINT_HRS) * 100).toFixed(2);
+    const pyRatio = ((TOTAL_PY_HRS / TOTAL_SPRINT_HRS) * 100).toFixed(2);
+    wrap.innerHTML = `
+      <svg viewBox="0 0 ${width} ${height}" width="100%" style="display:block;max-width:${width}px;" role="img" aria-label="7-day sprint hours bar chart">
+        ${gridLines}
+        ${bars}
+      </svg>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);">
+        <span class="badge badge-mysql">Days 1–5: ${TOTAL_MYSQL_HRS.toFixed(1)}h (${sqlRatio}%)</span>
+        <span class="badge badge-python">Days 6–7: ${TOTAL_PY_HRS.toFixed(1)}h (${pyRatio}%)</span>
+        <span class="badge">Click any bar to jump to that day</span>
+      </div>
+    `;
+
+    wrap.querySelectorAll("[data-jump-day]").forEach(el => {
+      el.addEventListener("click", () => {
+        const target = el.getAttribute("data-jump-day");
+        state.activeTab = target;
+        saveState();
+        switchTab(target);
+      });
+    });
+  }
+
+  /* ── Quick-Start Checklist ── */
+  function renderQuickStart() {
+    const list = document.getElementById("quickStartList");
+    list.innerHTML = QUICK_START.map(item => {
+      const checked = !!state.quickDone[item.id];
+      return `
+        <label class="check-item ${checked ? "checked" : ""}">
+          <input type="checkbox" data-quick="${item.id}" ${checked ? "checked" : ""} />
+          <span class="check-text">${escapeHtml(item.text)}</span>
+        </label>
+      `;
+    }).join("");
+
+    list.querySelectorAll("input[data-quick]").forEach(cb => {
+      cb.addEventListener("change", () => {
+        const id = cb.dataset.quick;
+        if (cb.checked) state.quickDone[id] = true;
+        else delete state.quickDone[id];
+        saveState();
+        renderQuickStart();
+      });
+    });
+  }
+
+  /* ── Daily Folder Files Map (verified against disk) ── */
+  const DAY_FOLDERS = {
+    1: {
+      folder: "Day 1",
+      files: [
+        { name: "START_HERE_TODAY.md", tag: "Checklist", isStart: true },
+        { name: "01_schema_25tables.sql", tag: "SQL DDL" },
+        { name: "02_schema_map_and_er.md", tag: "ER Map" },
+        { name: "03_day1_joins_practice.md", tag: "Practice" }
+      ]
+    },
+    2: {
+      folder: "Day 2",
+      files: [
+        { name: "START_HERE_TODAY.md", tag: "Checklist", isStart: true },
+        { name: "01_group_by_and_having_guide.md", tag: "Guide" },
+        { name: "02_day2_queries_practice.md", tag: "Practice" },
+        { name: "03_paper_drill.md", tag: "Drill" }
+      ]
+    },
+    3: {
+      folder: "Day 3",
+      files: [
+        { name: "START_HERE_TODAY.md", tag: "Checklist", isStart: true },
+        { name: "01_subqueries_cte_union_guide.md", tag: "Guide" },
+        { name: "02_day3_queries_practice.md", tag: "Practice" },
+        { name: "03_core6_speed_test.md", tag: "30m Test" }
+      ]
+    },
+    4: {
+      folder: "Day 4",
+      files: [
+        { name: "START_HERE_TODAY.md", tag: "Checklist", isStart: true },
+        { name: "01_window_and_functions_guide.md", tag: "Guide" },
+        { name: "02_day4_queries_practice.md", tag: "Practice" }
+      ]
+    },
+    5: {
+      folder: "Day 5",
+      files: [
+        { name: "START_HERE_TODAY.md", tag: "Checklist", isStart: true },
+        { name: "01_day5_remaining_tables_queries.md", tag: "Practice" },
+        { name: "02_mysql_theory_cheatsheet.md", tag: "Theory" },
+        { name: "03_sql_mock_exam_75min.md", tag: "75m Mock" }
+      ]
+    },
+    6: {
+      folder: "Day 6",
+      runHint: 'python3 "Day 6/03_day6_practice.py"',
+      files: [
+        { name: "START_HERE_TODAY.md", tag: "Checklist", isStart: true },
+        { name: "01_python_quick_refresher.md", tag: "Refresher" },
+        { name: "02_day6_programs_guide.md", tag: "P01–P23" },
+        { name: "03_day6_practice.py", tag: "Run Script" }
+      ]
+    },
+    7: {
+      folder: "Day 7",
+      runHint: 'python3 "Day 7/02_day7_practice.py"',
+      files: [
+        { name: "START_HERE_TODAY.md", tag: "Checklist", isStart: true },
+        { name: "01_day7_programs_guide.md", tag: "P24–P44" },
+        { name: "02_day7_practice.py", tag: "Run Script" },
+        { name: "03_final_mock_exam_90min.md", tag: "90m Mock" }
+      ]
+    }
+  };
+
+  /* ── Day 1–7 Panels ── */
+  function renderDayPanels() {
+    const host = document.getElementById("dayPanelsHost");
+    host.innerHTML = DAYS.map(d => {
+      const doneHrs = d.blocks.reduce((s, b) => s + (state.blocksDone[b.id] ? b.dur : 0), 0);
+      const pct = Math.round((doneHrs / d.hours) * 100);
+      const fillClass = d.track === "mysql" ? "fill-mysql" : "fill-python";
+      const badgeClass = d.track === "mysql" ? "badge-mysql" : "badge-python";
+      const isActive = state.activeTab === `day-${d.day}` ? "active" : "";
+      const folderMeta = DAY_FOLDERS[d.day];
+      const folderPanelHtml = folderMeta ? `
+          <div class="day-files-panel">
+            <div class="day-files-head">
+              <h3 class="day-files-title">Today&rsquo;s Folder Files &mdash; ${escapeHtml(folderMeta.folder)}/ (${folderMeta.files.length} files)</h3>
+              ${folderMeta.runHint ? `<code class="run-hint">Run: ${escapeHtml(folderMeta.runHint)}</code>` : ""}
+            </div>
+            <div class="day-files-grid">
+              ${folderMeta.files.map(f => {
+                const href = `./${encodeURIComponent(folderMeta.folder)}/${encodeURIComponent(f.name)}`;
+                const cls = `${f.isStart ? "start" : ""} ${d.track === "python" && !f.isStart ? "py" : ""}`.trim();
+                return `<a class="day-file-pill ${cls}" href="${href}" target="_blank" rel="noopener" title="${escapeHtml(folderMeta.folder + "/" + f.name)}"><span class="day-file-name">${escapeHtml(f.name)}</span><span class="day-file-tag">${escapeHtml(f.tag)}</span></a>`;
+              }).join("")}
+            </div>
+          </div>` : "";
+
+      const blocksHtml = d.blocks.map(b => {
+        const checked = !!state.blocksDone[b.id];
+        const chipsHtml = b.topics.length
+          ? `<div class="topic-chips">${b.topics.map(tid => {
+              const t = TOPIC_MAP[tid];
+              const tDone = !!state.topicsDone[tid];
+              const qClass = t && t.track === "mysql" ? "q" : "p";
+              return `<button type="button" class="topic-chip ${qClass} ${tDone ? "is-done" : ""}" data-toggle-topic="${tid}" title="${t ? escapeHtml(t.title) : tid} (click to toggle mastered)">${tDone ? "&#10003; " : ""}${tid}</button>`;
+            }).join("")}</div>`
+          : "";
+
+        return `
+          <div class="block-card ${checked ? "checked" : ""}">
+            <input type="checkbox" class="block-check" data-block="${b.id}" ${checked ? "checked" : ""} aria-label="Complete ${escapeHtml(b.title)}" />
+            <div class="block-time">
+              <span class="time-range">${escapeHtml(b.time)}</span>
+              <span class="time-dur">${b.dur.toFixed(2).replace(/\.00$/, ".0").replace(/(\.\d)0$/, "$1")}h block</span>
+            </div>
+            <div class="block-body">
+              <div class="block-head">
+                <h3 class="block-title">${escapeHtml(b.title)}</h3>
+                <span class="badge">${escapeHtml(b.kind)}</span>
+              </div>
+              <p class="block-detail">${escapeHtml(b.detail)}</p>
+              ${chipsHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <section class="tab-panel ${isActive}" id="panel-day-${d.day}" role="tabpanel">
+          <div class="day-header">
+            <div class="day-header-left">
+              <span class="badge ${badgeClass}">${escapeHtml(d.badge)}</span>
+              <h2 class="day-title">${escapeHtml(d.title)}</h2>
+              <p class="day-goal">${escapeHtml(d.goal)}</p>
+            </div>
+            <div class="day-stats">
+              <div class="day-stats-row">
+                <span>Day ${d.day} Progress</span>
+                <strong>${doneHrs.toFixed(2).replace(/\.00$/, ".0")} / ${d.hours.toFixed(1)}h</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill ${fillClass}" style="width:${pct}%"></div>
+              </div>
+              <div class="day-stats-row">
+                <span>${d.blocks.filter(b => state.blocksDone[b.id]).length} / ${d.blocks.length} blocks done</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="day-actions">
+                <button type="button" class="btn btn-sm" data-mark-day="${d.day}">Mark Day Done</button>
+                <button type="button" class="btn btn-sm" data-clear-day="${d.day}">Clear Day</button>
+              </div>
+            </div>
+          </div>
+          ${folderPanelHtml}
+          <div class="blocks-list">${blocksHtml}</div>
+        </section>
+      `;
+    }).join("");
+
+    host.querySelectorAll("input[data-block]").forEach(cb => {
+      cb.addEventListener("change", () => {
+        const id = cb.dataset.block;
+        if (cb.checked) state.blocksDone[id] = true;
+        else delete state.blocksDone[id];
+        saveState();
+        refreshViews();
+      });
+    });
+
+    host.querySelectorAll("button[data-toggle-topic]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tid = btn.dataset.toggleTopic;
+        if (state.topicsDone[tid]) delete state.topicsDone[tid];
+        else state.topicsDone[tid] = true;
+        saveState();
+        refreshViews();
+      });
+    });
+
+    host.querySelectorAll("button[data-mark-day]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const dayObj = DAYS.find(x => x.day === Number(btn.dataset.markDay));
+        if (!dayObj) return;
+        dayObj.blocks.forEach(b => { state.blocksDone[b.id] = true; });
+        saveState();
+        refreshViews();
+      });
+    });
+
+    host.querySelectorAll("button[data-clear-day]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const dayObj = DAYS.find(x => x.day === Number(btn.dataset.clearDay));
+        if (!dayObj) return;
+        dayObj.blocks.forEach(b => { delete state.blocksDone[b.id]; });
+        saveState();
+        refreshViews();
+      });
+    });
+  }
+
+  /* ── Days 8–10 Maintenance Panel ── */
+  function renderMaintenance() {
+    let doneHrs = 0;
+    let doneTasks = 0;
+    MAINTENANCE.forEach(m => m.tasks.forEach(t => {
+      if (state.maintDone[t.id]) { doneHrs += t.dur; doneTasks += 1; }
+    }));
+    const pct = Math.round((doneHrs / TOTAL_MAINT_HRS) * 100);
+
+    document.getElementById("maintHoursText").textContent = `${doneHrs.toFixed(2)} / ${TOTAL_MAINT_HRS.toFixed(2)}h`;
+    document.getElementById("maintBar").style.width = `${pct}%`;
+    document.getElementById("maintTasksText").textContent = `${doneTasks} / ${TOTAL_MAINT_TASKS} tasks complete`;
+    document.getElementById("maintPctText").textContent = `${pct}%`;
+
+    const grid = document.getElementById("maintGrid");
+    grid.innerHTML = MAINTENANCE.map(m => {
+      const mDoneHrs = m.tasks.reduce((s, t) => s + (state.maintDone[t.id] ? t.dur : 0), 0);
+      const mPct = Math.round((mDoneHrs / m.hours) * 100);
+      return `
+        <div class="maint-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <span class="badge badge-accent">${escapeHtml(m.day)}</span>
+              <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">${mDoneHrs.toFixed(2)} / ${m.hours.toFixed(2)}h</span>
+            </div>
+            <h3 class="card-title" style="font-size:15px;">${escapeHtml(m.focus)}</h3>
+            <div class="progress-track" style="margin-top:8px;">
+              <div class="progress-fill fill-accent" style="width:${mPct}%"></div>
+            </div>
+          </div>
+          <div class="checklist">
+            ${m.tasks.map(t => {
+              const checked = !!state.maintDone[t.id];
+              return `
+                <label class="check-item ${checked ? "checked" : ""}">
+                  <input type="checkbox" data-maint="${t.id}" ${checked ? "checked" : ""} />
+                  <span class="check-text"><strong>${t.dur.toFixed(2)}h</strong> &mdash; ${escapeHtml(t.text)}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    grid.querySelectorAll("input[data-maint]").forEach(cb => {
+      cb.addEventListener("change", () => {
+        const id = cb.dataset.maint;
+        if (cb.checked) state.maintDone[id] = true;
+        else delete state.maintDone[id];
+        saveState();
+        renderMaintenance();
+      });
+    });
+  }
+
+  /* ── All Topics Panel (76 Items + Live Search + Status + Exact Tag Pills) ── */
+  function countTopicsForTag(tagKey) {
+    if (tagKey === "All") return TOPICS.length;
+    return TOPICS.filter(t => t.tags.includes(tagKey)).length;
+  }
+
+  function renderTagPills() {
+    const wrap = document.getElementById("topicTagPills");
+    wrap.innerHTML = TAG_FILTERS.map(f => {
+      const count = countTopicsForTag(f.key);
+      const active = topicTagFilter === f.key ? "active" : "";
+      const titleAttr = f.note ? `title="${escapeHtml(f.note)}"` : "";
+      return `<button type="button" class="pill-btn ${active}" data-tag="${escapeHtml(f.key)}" ${titleAttr}>${escapeHtml(f.label)} <span class="pill-count">${count}</span></button>`;
+    }).join("");
+
+    wrap.querySelectorAll("button[data-tag]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        topicTagFilter = btn.dataset.tag;
+        renderTagPills();
+        renderTopicsList();
+      });
+    });
+  }
+
+  function renderTopicsList() {
+    const q = topicSearchQuery.trim().toLowerCase();
+    const filtered = TOPICS.filter(t => {
+      if (topicTagFilter !== "All" && !t.tags.includes(topicTagFilter)) return false;
+      const done = !!state.topicsDone[t.id];
+      if (topicStatusFilter === "done" && !done) return false;
+      if (topicStatusFilter === "todo" && done) return false;
+      if (q) {
+        const hay = `${t.id} ${t.title} ${t.module} ${t.source} ${t.tags.join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const totalDone = TOPICS.filter(t => state.topicsDone[t.id]).length;
+    document.getElementById("topicsShowingText").textContent = `Showing ${filtered.length} of ${TOPICS.length} topics`;
+    document.getElementById("topicsDoneText").textContent = `${totalDone} / ${TOPICS.length} mastered`;
+
+    const list = document.getElementById("topicsList");
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty-state" style="grid-column:1 / -1;"><strong>No matching topics</strong><p>Try adjusting your search term, status filter, or tag pill.</p></div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(t => {
+      const done = !!state.topicsDone[t.id];
+      const isMysql = t.track === "mysql";
+      const isPriority = t.tags.includes("Python Priority");
+      return `
+        <label class="topic-row ${done ? "checked" : ""} ${isMysql ? "is-mysql" : ""}">
+          <input type="checkbox" data-topic="${t.id}" ${done ? "checked" : ""} />
+          <span class="topic-id ${isMysql ? "q" : "p"}">${t.id}</span>
+          <div class="topic-info">
+            <div class="topic-title">${isPriority ? "&#9733; " : ""}${escapeHtml(t.title)}</div>
+            <div class="topic-sub">${escapeHtml(t.module)}</div>
+            <div class="topic-tags">
+              ${t.tags.map(tag => `<span class="tag-mini ${tag === "Python Priority" ? "priority" : ""}">${escapeHtml(tag)}</span>`).join("")}
+              <span class="tag-mini source">${escapeHtml(t.source)}</span>
+            </div>
+          </div>
+        </label>
+      `;
+    }).join("");
+
+    list.querySelectorAll("input[data-topic]").forEach(cb => {
+      cb.addEventListener("change", () => {
+        const id = cb.dataset.topic;
+        if (cb.checked) state.topicsDone[id] = true;
+        else delete state.topicsDone[id];
+        saveState();
+        refreshViews();
+      });
+    });
+  }
+
+  document.getElementById("topicSearch").addEventListener("input", e => {
+    topicSearchQuery = e.target.value;
+    renderTopicsList();
+  });
+
+  document.querySelectorAll("[data-status]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      topicStatusFilter = btn.dataset.status;
+      document.querySelectorAll("[data-status]").forEach(b => b.classList.toggle("active", b === btn));
+      renderTopicsList();
+    });
+  });
+
+  document.getElementById("clearTopicFilters").addEventListener("click", () => {
+    topicSearchQuery = "";
+    topicStatusFilter = "all";
+    topicTagFilter = "All";
+    document.getElementById("topicSearch").value = "";
+    document.querySelectorAll("[data-status]").forEach(b => b.classList.toggle("active", b.dataset.status === "all"));
+    renderTagPills();
+    renderTopicsList();
+  });
+
+  /* ── Error Notebook Panel ── */
+  function renderErrors() {
+    const list = document.getElementById("errorList");
+    const items = state.errors.filter(e => errorTrackFilter === "all" || e.track === errorTrackFilter);
+
+    if (!items.length) {
+      const msg = state.errors.length
+        ? `No ${errorTrackFilter} errors logged yet.`
+        : "Your Error Notebook is empty — log every slip right after you spot it.";
+      list.innerHTML = `<div class="empty-state"><strong>Clean slate!</strong><p>${escapeHtml(msg)}</p></div>`;
+      return;
+    }
+
+    list.innerHTML = items.map(entry => {
+      const badgeClass = entry.track === "MySQL" ? "badge-mysql" : "badge-python";
+      return `
+        <div class="error-row">
+          <div class="error-tags">
+            <span class="badge ${badgeClass}">${escapeHtml(entry.track)}</span>
+            ${entry.topicId ? `<span class="badge" style="font-family:var(--font-mono);">${escapeHtml(entry.topicId)}</span>` : ""}
+          </div>
+          <div class="error-body">
+            <p class="error-mistake">${escapeHtml(entry.mistake)}</p>
+            <p class="error-fix">&#8627; Fix: ${escapeHtml(entry.fix)}</p>
+            <div class="error-date">${escapeHtml(entry.date || "")}</div>
+          </div>
+          <div class="error-actions">
+            <button type="button" class="review-btn" data-review-err="${escapeHtml(entry.id)}" title="Increment review count">Reviewed &times;${Number(entry.reviews) || 0} +</button>
+            <button type="button" class="btn btn-sm btn-danger-ghost" data-del-err="${escapeHtml(entry.id)}" title="Delete entry">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    list.querySelectorAll("button[data-review-err]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = state.errors.find(x => x.id === btn.dataset.reviewErr);
+        if (!item) return;
+        item.reviews = (Number(item.reviews) || 0) + 1;
+        saveState();
+        renderErrors();
+      });
+    });
+
+    list.querySelectorAll("button[data-del-err]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.errors = state.errors.filter(x => x.id !== btn.dataset.delErr);
+        saveState();
+        renderErrors();
+        updateKPIs();
+      });
+    });
+  }
+
+  document.getElementById("errorForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const track = document.getElementById("errTrack").value;
+    const topicId = document.getElementById("errTopicId").value.trim().toUpperCase();
+    const mistake = document.getElementById("errMistake").value.trim();
+    const fix = document.getElementById("errFix").value.trim();
+    if (!mistake || !fix) return;
+
+    const now = new Date();
+    const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    state.errors.unshift({
+      id: `err-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      track,
+      topicId,
+      mistake,
+      fix,
+      date: stamp,
+      reviews: 0
+    });
+    saveState();
+    e.target.reset();
+    document.getElementById("errTrack").value = track;
+    renderErrors();
+    updateKPIs();
+  });
+
+  document.querySelectorAll("[data-errfilter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      errorTrackFilter = btn.dataset.errfilter;
+      document.querySelectorAll("[data-errfilter]").forEach(b => b.classList.toggle("active", b === btn));
+      renderErrors();
+    });
+  });
+
+  document.getElementById("loadStarterErrorsBtn").addEventListener("click", () => {
+    const existingIds = new Set(state.errors.map(x => x.id));
+    STARTER_ERRORS.forEach(s => {
+      if (!existingIds.has(s.id)) state.errors.push({ ...s });
+    });
+    saveState();
+    renderErrors();
+    updateKPIs();
+  });
+
+  /* ── Render Orchestrator ── */
+  function refreshViews() {
+    updateKPIs();
+    renderTabs();
+    renderSprintChart();
+    renderDayPanels();
+    renderTopicsList();
+  }
+
+  function renderAll() {
+    applyTheme();
+    updateTimerUI();
+    renderTabs();
+    renderQuickStart();
+    renderDayPanels();
+    renderMaintenance();
+    renderTagPills();
+    renderTopicsList();
+    renderErrors();
+    renderSprintChart();
+    updateKPIs();
+    switchTab(state.activeTab);
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
